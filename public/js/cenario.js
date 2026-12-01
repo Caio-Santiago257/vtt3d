@@ -384,6 +384,10 @@ diffuseColor.rgb *= col;`);
     try { vida = makeVida(await (await fetch(base + D.vida)).json(), { cx: W / 2, cz: Hh / 2 }); group.add(vida.group); } catch (e) { vida = null; }
   }
 
+  // ---- NPCs do mapa (o common.js monta os modelos; aqui só a rotina)
+  let npcSpec = null;
+  if (D.npcs) { try { npcSpec = await (await fetch(base + D.npcs)).json(); } catch (e) { npcSpec = null; } }
+
   // ---- dados de jogo
   const segments = D.colisao.map(([x1, z1, x2, z2, top]) => ({ x1, z1, x2, z2, top }));
   let cells = (map.terrain && map.terrain.cells) || '';
@@ -426,5 +430,5 @@ diffuseColor.rgb *= col;`);
   // telhados: o jogador os esconde na visão tática (olhando de cima)
   const setTelhados = (v) => { for (const o of telhados) o.visible = v && !topDown; };
   return { group, segments, doors: [], terrain, cenario: map.cenario, groundAt, standAt, waterAt, backdrop, bounds: { w: W, h: Hh },
-    setHora, setTelhados, temTelhados: telhados.length > 0, luar: CEU ? CEU.luar || 0 : 0, ceuAberto: !!CEU };
+    setHora, setTelhados, temTelhados: telhados.length > 0, luar: CEU ? CEU.luar || 0 : 0, ceuAberto: !!CEU, npcSpec };
 }

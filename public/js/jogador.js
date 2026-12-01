@@ -295,7 +295,7 @@ function entrar() {
   unlockAudio();
   telaCheia();   // o toque em ENTRAR conta como gesto do usuário: o navegador deixa esconder a barra de endereço
   session = new Session({
-    scene, role: POSSESS ? 'gm' : 'player',
+    scene, role: POSSESS ? 'gm' : 'player', cam: camera,
     hello: () => (POSSESS ? {} : { name: nome, hero, token }),
     on: {
       init(m) {

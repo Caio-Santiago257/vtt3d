@@ -363,6 +363,7 @@ def main():
         tex_glb=sorted(f for f in os.listdir(os.path.join(ROOT, 'public', 'assets', 'maps', 'letarion', 'tex'))
                        if f not in ('terra.jpg', 'grama.jpg', 'musgo.jpg', 'calcada.jpg', 'rocha.jpg', 'agua_n.png', 'capim.png', 'flores.png', 'folhas_verdes.png', 'livros.jpg')),
         vida='vida.json',
+        npcs='npcs.json',   # rotinas dos NPCs (fontes/mapas/letarion_npcs.py)
         colisao=segs, obstaculos=obst, vegetacao=[], bioma='montanha', spawn=spawn,
     )
     with open(os.path.join(OUT, 'dados.json'), 'w') as f: json.dump(dados, f, separators=(',', ':'))

@@ -796,7 +796,7 @@ wss.on('connection', (ws) => {
         for (const it of combat.list) if (it.kind === 'player' && it.ref === me.id) { it.name = me.name; it.model = me.hero; }
         players.set(ws, me);
       }
-      send(ws, { t: 'init', id: me ? me.id : 0, me, version: map.version, ents, doors, frozen, players: playerList(), aoes });
+      send(ws, { t: 'init', id: me ? me.id : 0, me, version: map.version, ents, doors, frozen, players: playerList(), aoes, agora: Date.now() });
       send(ws, combatView(ws.role === 'gm'));
       send(ws, { t: 'fichas', fichas });
       send(ws, { t: 'mesa', ...mesa });

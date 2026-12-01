@@ -215,6 +215,32 @@ O mapa tem **48 × 48 quadrados (72 × 72 m)**. O platô fica a **30 m de altura
   - as portas ficam abertas;
   - as fontes de luz não bloqueiam a passagem (em nenhum mapa).
 
+**NPCs (gente que vive no observatório):** o mapa abre com 9 NPCs. Eles não são inimigos nem peças do mestre: andam pelas rotas deles e param um tempo fazendo alguma coisa, sempre em ciclo.
+
+| NPC | Quem é | O que faz |
+|---|---|---|
+| Ysolde | astrônoma-chefe | anota na mesa de mapas, sobe ao telescópio e olha o céu, examina o globo |
+| Bartolomeu | bibliotecário | lê nas estantes e no grande livro do atril, procura livros |
+| Pip | aprendiz gnomo | leva uma pilha de livros da biblioteca para a cúpula e vai até o pátio |
+| Merinda | alquimista | trabalha na bancada, mexe o caldeirão, olha as prateleiras, vai à varanda |
+| Corvin | recepcionista | atende atrás do balcão e vai até a porta olhar o pátio |
+| Thalia e Osric | visitantes | conversam no pátio; ela vai ver a estátua, ele a vista do mar |
+| Brann | barqueiro anão | cuida do barco e olha o mar no píer |
+| Garrick | guarda | vigia o alto da escadaria, com lança |
+
+- **Sincronização:** a posição de cada NPC sai do relógio do servidor. Por isso todas as telas veem todo mundo no mesmo lugar, sem mensagem nenhuma pela rede.
+- **Colisão:** os jogadores esbarram nos NPCs em vez de atravessá-los.
+- **Nomes:** na tela do mestre, cada NPC aparece com o nome e a função em cima da cabeça.
+- **Modelos:** os 9 foram feitos do zero por script no Blender (`fontes/blender/npcs_letarion.py`), cada um com cerca de 2.500 triângulos.
+  - Todos usam o mesmo esqueleto dos heróis e o estilo anime com contorno.
+  - Cada um tem as próprias roupas, cabelo, barba, chapéu e objetos: livro, caderno, pilha de livros, concha, cajado e lança.
+  - O cajado e a lança ficam em pé durante as animações.
+- **Animações:** idle e andar, mais as poses paradas de cada um (ler, anotar, olhar, olhar o céu, conversar, mexer o caldeirão, trabalhar, carregar).
+- **Rotas:** ficam em `fontes/mapas/letarion_npcs.py`. Esse script confere cada rota contra paredes, muretas e móveis e recusa gravar se algum NPC atravessar alguma coisa. Ele gera `public/assets/maps/letarion/npcs.json`.
+- **Outros mapas:** qualquer mapa pronto pode ter NPCs. Basta pôr `"npcs": "npcs.json"` no `dados.json` dele.
+
+Para gerar de novo: `python3 fontes/blender/npcs_letarion.py` (modelos) e `python3 fontes/mapas/letarion_npcs.py` (rotas).
+
 **Feito no Blender:** toda a arquitetura, a escadaria, a cascata, a roda d'água, o píer, o barco, as árvores, mais de 2 mil livros e mais de 100 móveis e enfeites foram modelados por script no Blender (`fontes/blender/letarion_cenario.py`). O script lê a planta gerada em `fontes/mapas/letarion_plano.json`.
 
 - O GLB tem 6,5 MB e cerca de 86 mil triângulos, em poucos objetos:

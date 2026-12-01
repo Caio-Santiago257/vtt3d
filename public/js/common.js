@@ -1,6 +1,7 @@
 // Código compartilhado entre a tela do mestre e a do jogador:
 // carregamento dos modelos, construção do mapa 3D, entidades e rede.
 import { buildCenario } from './cenario.js';
+import { makeNPCs } from './npcs.js';
 import { buildMesh as buildAreaMesh, disposeMesh as disposeAreaMesh, hits as areaHits, visibleParts } from './area.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -59,7 +60,9 @@ export const ALT_CHARS = [
 ];
 // quantos quadrados a criatura ocupa de cada lado (Média = 1, Enorme = 3)
 export const sizeOf = (model) => { const m = MONSTERS.find((x) => x.id === model); return (m && m.size) || 1; };
-const findChar = (id) => HEROES.find((h) => h.id === id) || MONSTERS.find((m) => m.id === id) || ALT_CHARS.find((a) => a.id === id);
+const EXTRA_CHARS = new Map();   // modelos registrados em tempo de execução (NPCs dos mapas prontos)
+export function registerChar(e) { EXTRA_CHARS.set(e.id, e); }
+const findChar = (id) => HEROES.find((h) => h.id === id) || MONSTERS.find((m) => m.id === id) || ALT_CHARS.find((a) => a.id === id) || EXTRA_CHARS.get(id);
 const CHAR_URL = (id) => {
   const e = findChar(id);
   return e && e.url ? e.url : `/assets/legacy/kaykit/chars/${id}.glb`;
@@ -407,7 +410,8 @@ export function areaCreatures(s, self) {
   return out;
 }
 export class Session {
-  constructor({ scene, role, topDown = false, hello = {}, on = {} }) {
+  constructor({ scene, role, topDown = false, hello = {}, on = {}, cam = null }) {
+    this.cam = cam;   // câmera de quem olha (NPCs longe não atualizam a animação)
     this.scene = scene; this.role = role; this.topDown = topDown; this.hello = hello; this.on = on;
     this.world = null; this.map = null; this.mapVersion = 0;
     this.ents = new Map(); this.players = new Map();
@@ -447,6 +451,7 @@ export class Session {
     switch (m.t) {
       case 'init':
         this.myId = m.id; this.frozen = m.frozen; this.doorState = m.doors;
+        if (m.agora) this.clockOff = m.agora - Date.now();   // relógio do servidor (rotina dos NPCs igual em todas as telas)
         if (m.aoes) this.syncAoes(m.aoes);
         this.syncEnts(m.ents); this.syncPlayers(m.players);
         // avisa a tela antes de carregar o mapa: mensagens que chegam durante a carga não podem ser desfeitas depois
@@ -491,6 +496,12 @@ export class Session {
     const token = (this._mapToken = (this._mapToken || 0) + 1);
     const map = await (await fetch('/api/map', { cache: 'no-store' })).json();
     const world = await buildWorld(map, { topDown: this.topDown });
+    if (world.npcSpec) {   // NPCs que vivem no mapa pronto (andam e param pela rotina, no relógio do servidor)
+      try {
+        world.npcs = await makeNPCs(world.npcSpec, world, { makeCharacter, makeLabel, registerChar, M, rotulos: this.topDown });
+        world.group.add(world.npcs.group);
+      } catch (e) { console.warn('NPCs não carregaram', e); }
+    }
     if (token !== this._mapToken) { world.terrain.dispose(); disposeGroup(world.group); return; }
     if (this.world) { this.world.terrain.dispose(); disposeGroup(this.world.group); }
     this.map = map; this.mapVersion = map.version; this.world = world;
@@ -655,6 +666,7 @@ export class Session {
     this.updateHeldLights();
     if (this.world) {
       this.world.terrain.update(dt);
+      if (this.world.npcs) this.world.npcs.update(dt, this.agora(), this.cam ? this.cam.position : null);
       for (const d of this.world.doors) {
         const target = d.closed ? 0 : 1;
         if (d.angle !== target) {
@@ -813,6 +825,7 @@ export class Session {
         for (const s of this.world.segments) if (s.top === undefined) seg(s, WALL_HALF);
         for (const d of this.world.doors) if (d.angle < 0.6) seg(d, 0.15);
         for (const o of this.world.terrain.obstacles) push(o.x, o.z, radius + o.r);
+        if (this.world.npcs) for (const n of this.world.npcs.list) push(n.x, n.z, radius + 0.35);   // não atravessa os NPCs
       }
       for (const e of this.ents.values()) {
         if (e.data.id === skip || e.data.kind === 'luz') continue;   // fontes de luz não bloqueiam a passagem
@@ -822,6 +835,9 @@ export class Session {
       }
     }
   }
+
+  // segundos no relógio do servidor
+  agora() { return (Date.now() + (this.clockOff || 0)) / 1000; }
 
   nearestDoor(pos, maxDist = 2.6) {
     if (!this.world) return null;
