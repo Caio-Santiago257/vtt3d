@@ -296,6 +296,8 @@ function entrar() {
   telaCheia();   // o toque em ENTRAR conta como gesto do usuário: o navegador deixa esconder a barra de endereço
   session = new Session({
     scene, role: POSSESS ? 'gm' : 'player', cam: camera,
+    // pré-compila os shaders da cena nova enquanto a tela de carregamento está na frente
+    preparar: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
     hello: () => (POSSESS ? {} : { name: nome, hero, token }),
     on: {
       init(m) {

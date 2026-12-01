@@ -2,6 +2,7 @@
 // água em níveis (rio e salas inundadas), vegetação, ruínas modeladas, borda natural e fundo panorâmico.
 // Os dados vêm de /assets/maps/<id>/ (gerados por fontes/mapas/<id>_gerar.py e fontes/blender/<id>_cenario.py).
 import * as THREE from 'three';
+import { Carregando } from './carregando.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toonSoft, addRimSpec } from './gfx.js';
 import { plantGroup } from './terreno.js';
@@ -302,7 +303,7 @@ diffuseColor.rgb *= col;`);
     group.add(kitGroup);
   }
   const glbName = D.glb || (D.kit ? null : 'covil.glb');
-  const gltf = glbName ? await gltfLoader.loadAsync(base + glbName) : null;
+  const gltf = glbName ? await gltfLoader.loadAsync(base + glbName, Carregando.onProgress(base + glbName)) : null;
   const conv = (src) => {
     if (mats.has(src)) return mats.get(src);
     const ex = src.userData || {};

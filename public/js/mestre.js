@@ -63,6 +63,8 @@ let fitKey = '';
 
 const session = new Session({
   scene, role: 'gm', topDown: true,
+    // pré-compila os shaders da cena nova enquanto a tela de carregamento está na frente
+    preparar: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
   on: {
     status(ok) { $('status').textContent = ok ? 'Conectado' : 'Sem conexão com o servidor…'; },
     map(map, world) {

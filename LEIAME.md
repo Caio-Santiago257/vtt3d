@@ -146,6 +146,26 @@ Os arquivos ficam em `public/assets/maps/estrada/`. O motor de mapas (`public/js
 - se usa um kit instanciado ou um GLB inteiro;
 - como é o fundo.
 
+## Tela de carregamento
+
+Sempre que um mapa é aberto ou trocado (no mestre e nos jogadores), aparece uma tela de carregamento no lugar da cena.
+
+- **Visual:** céu estrelado com um astrolábio girando e o nome do mapa.
+- **Barra de progresso de verdade:** a porcentagem é calculada a partir de todos os arquivos que o jogo baixa (texturas, modelos, NPCs). Os modelos grandes contam pelo tamanho, enquanto ainda estão baixando.
+- **Etapa em andamento**, uma de cada vez:
+  - buscando o mapa;
+  - baixando o cenário;
+  - chamando os moradores;
+  - acendendo as luzes e preparando a cena;
+  - pronto.
+- **Detalhes:** quantos arquivos já chegaram, quantos megabytes e há quanto tempo está carregando.
+- **Dicas:** dicas do jogo e das regras que trocam a cada 6 s.
+- **Transição:** no fim, a tela se dissolve e a cena aparece saindo do escuro. Antes disso, os materiais da cena nova são pré-compilados, para o primeiro quadro não travar.
+- **Recargas rápidas:** se o carregamento termina em menos de 0,3 s (o mestre mexeu numa parede, por exemplo), a tela nem aparece.
+- **Erros:** se o mapa não carregar, a tela mostra o erro e um botão **Tentar de novo**.
+
+Código: `public/js/carregando.js` e o bloco `.cg-*` em `public/css/estilo.css`.
+
 ## Mapas prontos: Observatório de Letarion
 
 Na aba **Cena**, em **Mapas prontos**, o botão **Observatório de Letarion** carrega um observatório no alto de um pico sobre o mar, perto das Ilhas Moonshae. Ele vem sem monstros. Os jogadores chegam de barco: entram no píer, ao pé da montanha.

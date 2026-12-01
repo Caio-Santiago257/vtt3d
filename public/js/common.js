@@ -2,6 +2,7 @@
 // carregamento dos modelos, construção do mapa 3D, entidades e rede.
 import { buildCenario } from './cenario.js';
 import { makeNPCs } from './npcs.js';
+import { Carregando } from './carregando.js';
 import { buildMesh as buildAreaMesh, disposeMesh as disposeAreaMesh, hits as areaHits, visibleParts } from './area.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -81,7 +82,7 @@ const propRadius = (id) => (PROPS.find((p) => p.id === id) || { r: 0.7 }).r;
 const loader = new GLTFLoader();
 const cache = new Map();
 export function loadGLB(url) {
-  if (!cache.has(url)) cache.set(url, loader.loadAsync(url));
+  if (!cache.has(url)) cache.set(url, loader.loadAsync(url, Carregando.onProgress(url)));
   return cache.get(url);
 }
 const matCache = new Map();
@@ -410,7 +411,8 @@ export function areaCreatures(s, self) {
   return out;
 }
 export class Session {
-  constructor({ scene, role, topDown = false, hello = {}, on = {}, cam = null }) {
+  constructor({ scene, role, topDown = false, hello = {}, on = {}, cam = null, preparar = null }) {
+    if (preparar) on.preparar = preparar;
     this.cam = cam;   // câmera de quem olha (NPCs longe não atualizam a animação)
     this.scene = scene; this.role = role; this.topDown = topDown; this.hello = hello; this.on = on;
     this.world = null; this.map = null; this.mapVersion = 0;
@@ -494,9 +496,20 @@ export class Session {
 
   async loadMap() {
     const token = (this._mapToken = (this._mapToken || 0) + 1);
+    const tk = Carregando.inicio(this.map ? this.map.name : '');
+    try { await this._loadMap(token, tk); }
+    catch (e) {
+      console.error('mapa não carregou', e);
+      if (token === this._mapToken) Carregando.erro('Não deu para carregar o mapa (' + (e && e.message ? e.message : e) + ').', () => this.loadMap());
+    }
+  }
+  async _loadMap(token, tk) {
+    Carregando.etapa('mapa');
     const map = await (await fetch('/api/map', { cache: 'no-store' })).json();
+    Carregando.setTitulo(map.name || 'Mapa'); Carregando.etapa('arquivos');
     const world = await buildWorld(map, { topDown: this.topDown });
-    if (world.npcSpec) {   // NPCs que vivem no mapa pronto (andam e param pela rotina, no relógio do servidor)
+    if (world.npcSpec) {
+      Carregando.etapa('npcs');   // NPCs que vivem no mapa pronto (andam e param pela rotina, no relógio do servidor)
       try {
         world.npcs = await makeNPCs(world.npcSpec, world, { makeCharacter, makeLabel, registerChar, M, rotulos: this.topDown });
         world.group.add(world.npcs.group);
@@ -510,6 +523,11 @@ export class Session {
     this._lightTimer = 0;
     this.on.map && this.on.map(map, world);
     this.on.atmos && this.on.atmos(biomeById(map.terrain && map.terrain.biome));
+    // compila os materiais antes de tirar a tela (senão o primeiro quadro trava)
+    Carregando.etapa('preparar');
+    if (this.on.preparar) { try { await this.on.preparar(); } catch (e) { /* segue sem pré-compilar */ } }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));   // a cena já desenhada atrás
+    Carregando.fim(tk);
   }
 
   // troca o terreno sem reconstruir paredes e portas
