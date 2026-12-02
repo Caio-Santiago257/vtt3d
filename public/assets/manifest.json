@@ -114,6 +114,16 @@
   "nota": "Guerreiro kobold — modelo recebido (Meshy KoboldWarrior3D, 1,3 mi de triângulos), reduzido para 80 mil, rigado e animado por script (fontes/blender/kobold_*.py): pernas digitígradas, cauda em 5 ossos, mandíbula. 1,2 m até os chifres; tamanho Pequeno (1 quadrado)."
  },
  {
+  "id": "Troll",
+  "nome": "Troll Corrompido",
+  "categoria": "Inimigos",
+  "tipo": "char",
+  "tamanho": 2,
+  "deslocamento": 9,
+  "url": "/assets/characters/troll/char_troll.glb",
+  "nota": "Troll do pântano corrompido (monstro do Poço da Lua) — modelo recebido do Meshy (SwampTrollMonster3D, 4,4 mi de triângulos), reduzido para 97 mil, rigado e animado por script (fontes/blender/troll_*.py): idle com respiração funda e a pelagem subindo e assentando, walk pesado. 2,8 m; tamanho Grande (2 quadrados)."
+ },
+ {
   "id": "Skeleton_Warrior",
   "nome": "Esqueleto guerreiro",
   "categoria": "Inimigos",

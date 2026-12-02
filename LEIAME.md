@@ -650,6 +650,31 @@ A Kaira anterior, modelada inteira por script (`fontes/blender/kaira.py`), conti
   - `hit` e `death`.
 - **Limites:** em poses extremas, aparecem pequenos esticões no cinto e na junção do quadril.
 
+**Troll Corrompido (monstro do Poço da Lua):** vem do modelo recebido do Meshy (`fontes/recebidos/troll_recebido.glb`, SwampTrollMonster3D, original preservado), preparado em duas etapas:
+
+1. `fontes/blender/troll_1_reduzir.py`: reduz de 4,4 milhões para 100 mil triângulos.
+   - O modelo é grande demais para reduzir de uma vez neste ambiente (passa de 7 GB de memória). Por isso o script corta a malha em 8 fatias, na altura, e reduz cada fatia num processo separado.
+   - A borda entre as fatias fica protegida, para elas encaixarem sem frestas.
+   - No fim, junta tudo e faz uma última redução leve.
+2. `fontes/blender/troll_2_rig.py`: cria o esqueleto, distribui os pesos, gera as animações e exporta `public/assets/characters/troll/char_troll.glb` (7,8 MB, 97 mil triângulos).
+
+- **Ficha no jogo:** aparece na lista de monstros (Inimigos) como **Troll Corrompido**. Tamanho Grande (2 quadrados), 2,8 m até a corcunda, deslocamento 9 m. O retrato da ordem de iniciativa é `public/assets/retratos/troll.webp`, renderizado do próprio modelo.
+- **Esqueleto:** coluna curvada (a corcunda), pescoço curto, cabeça e mandíbula, braços compridos com garras e pernas com coxa, canela, pé e dedos. Tem os mesmos nomes de ossos e sockets dos outros personagens.
+- **Pelagem com ossos próprios**, somados por cima dos pesos do corpo. Perto da raiz, o pelo segue o corpo; nas pontas, segue o osso da pelagem.
+  - Manto das costas: 3 ossos, da corcunda até a cintura.
+  - Fios dos ombros: 2 ossos de cada lado, caindo por cima dos braços.
+  - Fios do peito: 2 ossos, embaixo do queixo.
+- **Animações:**
+  - `idle`: 4 s, com duas respirações fundas.
+    - O peito e a corcunda sobem, e os ombros abrem.
+    - A pelagem levanta na inspiração e assenta com atraso na expiração.
+    - A cabeça fareja e olha devagar para os lados, ele bufa pela boca e os dedos se mexem.
+  - `walk`: 1,3 s por ciclo, numa passada pesada e larga.
+    - O corpo balança de um lado para o outro, os braços vão soltos e a cabeça fica baixa.
+    - A pelagem sacode a cada passo, atrasada em relação ao corpo.
+  - Os pés ficam no chão em todos os quadros.
+- **Ainda não tem** ataque, dano nem morte. Nesses momentos ele continua na animação atual.
+
 **Kaira alada (Revelação Celestial):** vem do segundo modelo recebido do Meshy (`fontes/recebidos/kaira_asas_recebido.glb`, original preservado), preparado em duas etapas:
 
 1. `fontes/blender/kaira_asas_1_reduzir.py`: reduz de 5,4 milhões para 60 mil triângulos.

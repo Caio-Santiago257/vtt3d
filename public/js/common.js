@@ -35,6 +35,8 @@ export const MONSTERS = [
   { id: 'Dragao_Negro', nome: 'Dragão do Véu Corrompido', url: '/assets/characters/dragao_negro/char_dragao_negro.glb', scale: M, size: 3, fly: 24 },
   // Kobold: Pequeno, 1,2 m; pernas digitígradas e cauda (fontes/blender/kobold_*.py)
   { id: 'Kobold', nome: 'Kobold', url: '/assets/characters/kobold/char_kobold.glb', scale: M },
+  // Troll Corrompido: Grande (2 quadrados), 2,8 m; pelagem de musgo com ossos próprios que respiram (fontes/blender/troll_*.py)
+  { id: 'Troll', nome: 'Troll Corrompido', url: '/assets/characters/troll/char_troll.glb', scale: M, size: 2 },
   { id: 'Skeleton_Warrior', nome: 'Esqueleto guerreiro' },
   { id: 'Skeleton_Minion', nome: 'Esqueleto lacaio' },
   { id: 'Skeleton_Rogue', nome: 'Esqueleto ladino' },
