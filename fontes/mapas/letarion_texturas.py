@@ -610,6 +610,42 @@ def caldo():
     col = hexc('#3cd36a')[None, None] * (0.7 + 0.4 * sw[..., None]) + b[..., None] * 0.35
     save('caldo.jpg', col)
 
+def lousa():
+    """lousa do salão do telescópio: ardósia com a órbita de um cometa, cálculos e constelações a giz (v35)"""
+    W, H = 1024, 640; r = np.random.default_rng(1301)
+    base = hexc('#1f2a26')[None, None] * (0.85 + 0.3 * pn(H, 0.2, 1302, m=W)[..., None])
+    im = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    giz = (222, 226, 214)
+    # restos de giz apagado (borrados)
+    sm = Image.new('L', (W, H), 0); ds = ImageDraw.Draw(sm)
+    for _ in range(40):
+        x, y = r.random() * W, r.random() * H; ds.line([(x, y), (x + r.uniform(40, 160), y + r.uniform(-8, 8))], fill=int(r.integers(30, 70)), width=int(r.integers(10, 26)))
+    sm = np.asarray(sm.filter(ImageFilter.GaussianBlur(7)), float)[..., None] / 255
+    im = Image.fromarray((np.clip(base + sm * 0.9, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    # sol, órbitas e o cometa numa elipse
+    cx, cy = 330, 320
+    d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], outline=giz, width=3)
+    for rr in (60, 105, 150): d.ellipse([cx - rr, cy - rr * 0.9, cx + rr, cy + rr * 0.9], outline=giz, width=2)
+    d.ellipse([cx - 60, cy - 250, cx + 290, cy + 120], outline=giz, width=3)
+    kx, ky = cx + 280, cy - 40
+    d.ellipse([kx - 8, ky - 8, kx + 8, ky + 8], fill=giz)
+    for k in range(6): d.line([(kx + 6, ky - 2 + k * 2), (kx + 90 + k * 8, ky - 40 + k * 6)], fill=giz, width=2)
+    d.line([(kx, ky + 20), (kx + 30, ky + 80)], fill=giz, width=2); d.text((kx + 34, ky + 82), "?", fill=giz)
+    # colunas de "cálculos" (traços curtos, sem letras reais) e uma constelação
+    for col in range(3):
+        for row in range(9):
+            x = 640 + col * 120; y = 60 + row * 58
+            n = int(r.integers(3, 7)); xx = x
+            for _ in range(n):
+                w = r.uniform(8, 18); d.line([(xx, y + r.uniform(-4, 4)), (xx + w, y + r.uniform(-6, 6))], fill=giz, width=2); xx += w + 6
+            if r.random() < 0.3: d.line([(x, y + 14), (xx, y + 14)], fill=giz, width=1)
+    pts = [(90, 520), (150, 470), (210, 500), (260, 440), (320, 470), (380, 430)]
+    d.line(pts, fill=giz, width=2)
+    for p_ in pts: d.ellipse([p_[0] - 5, p_[1] - 5, p_[0] + 5, p_[1] + 5], fill=giz)
+    d.rectangle([900, 520, 990, 600], outline=giz, width=3); d.line([(900, 520), (990, 600)], fill=giz, width=2)
+    a = np.asarray(im, float) / 255
+    save('lousa.jpg', ndimage.gaussian_filter(a, (0.6, 0.6, 0)))
+
 def main():
     for src, dst in [('estrada/tex/terra.jpg', 'terra.jpg'), ('estrada/tex/grama.jpg', 'grama.jpg'), ('estrada/tex/calcada.jpg', 'calcada.jpg'),
                      ('estrada/tex/rocha.jpg', 'rocha.jpg'), ('estrada/tex/agua_n.png', 'agua_n.png'), ('covil/tex/musgo.jpg', 'musgo.jpg'),
@@ -631,7 +667,7 @@ def main():
     folhagem('hera.png', '#244a20', '#4a7a2a', 232, folhas=200)
     folhagem('flores_canteiro.png', '#2e5a26', '#5a8a32', 233, folhas=300, flores=60)
     folhagem('copa.png', '#2a5222', '#7aa040', 234, folhas=600)
-    cascata(); caldo()
+    cascata(); caldo(); lousa()
     print('texturas:', len(os.listdir(OUT)))
 
 if __name__ == '__main__':

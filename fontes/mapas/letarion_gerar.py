@@ -62,7 +62,7 @@ PATH = path_points()
 PW = 1.7                                               # meia largura da escadaria
 
 # ---------------------------------------------------------------- cômodos (unidades; piso = PH)
-DOME = dict(c=(48.0, 37.5), r=8.6)
+DOME = dict(c=(48.0, 32.0), r=12.0)       # v35: salão do telescópio bem maior (antes r = 8,6), avança sobre o penhasco ao norte
 ROOMS = {
     'recepcao': (40.0, 46.6, 56.0, 56.0),
     'biblioteca': (29.0, 42.0, 40.0, 55.0),
@@ -72,8 +72,9 @@ ROOMS = {
 }
 # portas: (x1, z1, x2, z2) do vão
 DOORS = [(46.4, 56.0, 49.6, 56.0), (46.4, 46.6, 49.6, 46.6), (40.0, 49.3, 40.0, 52.3), (56.0, 48.0, 56.0, 51.0), (66.0, 47.5, 66.0, 50.5)]
-PLATAFORMA = dict(c=(48.0, 35.8), r=2.7, h=2.6)        # plataforma do telescópio
-RAMPA = (46.2, 38.2, 49.8, 43.6)                       # rampa de degraus até a plataforma (sobe para o norte)
+PLATAFORMA = dict(c=(48.0, 27.8), r=3.0, h=2.6)        # plataforma do telescópio
+RAMPA = (46.2, 30.8, 49.8, 36.4)                       # rampa de degraus até a plataforma (sobe para o norte)
+CORREDOR = (46.0, 43.7, 50.0, 46.6)                     # passagem coberta da porta da cúpula até a recepção
 FONTE = (62.0, 61.0)                                   # fonte que alimenta a queda d'água
 TH_CASCATA = math.radians(28)
 
@@ -90,7 +91,10 @@ def build():
     n1 = fbm(14, 11); n2 = fbm(5, 12); n3 = fbm(40, 13, 3)
     # encosta: cone rochoso com saliências; mais áspera embaixo
     rough = (n1 - 0.5) * 5.0 + (n2 - 0.5) * 2.2
-    H = PH - np.maximum(0, dc - RP) * SLOPE + np.where(dc > RP + 1, rough * sstep(RP, RP + 8, dc), 0)
+    # a cúpula maior avança sobre o penhasco: o platô ganha uma saliência embaixo dela
+    dd_ = np.hypot(XX - DOME['c'][0], ZZ - DOME['c'][1]) - (DOME['r'] + 1.2)
+    de = np.minimum(dc - RP, dd_)
+    H = PH - np.maximum(0, de) * SLOPE + np.where(de > 1, rough * sstep(0, 8, de), 0)
     H = np.minimum(H, PH)
     # fundo do mar e ilhotas de pedra em volta
     H = np.maximum(H, -7 + (n3 - 0.5) * 4)
@@ -98,7 +102,7 @@ def build():
     H = np.maximum(H, -7 + rocks * 8.5)
     # platô: chão plano; a varanda avança sobre o penhasco
     x0, z0, x1, z1 = ROOMS['varanda']
-    plat = (dc <= RP) | ((XX >= x0 - 0.5) & (XX <= x1 + 0.3) & (ZZ >= z0 - 0.5) & (ZZ <= z1 + 0.5))
+    plat = (dc <= RP) | (dd_ <= 0) | ((XX >= x0 - 0.5) & (XX <= x1 + 0.3) & (ZZ >= z0 - 0.5) & (ZZ <= z1 + 0.5))
     H[plat] = PH
     # escadaria: faixa plana na altura do caminho; por dentro fica o barranco da encosta
     from scipy.spatial import cKDTree
@@ -166,13 +170,17 @@ def collision():
             prev = pt
     # borda do platô: mureta, com a abertura da escadaria (sul) e da varanda (leste)
     gaps = [(math.radians(96), math.radians(104)), (math.radians(-18), math.radians(18))]
-    segs += ring(C[0], C[1], RP - 0.3, 72, gaps=gaps)
+    dmc = DOME['c']
+    segs += [sg for sg in ring(C[0], C[1], RP - 0.3, 72, gaps=gaps)
+             if math.hypot((sg[0] + sg[2]) / 2 - dmc[0], (sg[1] + sg[3]) / 2 - dmc[1]) > DOME['r'] + 0.6]   # dentro da cúpula não há mureta
     # varanda: guarda-corpo
     x0, z0, x1, z1 = ROOMS['varanda']
     segs += [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1]]
     # cúpula: parede redonda com a porta ao sul
     dc, R = DOME['c'], DOME['r']
-    segs += ring(dc[0], dc[1], R, 40, gaps=[(math.radians(80), math.radians(100))])
+    segs += ring(dc[0], dc[1], R, 48, gaps=[(math.radians(80), math.radians(100))])
+    a_, b_, c_, d_ = CORREDOR
+    segs += [[a_, b_, a_, d_], [c_, b_, c_, d_]]
     # cômodos
     for k in ('recepcao', 'biblioteca', 'laboratorio'):
         segs += wall_rect(*ROOMS[k], DOORS)
@@ -195,21 +203,39 @@ def furniture():
     add = lambda t, x, z, ry=0, r=0, **kw: F.append(dict(t=t, x=x, z=z, ry=ry, r=r, **kw))
     caixa = lambda x0, z0, x1, z1: F.append(dict(t='_obst', x=(x0 + x1) / 2, z=(z0 + z1) / 2, r=0, caixa=(x0, z0, x1, z1)))
     dcx, dcz = DOME['c']
-    # ---- cúpula do observatório
-    add('telescopio', 48.0, 35.8, 35, 0)                       # na plataforma, apontado pela fresta para nordeste
-    add('orrery', 42.6, 33.5, 0, 0)                            # planetas pendurados
-    add('armilar', 54.2, 34.6, 20, 1.3)
-    add('mesa_mapas', 41.6, 40.2, 70, 1.4); add('cadeira', 40.4, 41.8, 250, 0.5)
-    add('mesa_globo', 55.0, 40.8, -60, 1.0); add('globo', 55.0, 40.8, 0, 0); add('cadeira', 54.6, 42.6, 200, 0.5)
-    for k, a in enumerate([200, 235, 305, 340]):
-        rr = DOME['r'] - 0.75; add('estante_curva', dcx + rr * math.cos(math.radians(a)), dcz + rr * math.sin(math.radians(a)), -a - 90, 0)
-    for k, a in enumerate([160, 215, 270, 325, 20]):
-        rr = DOME['r'] - 0.38; add('carta_estelar', dcx + rr * math.cos(math.radians(a)), dcz + rr * math.sin(math.radians(a)), -a - 90, 0, seed=k)
-    for x, z, ry in [(44.2, 44.6, 30), (52.2, 44.4, -20), (45.6, 32.6, 80), (50.8, 31.2, 140)]: add('pergaminhos', x, z, ry)
-    add('tapete_redondo', 48.0, 44.9, 0, 0)
-    add('luneta', 44.0, 31.2, 210, 0.6)
-    add('mesa_instrumentos', 43.6, 43.4, 60, 1.0)
-    add('bau', 52.8, 43.4, -30, 0.7)
+    # ---- cúpula do observatório (v35: salão maior, para batalha; objetos para interagir e para procurar)
+    P = lambda r, th: (dcx + r * math.cos(math.radians(th)), dcz + r * math.sin(math.radians(th)))
+    def addp(t, r, th, rob=0, ry=None, **kw):
+        x, z = P(r, th); add(t, round(x, 2), round(z, 2), -th - 90 if ry is None else ry, rob, **kw)   # de frente para o centro
+    pc = PLATAFORMA['c']
+    add('telescopio', pc[0], pc[1], 35, 0)                     # na plataforma, apontado pela fresta para nordeste
+    add('mosaico', dcx, dcz, 0, 0)                             # anel de latão com o zodíaco no chão
+    for th in (30, 150, 210, 330, 270):                        # colunas: sustentam o anel da cúpula e servem de cobertura
+        addp('coluna_cupula', 8.6 if th != 270 else 9.4, th, 0.7)
+    addp('orrery', 6.2, 200, 0)                                # planetas pendurados (gira)
+    addp('armilar', 6.4, 338, 1.3)
+    addp('mesa_mapas', 6.6, 158, 1.4, ry=70); addp('cadeira', 7.4, 145, 0.5, ry=250)
+    addp('mesa_globo', 6.6, 22, 1.0, ry=-60); addp('globo', 6.6, 22, 0, ry=0); addp('cadeira', 7.6, 34, 0.5, ry=200)
+    addp('mesa_instrumentos', 7.6, 118, 1.2, ry=-28)
+    addp('pedestal_cristal', 8.0, 235, 0.8)                    # cristal focal (brilha)
+    addp('cavalete', 9.4, 185, 0.6)                            # carta estelar num cavalete
+    # paredes (entre as janelas, que ficam em 22,5° + 45°·k)
+    for th in (218.5, 231.5): addp('estante_curva', 11.25, th, 0)
+    addp('lousa', 11.5, 270, 0)                                # cálculos e a órbita de um cometa
+    addp('mecanismo_cupula', 11.45, 315, 0)                    # roda e engrenagens que giram a cúpula
+    addp('armario_instrumentos', 11.15, 0, 0)                  # gavetas de instrumentos (para procurar)
+    addp('prateleira_pergaminhos', 11.3, 180, 0)               # escaninhos de pergaminhos (para procurar)
+    addp('escrivaninha', 10.75, 135, 0); addp('cadeira', 9.6, 135, 0.5, ry=-135 - 90 + 180)
+    addp('cofre', 11.0, 147, 0.5); addp('poleiro_coruja', 10.5, 124, 0.4)
+    addp('bancada_lentes', 10.9, 45, 0)
+    for (r, th) in ((9.3, 55), (9.9, 62)): addp('caixotes', r, th, 0.6)
+    addp('bau', 10.5, 72, 0.7); addp('barril_simples', 10.6, 36, 0.5)
+    for (r, th) in ((10.2, 22.5), (10.2, 202.5)): addp('luneta', r, th, 0.6, ry=-th + 90)
+    for (r, th) in ((4.6, 145), (9.0, 100), (5.2, 30), (8.6, 248)): addp('pergaminhos', r, th, 0, ry=(th * 37) % 360)
+    for (r, th) in ((10.4, 165), (9.6, 300)): addp('pilha_livros', r, th, 0, ry=(th * 53) % 360)
+    add('tapete_redondo', 48.0, 40.6, 0, 0)
+    # passagem coberta até a recepção
+    add('tapete', 48.0, 45.2, 0, 0, w=3.2, d=2.4, cor='azul')
     # ---- recepção
     add('balcao', 48.0, 50.3, 0, 0); caixa(45.2, 49.7, 50.8, 51.1)
     add('gato', 46.3, 50.3, 160, 0)
@@ -263,7 +289,9 @@ def furniture():
     add('barris', 44.0, 57.3, 0, 0.7); add('caixotes', 52.0, 57.3, -10, 0.6)
     add('placa', 51.3, 56.0, 0, 0)
     for a in (120, 150, 200, 230, 250, 290, 330, 50, 70):
-        rr = RP - 1.4; add('arbusto', C[0] + rr * math.cos(math.radians(a)), C[1] + rr * math.sin(math.radians(a)), a, 0.6)
+        rr = RP - 1.4; ax_, az_ = C[0] + rr * math.cos(math.radians(a)), C[1] + rr * math.sin(math.radians(a))
+        if math.hypot(ax_ - DOME['c'][0], az_ - DOME['c'][1]) < DOME['r'] + 1.5: continue      # v35: a cúpula cobre essa parte da mureta
+        add('arbusto', ax_, az_, a, 0.6)
     # ---- base da escadaria e píer
     sx, sz, _ = PATH[0]
     add('pier', sx, sz + 5.0, 0, 0)
@@ -295,7 +323,10 @@ def lights(F):
     # biblioteca
     add('orbe', 34.6, 46.4); add('velas', 34.4, 51.6); add('fogueira', 39.0, 45.4)
     # cúpula
-    add('cristal', 44.2, 36.0); add('cristal', 52.6, 33.0); add('velas', 41.6, 40.2); add('orbe', 51.6, 43.6); add('velas', 55.2, 41.4); add('velas', 46.7, 34.6); add('candelabro', 44.4, 38.2); add('candelabro', 51.6, 38.2)
+    dcx, dcz = DOME['c']; Pd = lambda r, th: (dcx + r * math.cos(math.radians(th)), dcz + r * math.sin(math.radians(th)))
+    for (r, th, m) in ((8.0, 235, 'cristal'), (10.0, 300, 'orbe'), (10.0, 240, 'orbe'), (5.0, 130, 'candelabro'), (5.0, 50, 'candelabro'),
+                       (10.2, 112, 'candelabro'), (10.2, 68, 'candelabro'), (9.6, 0, 'velas'), (9.5, 152, 'velas'), (6.0, 175, 'velas')):
+        add(m, *Pd(r, th))
     # laboratório
     add('braseiro', 63.4, 51.6); add('velas', 61.0, 44.8); add('fatuo', 59.4, 47.0)
     # varanda
@@ -368,7 +399,7 @@ def main():
     )
     with open(os.path.join(OUT, 'dados.json'), 'w') as f: json.dump(dados, f, separators=(',', ':'))
     plano = dict(n=NG, x0=X0, res=RES, relevo=dados['relevo'], ph=PH, rp=RP, c=C.tolist(), path=PATH.round(3).tolist(), pw=PW,
-                 dome=DOME, rooms=ROOMS, doors=DOORS, plataforma=PLATAFORMA, rampa=RAMPA, fonte=FONTE, th_cascata=TH_CASCATA,
+                 dome=DOME, corredor=CORREDOR, rooms=ROOMS, doors=DOORS, plataforma=PLATAFORMA, rampa=RAMPA, fonte=FONTE, th_cascata=TH_CASCATA,
                  slope=SLOPE, moveis=F)
     with open(os.path.join(ROOT, 'fontes', 'mapas', 'letarion_plano.json'), 'w') as f: json.dump(plano, f)
     cl = cells(H, M)

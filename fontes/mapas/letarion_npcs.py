@@ -33,41 +33,21 @@ def vel_anim(H, stride, frames, robe):
     return 2 * passo * M / (frames / 30)
 
 S0, SP = (65.95, 86.5)   # início do píer
+# v35: ficaram só quatro (o mestre pediu menos gente): o bibliotecário, o aprendiz com os livros, o recepcionista e o guarda
 NPCS = [
-    dict(id='ysolde', nome='Ysolde', titulo='astrônoma-chefe', H=1.70, robe=True, vel=1.05, fase=0, passos=[
-        ('parar', 14, 'anotar', (41.6, 40.2)), ('ir', [(45.5, 42.0), (45.4, 44.8), (48.0, 44.9), (48.0, 40.0), (47.6, 37.6)]),
-        ('parar', 18, 'olhar_ceu', (48.6, 35.0)), ('ir', [(48.0, 40.0), (48.0, 44.9), (50.6, 44.0), (52.0, 41.6), (53.1, 41.4)]),
-        ('parar', 9, 'olhar', (55.0, 40.8)), ('ir', [(52.0, 41.6), (50.6, 44.0), (48.0, 44.9), (45.4, 44.8), (45.5, 42.0), (43.3, 41.4)])], inicio=(43.3, 41.4)),
     dict(id='bartolomeu', nome='Bartolomeu', titulo='bibliotecário', H=1.62, robe=True, vel=0.95, fase=7, passos=[
         ('parar', 16, 'ler', (29.4, 45.4)), ('ir', [(31.4, 45.4), (32.6, 46.0), (34.0, 44.2)]),
         ('parar', 9, 'olhar', (34.0, 42.4)), ('ir', [(33.2, 46.4), (33.1, 48.6)]),
         ('parar', 18, 'ler', (34.6, 48.6)), ('ir', [(32.3, 50.4), (31.2, 52.0), (31.0, 53.2)]),
         ('parar', 8, 'olhar', (31.4, 54.6)), ('ir', [(31.2, 52.0), (32.3, 50.4), (33.1, 48.6), (32.6, 46.2), (31.4, 45.4)])], inicio=(31.4, 45.4)),
     dict(id='pip', nome='Pip', titulo='aprendiz', H=1.0, heavy=True, carry=True, vel=1.25, fase=20, passos=[
-        ('parar', 6, None, (40.0, 50.8)), ('ir', [(36.8, 50.6), (39.2, 50.8), (41.6, 50.8), (44.4, 48.6), (47.2, 47.3), (48.0, 45.6), (45.4, 44.6)]),
-        ('parar', 6, None, (43.6, 43.4)), ('ir', [(48.0, 45.6), (49.0, 47.4), (51.4, 48.9), (51.8, 52.6), (48.4, 55.4), (48.0, 57.8)]),
+        ('parar', 6, None, (40.0, 50.8)), ('ir', [(36.8, 50.6), (39.2, 50.8), (41.6, 50.8), (44.4, 48.6), (47.2, 47.3), (48.0, 45.2), (47.6, 42.6), (45.6, 40.9)]),
+        ('parar', 6, None, (44.4, 38.7)), ('ir', [(47.6, 42.6), (48.0, 45.2), (49.0, 47.4), (51.4, 48.9), (51.8, 52.6), (48.4, 55.4), (48.0, 57.8)]),
         ('parar', 6, None, (48.0, 64.0)), ('ir', [(47.6, 55.4), (44.0, 52.8), (43.6, 51.0), (41.6, 50.8), (39.2, 50.8), (36.8, 50.6)])], inicio=(36.8, 50.6)),
-    dict(id='merinda', nome='Merinda', titulo='alquimista', H=1.66, robe=True, vel=1.15, fase=3, passos=[
-        ('parar', 14, 'trabalhar', (61.0, 44.7)), ('ir', [(61.0, 46.5), (62.0, 48.6), (62.1, 51.6)]),
-        ('parar', 16, 'mexer', (63.4, 51.6)), ('ir', [(60.6, 52.0), (59.2, 52.4)]),
-        ('parar', 8, 'olhar', (58.6, 53.6)), ('ir', [(60.8, 52.0), (62.3, 50.2), (64.6, 49.0), (67.4, 48.7)]),
-        ('parar', 8, 'olhar', (78.0, 46.0)), ('ir', [(64.6, 49.0), (61.6, 47.8), (61.0, 46.5)])], inicio=(61.0, 46.5)),
     dict(id='corvin', nome='Corvin', titulo='recepcionista', H=1.78, vel=1.35, fase=11, passos=[
         ('parar', 14, None, (48.0, 56.0)), ('ir', [(48.0, 48.7), (49.6, 48.2), (51.4, 48.9), (51.8, 52.6), (48.6, 55.2)]),
         ('parar', 7, 'olhar', (48.0, 62.0)), ('ir', [(51.8, 52.6), (51.4, 48.9), (49.6, 48.2), (48.0, 48.7)]),
         ('parar', 10, 'conversar', (48.0, 56.0))], inicio=(48.0, 48.7)),
-    dict(id='thalia', nome='Thalia', titulo='visitante', H=1.75, robe=True, vel=1.1, fase=0, ciclo=74, passos=[
-        ('parar', 22, 'conversar', (51.3, 60.9)), ('ir', [(49.8, 60.0), (46.0, 61.4), (42.6, 62.3)]),
-        ('parar', 10, 'olhar', (41.0, 63.4)), ('ir', [(46.0, 61.4), (49.8, 60.0)]),
-        ('parar', 0, 'conversar', (51.3, 60.9))], inicio=(49.8, 60.0)),
-    dict(id='osric', nome='Osric', titulo='viajante', H=1.80, robe=True, vel=1.2, fase=0, ciclo=74, passos=[
-        ('parar', 22, 'idle', (49.8, 60.0)), ('ir', [(51.3, 60.9), (54.4, 61.0), (57.6, 62.0), (59.0, 63.9)]),
-        ('parar', 12, 'olhar', (68.0, 68.0)), ('ir', [(57.6, 62.0), (54.4, 61.0), (51.3, 60.9)]),
-        ('parar', 0, 'conversar', (49.8, 60.0))], inicio=(51.3, 60.9)),
-    dict(id='brann', nome='Brann', titulo='barqueiro', H=1.35, heavy=True, vel=1.1, fase=5, passos=[
-        ('parar', 12, 'olhar', (S0, SP + 20)), ('ir', [(S0 + 0.9, SP + 6.6)]),
-        ('parar', 10, 'trabalhar', (S0 + 3.7, SP + 7.0)), ('ir', [(S0 - 0.4, SP + 4.4), (S0 - 0.6, SP + 2.8)]),
-        ('parar', 8, None, (S0 - 2.3, SP + 1.6)), ('ir', [(S0 - 0.4, SP + 5.6), (S0 - 0.55, SP + 7.6)])], inicio=(S0 - 0.55, SP + 7.6)),
     dict(id='garrick', nome='Garrick', titulo='guarda', H=1.84, vel=1.3, fase=9, passos=[
         ('parar', 18, None, (44.6, 80.0)), ('ir', [(44.6, 67.8), (46.0, 66.2), (46.6, 63.6)]),
         ('parar', 8, 'olhar', (48.0, 50.0)), ('ir', [(46.0, 66.2), (44.6, 67.8)])], inicio=(44.6, 67.8)),

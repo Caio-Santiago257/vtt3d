@@ -28,11 +28,12 @@ else:
     _t = getattr(bpy.context.space_data, 'text', None) if bpy.context.space_data else None
     ROOT = os.path.abspath(os.path.join(os.path.dirname(bpy.path.abspath(_t.filepath)), '..', '..')) if _t and _t.filepath else os.getcwd()
 ROOT = os.environ.get('LETARION_ROOT') or ROOT
-PLANO = os.path.join(ROOT, 'fontes', 'mapas', 'letarion_plano.json')
-PASTA = os.path.join(ROOT, 'public', 'assets', 'maps', 'letarion')
+# no Blender do Caio: LETARION_PLANO (a planta) e LETARION_SAIDA (pasta do .glb, vida.json e .blend)
+PLANO = os.environ.get('LETARION_PLANO') or os.path.join(ROOT, 'fontes', 'mapas', 'letarion_plano.json')
+PASTA = os.environ.get('LETARION_SAIDA') or os.path.join(ROOT, 'public', 'assets', 'maps', 'letarion')
 OUT = os.path.join(PASTA, 'letarion.glb')
-BLEND = os.path.join(ROOT, 'fontes', 'blender', 'letarion.blend')
-PL = json.load(open(PLANO))
+BLEND = os.path.join(PASTA, 'letarion.blend') if os.environ.get('LETARION_SAIDA') else os.path.join(ROOT, 'fontes', 'blender', 'letarion.blend')
+PL = json.load(open(PLANO, encoding='utf-8'))
 PH = PL['ph']; RP = PL['rp']; C = PL['c']; PW = PL['pw']
 RND = random.Random(5)
 VIDA = {'gaivotas': {'n': 9, 'c': C, 'r': [26, 48], 'y': [PH - 8, PH + 22]}, 'fumaca': []}
@@ -120,6 +121,9 @@ M = dict(
     marmore=mat('marmore', (0.9, 0.88, 0.84)),
     preto=mat('preto', (0.08, 0.07, 0.07)), mostrador=mat('mostrador', (0.94, 0.9, 0.78)),
     brasa=mat('brasa', (1.0, 0.45, 0.15), glow=1, brilho=2.0), cinza=mat('cinza', (0.25, 0.23, 0.22)),
+    lousa=mat('lousa', **T('lousa')),
+    coruja=mat('coruja', (0.5, 0.38, 0.26)), coruja_peito=mat('coruja_peito', (0.86, 0.78, 0.62)),
+    olho_coruja=mat('olho_coruja', (1.0, 0.72, 0.2), glow=1, brilho=1.6),
     porcelana=mat('porcelana', (0.95, 0.95, 0.98), spec=0.4), erva=mat('erva', (0.4, 0.55, 0.25)), erva2=mat('erva2', (0.55, 0.42, 0.25)),
 )
 POCOES = ['pocao_v', 'pocao_r', 'pocao_a', 'pocao_l', 'pocao_o']
@@ -416,6 +420,12 @@ def predios(S, T):
         if i % 5 == 2:
             janela_pedra(S, dc[0] + dr * math.cos(am), dc[1] + dr * math.sin(am), am + math.pi / 2, y0 + 1.6, 0.7, larg=1.2, alt=2.8)
     porta_aberta(S, dc[0], dc[1] + dr, True, 3.0, y0, 1)
+    # passagem coberta da cúpula até a recepção (v35: a cúpula cresceu e se afastou da recepção)
+    ca0, cb0, cc0, cd0 = PL['corredor']
+    S.box((cc0 - ca0, 0.12, cd0 - cb0 + 0.6), ((ca0 + cc0) / 2, y0 + 0.06, (cb0 + cd0) / 2), M['tabuas'], uvs=2.8)
+    for xx in (ca0, cc0): parede(S, xx, cb0 - 0.4, xx, cd0, y0, HW, th=0.5, cornija=False)
+    T.box((cc0 - ca0 + 1.0, 0.35, cd0 - cb0 + 0.8), ((ca0 + cc0) / 2, y0 + HW + 0.17, (cb0 + cd0) / 2), M['pedra_base'])
+    for k in range(3): S.box((cc0 - ca0, 0.22, 0.26), ((ca0 + cc0) / 2, y0 + HW - 0.2, cb0 + 0.3 + k * (cd0 - cb0 - 0.4) / 2), M['viga'])
     S.torus(dr + 0.45, 0.34, (dc[0], y0 + HD, dc[1]), M['pedra_base'], seg=48, tseg=6)
     # ---- cúpula de cobre com a fresta (forro pintado de céu por dentro)
     slit = math.radians(-40)
@@ -486,6 +496,7 @@ def predios(S, T):
         deg = math.degrees(am)
         if 94 < deg < 106 or deg > 340 or deg < 20 or abs(deg - math.degrees(PL['th_cascata'])) < 2.5: continue
         r = RP - 0.3
+        if math.hypot(C[0] + r * math.cos(am) - dc[0], C[1] + r * math.sin(am) - dc[1]) < dr + 0.6: continue   # dentro da cúpula (v35)
         S.box((2 * math.pi * r / n + 0.08, 1.0, 0.6), (C[0] + r * math.cos(am), y0 + 0.5, C[1] + r * math.sin(am)), M['pedra'], ry=-am + math.pi / 2, uvs=2.0)
         S.box((2 * math.pi * r / n + 0.12, 0.18, 0.78), (C[0] + r * math.cos(am), y0 + 1.09, C[1] + r * math.sin(am)), M['pedra_base'], ry=-am + math.pi / 2, uvs=2.0)
         if i % 6 == 0:
@@ -852,6 +863,173 @@ def pano(S, L, mat_, w, h, y_top, nu=4, nv=8, haste=True):
         S.cyl(0.05, 0.05, w + 0.4, L(0, y_top + 0.04, 0.05), M['latao'], seg=6, ry=L.a, rz=math.pi / 2)
         for s in (-1, 1): S.sphere(0.09, L(s * (w / 2 + 0.22), y_top + 0.04, 0.05), M['latao'], seg=6, rings=4)
 
+# ================================================================ SALÃO DO TELESCÓPIO (v35): peças novas para a batalha e para procurar
+def s_mosaico(S, f, L, x, z, a):
+    """anel de latão no piso com as doze casas do zodíaco (placas redondas)"""
+    for rr in (7.6, 7.0): S.torus(rr, 0.05, (x, PH + 0.13, z), M['latao'], seg=72, tseg=4)
+    for k in range(12):
+        an = k * math.pi / 6 + math.pi / 12; px, pz = x + math.cos(an) * 7.3, z + math.sin(an) * 7.3
+        S.cyl(0.34, 0.34, 0.03, (px, PH + 0.13, pz), M['latao'], seg=12)
+        S.cyl(0.24, 0.24, 0.035, (px, PH + 0.135, pz), M['preto'], seg=10)
+        S.box((0.3, 0.02, 0.05), (px, PH + 0.16, pz), M['latao'], ry=-an + k)
+        S.box((0.05, 0.02, 0.22), (px, PH + 0.16, pz), M['latao'], ry=-an)
+def s_coluna(S, f, L, x, z, a):
+    """coluna de pedra até o anel da cúpula: cobertura no combate"""
+    S.box((1.35, 0.5, 1.35), (x, PH + 0.25, z), M['pedra_base'], ry=a, uvs=1.5)
+    S.cyl(0.55, 0.58, 0.3, (x, PH + 0.65, z), M['pedra_base'], seg=12)
+    S.cyl(0.48, 0.44, 6.6, (x, PH + 4.1, z), M['pedra'], seg=12, uvs=2.0)
+    for yy in (2.6, 5.4): S.cyl(0.5, 0.5, 0.16, (x, PH + yy, z), M['latao'], seg=12)
+    S.cyl(0.46, 0.66, 0.4, (x, PH + 7.6, z), M['pedra_base'], seg=12)
+    S.box((1.45, 0.3, 1.45), (x, PH + 7.95, z), M['pedra_base'], ry=a)
+    for k in range(4):   # estrelinhas de latão presas na coluna
+        an = k * math.pi / 2 + a; S.sphere(0.09, (x + math.cos(an) * 0.48, PH + 4.0, z + math.sin(an) * 0.48), M['latao'], seg=6, rings=4)
+def s_pedestal(S, f, L, x, z, a):
+    """pedestal com o cristal focal flutuando (gira e sobe e desce): parece que concentra a luz das estrelas"""
+    S.cyl(0.9, 1.0, 0.3, (x, PH + 0.15, z), M['pedra_base'], seg=10)
+    S.cyl(0.42, 0.55, 1.1, (x, PH + 0.85, z), M['pedra'], seg=10)
+    S.cyl(0.7, 0.45, 0.25, (x, PH + 1.5, z), M['pedra_base'], seg=10)
+    for k in range(4):
+        an = k * math.pi / 2 + a + 0.4
+        S.box((0.08, 0.7, 0.08), (x + math.cos(an) * 0.5, PH + 1.85, z + math.sin(an) * 0.5), M['latao'], ry=-an, rz=0.35)
+    S.torus(0.62, 0.05, (x, PH + 1.65, z), M['latao'], seg=18, tseg=4)
+    Cr = B('GIRA_cristal_focal')
+    Cr.cyl(0.0, 0.36, 0.8, (0, 0.4, 0), M['cristal'], seg=6); Cr.cyl(0.36, 0.0, 0.55, (0, -0.27, 0), M['cristal'], seg=6)
+    for k in range(3):
+        an = k * 2.1; Cr.cyl(0.0, 0.1, 0.3, (math.cos(an) * 0.55, 0.1, math.sin(an) * 0.55), M['cristal'], seg=4)
+    Cr.done(COL, {'gira_eixo': 'y', 'gira_vel': 0.45, 'balanca': 0.1}, loc=(x, PH + 2.55, z))
+def s_cavalete(S, f, L, x, z, a):
+    for dx, dz, rx in ((-0.55, 0.15, -0.12), (0.55, 0.15, -0.12), (0, -0.5, 0.35)):
+        S.box((0.08, 2.6, 0.08), L(dx, 1.25, dz), M['moveis'], ry=a, rx=rx)
+    S.box((1.5, 0.08, 0.2), L(0, 1.05, 0.25), M['moveis'], ry=a)
+    S.box((1.5, 1.9, 0.06), L(0, 2.0, 0.22), M['moveis'], ry=a, rx=-0.12)
+    S.poly([L(-0.66, 1.15, 0.31), L(0.66, 1.15, 0.31), L(0.66, 2.85, 0.1), L(-0.66, 2.85, 0.1)], M['carta_b'], uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
+def s_lousa(S, f, L, x, z, a):
+    w, h, y = 3.6, 2.2, 2.7
+    S.box((w + 0.3, h + 0.3, 0.12), L(0, y, 0), M['moveis'], ry=a)
+    S.poly([L(-w / 2, y - h / 2, 0.07), L(w / 2, y - h / 2, 0.07), L(w / 2, y + h / 2, 0.07), L(-w / 2, y + h / 2, 0.07)], M['lousa'], uv=[(0, 1), (1, 1), (1, 0), (0, 0)])
+    S.box((w, 0.07, 0.22), L(0, y - h / 2 - 0.12, 0.14), M['moveis'], ry=a)
+    for k in range(4): S.cyl(0.025, 0.025, 0.14, L(-1.2 + k * 0.35, y - h / 2 - 0.06, 0.16), M['papel'], seg=4, ry=a + 1.2, rz=math.pi / 2)
+    S.box((0.36, 0.1, 0.16), L(1.1, y - h / 2 - 0.03, 0.15), M['couro'], ry=a)       # apagador
+    # escadinha encostada (para alcançar o alto da lousa)
+    for s_ in (-1, 1): S.box((0.07, 2.5, 0.07), L(-2.25 + s_ * 0.3, 1.2, 0.45), M['moveis'], ry=a, rx=-0.2)
+    for k in range(5): S.box((0.6, 0.05, 0.07), L(-2.25, 0.3 + k * 0.45, 0.6 - k * 0.09), M['moveis'], ry=a)
+def s_mecanismo(S, f, L, x, z, a):
+    """roda de manivela e engrenagens que giram a cúpula (dá para acionar: abre e fecha a fresta)"""
+    S.box((3.4, 3.6, 0.2), L(0, 2.2, -0.05), M['viga'], ry=a)
+    for dx in (-1.55, 1.55): S.box((0.25, 4.2, 0.35), L(dx, 2.1, 0.05), M['ferro'], ry=a)
+    S.box((3.6, 0.3, 0.4), L(0, 4.25, 0.05), M['ferro'], ry=a)
+    def roda(nome, r, cx, cy, dentes, vel, aros=6):
+        G_ = B(nome)
+        G_.torus(r, 0.07, (0, 0, 0), M['latao'], rx=math.pi / 2, seg=max(16, dentes), tseg=4)
+        for k in range(dentes):
+            an = 2 * math.pi * k / dentes; G_.box((0.12, 0.16, 0.1), (math.cos(an) * (r + 0.1), math.sin(an) * (r + 0.1), 0), M['latao'], rz=an)
+        for k in range(aros):
+            an = 2 * math.pi * k / aros; G_.box((r, 0.07, 0.06), (math.cos(an) * r / 2, math.sin(an) * r / 2, 0), M['ferro'], rz=an)
+        G_.cyl(0.14, 0.14, 0.2, (0, 0, 0), M['ferro'], seg=8, rx=0)
+        G_.done(COL, {'gira_eixo': 'z', 'gira_vel': vel}, loc=L(cx, cy, 0.25), ry=a)
+    roda('GIRA_engrenagem_a', 0.95, -0.35, 2.2, 22, 0.25)
+    roda('GIRA_engrenagem_b', 0.5, 0.95, 3.15, 12, -0.47, aros=4)
+    roda('GIRA_engrenagem_c', 0.42, 0.9, 1.25, 10, -0.56, aros=4)
+    S.cyl(0.05, 0.05, 0.9, L(-0.35, 2.2, 0.7), M['ferro'], seg=6, ry=a, rx=math.pi / 2)      # eixo da manivela
+    S.box((0.5, 0.08, 0.08), L(-0.1, 2.2, 1.1), M['ferro'], ry=a); S.cyl(0.06, 0.06, 0.35, L(0.15, 2.2, 1.25), M['couro'], seg=6, ry=a, rx=math.pi / 2)
+    for k in range(8): S.torus(0.07, 0.025, L(0.9, 3.7 + k * 0.32, 0.3), M['ferro'], seg=6, tseg=3, rx=(k % 2) * math.pi / 2, ry=a)   # corrente subindo
+    S.cyl(0.035, 0.035, 3.4, L(0.9, 7.0, 0.3), M['ferro'], seg=4)
+    # alavanca da trava, com placa de latão
+    S.box((0.4, 0.5, 0.15), L(1.95, 1.2, 0.1), M['ferro'], ry=a); S.box((0.06, 0.9, 0.06), L(1.95, 1.6, 0.3), M['latao'], ry=a, rx=0.4)
+    S.sphere(0.09, L(1.95, 2.02, 0.47), M['tecido_vermelho'], seg=6, rings=4)
+    S.box((0.7, 0.4, 0.03), L(-1.2, 4.0, 0.22), M['latao'], ry=a)
+def s_armario(S, f, L, x, z, a):
+    """armário de instrumentos: 3 x 4 gavetas com puxadores de latão e instrumentos em cima (para procurar)"""
+    w, h, d = 2.6, 2.4, 0.8
+    S.box((w, h, d), L(0, h / 2, -0.05), M['moveis'], ry=a, uvs=2.0)
+    S.box((w + 0.15, 0.12, d + 0.12), L(0, h + 0.06, -0.05), M['moveis'], ry=a)
+    for i in range(3):
+        for j in range(4):
+            dx = -w / 2 + 0.2 + (i + 0.5) * (w - 0.4) / 3; dy = 0.25 + (j + 0.5) * (h - 0.4) / 4
+            S.box(((w - 0.4) / 3 - 0.08, (h - 0.4) / 4 - 0.08, 0.06), L(dx, dy, d / 2 - 0.02), M['tabuas'], ry=a)
+            S.sphere(0.04, L(dx, dy, d / 2 + 0.04), M['latao'], seg=5, rings=3)
+            if (i * 4 + j) % 5 == 2: S.box((0.5, 0.18, 0.35), L(dx, dy - 0.05, d / 2 + 0.17), M['tabuas'], ry=a)   # uma gaveta entreaberta
+    S.torus(0.25, 0.025, L(-0.7, h + 0.35, 0), M['latao'], rx=math.pi / 2, ry=a, seg=16, tseg=4, a0=0, a1=1.2)   # sextante
+    S.box((0.05, 0.4, 0.05), L(-0.7, h + 0.3, 0), M['latao'], ry=a)
+    S.cyl(0.12, 0.12, 0.04, L(0.2, h + 0.14, 0), M['latao'], seg=10); S.cyl(0.05, 0.1, 0.18, L(0.2, h + 0.26, 0), M['vidro'], seg=8)  # ampulheta
+    S.cyl(0.1, 0.05, 0.18, L(0.2, h + 0.44, 0), M['vidro'], seg=8); S.cyl(0.12, 0.12, 0.04, L(0.2, h + 0.55, 0), M['latao'], seg=10)
+    S.cyl(0.08, 0.12, 0.7, L(0.85, h + 0.4, 0), M['latao'], seg=8, rx=0.7, ry=a)
+def s_prateleira_perg(S, f, L, x, z, a):
+    """escaninhos de pergaminhos: grade de nichos com rolos (para procurar)"""
+    w, h, d, nx, ny = 2.8, 3.2, 0.7, 6, 6
+    S.box((w, h, 0.08), L(0, h / 2, -d / 2), M['moveis'], ry=a)
+    for i in range(nx + 1): S.box((0.06, h, d), L(-w / 2 + i * w / nx, h / 2, 0), M['moveis'], ry=a)
+    for j in range(ny + 1): S.box((w, 0.06, d), L(0, j * h / ny, 0), M['moveis'], ry=a)
+    S.box((w + 0.25, 0.2, d + 0.15), L(0, h + 0.1, 0), M['moveis'], ry=a)
+    rr = random.Random(int(x * 10))
+    for i in range(nx):
+        for j in range(ny):
+            n = rr.randint(0, 3)
+            for k in range(n):
+                dx = -w / 2 + (i + 0.3 + 0.4 * rr.random()) * w / nx; dy = j * h / ny + 0.1 + k * 0.12
+                S.cyl(0.055, 0.055, d + rr.uniform(-0.05, 0.25), L(dx, dy, 0.05), M['pergaminho'], seg=6, ry=a, rx=math.pi / 2)
+def s_escrivaninha(S, f, L, x, z, a):
+    """escrivaninha do astrônomo: diário de capa vermelha, carta pela metade, tinteiro, lupa e vela"""
+    w, d, h = 2.3, 1.1, 1.05
+    S.box((w, 0.1, d), L(0, h, 0), M['moveis'], ry=a, uvs=2.0)
+    S.box((0.75, h - 0.1, d - 0.1), L(-w / 2 + 0.42, (h - 0.1) / 2, 0), M['moveis'], ry=a)
+    for j in range(3): S.box((0.6, 0.22, 0.04), L(-w / 2 + 0.42, 0.2 + j * 0.3, d / 2 - 0.02), M['tabuas'], ry=a); S.sphere(0.035, L(-w / 2 + 0.42, 0.2 + j * 0.3, d / 2 + 0.02), M['latao'], seg=5, rings=3)
+    for sx in (w / 2 - 0.1,):
+        for sz in (-1, 1): S.box((0.1, h, 0.1), L(sx, h / 2, sz * (d / 2 - 0.08)), M['moveis'], ry=a)
+    S.box((w, 0.9, 0.08), L(0, h + 0.5, -d / 2 + 0.04), M['moveis'], ry=a)                   # fundo com nichos
+    for i in range(4): S.box((0.06, 0.9, 0.35), L(-w / 2 + 0.05 + i * (w - 0.1) / 3, h + 0.5, -d / 2 + 0.2), M['moveis'], ry=a)
+    S.box((w, 0.06, 0.4), L(0, h + 0.97, -d / 2 + 0.2), M['moveis'], ry=a)
+    for k in range(3): livro(S, sub(L, -0.95 + k * 0.12, -0.35, dy=h + 0.05), 0, 0, 0.1, 0.42, 0.3)
+    S.box((0.5, 0.08, 0.38), L(0.35, h + 0.09, 0.15), M['tecido_vermelho'], ry=a + 0.2)        # o diário
+    S.box((0.47, 0.06, 0.35), L(0.35, h + 0.09, 0.15), M['papel'], ry=a + 0.2)
+    S.box((0.9, 0.02, 0.6), L(-0.35, h + 0.06, 0.1), M['pergaminho'], ry=a - 0.15)
+    S.cyl(0.07, 0.08, 0.12, L(0.85, h + 0.11, -0.05), M['preto'], seg=8)
+    S.box((0.02, 0.02, 0.42), L(0.9, h + 0.25, -0.02), M['papel'], ry=a + 0.5, rx=0.6)      # pena
+    S.torus(0.1, 0.02, L(-0.05, h + 0.08, 0.32), M['latao'], seg=12, tseg=4); S.box((0.03, 0.03, 0.2), L(0.07, h + 0.08, 0.45), M['moveis'], ry=a + 0.8)   # lupa
+    vela(S, L(-0.95, h + 0.05, 0.3)); vela(S, L(-0.8, h + 0.05, 0.38), h=0.18)
+def s_cofre(S, f, L, x, z, a):
+    S.box((0.95, 0.85, 0.8), L(0, 0.43, 0), M['ferro'], ry=a, uvs=1.0)
+    for dy in (0.12, 0.74): S.box((1.0, 0.07, 0.85), L(0, dy, 0), M['preto'], ry=a)
+    S.cyl(0.14, 0.14, 0.05, L(0.15, 0.5, 0.41), M['latao'], seg=12, rx=math.pi / 2, ry=a)
+    S.box((0.03, 0.12, 0.02), L(0.15, 0.55, 0.45), M['preto'], ry=a)
+    S.box((0.08, 0.25, 0.05), L(-0.28, 0.45, 0.42), M['latao'], ry=a)
+    for dy in (0.25, 0.62): S.cyl(0.04, 0.04, 0.12, L(-0.47, dy, 0.38), M['latao'], seg=6)
+def s_coruja(S, f, L, x, z, a):
+    """poleiro com a coruja do observatório (olhos acesos à noite)"""
+    S.cyl(0.35, 0.4, 0.12, (x, PH + 0.06, z), M['moveis'], seg=10)
+    S.cyl(0.05, 0.05, 1.9, (x, PH + 1.0, z), M['moveis'], seg=6)
+    S.cyl(0.04, 0.04, 0.8, L(0, 1.95, 0), M['moveis'], seg=6, ry=a, rz=math.pi / 2)
+    S.cyl(0.12, 0.09, 0.08, L(0.35, 1.94, 0), M['latao'], seg=8)
+    ox, oy, oz = L(-0.12, 2.0, 0)
+    S.sphere(0.22, (ox, oy + 0.24, oz), M['coruja'], seg=10, rings=7, sc=(0.9, 1.15, 0.85))
+    S.sphere(0.15, L(-0.12, 2.25, 0.12), M['coruja_peito'], seg=8, rings=5, sc=(0.9, 1.3, 0.5))
+    S.sphere(0.17, (ox, oy + 0.56, oz), M['coruja'], seg=10, rings=7)
+    for sx in (-1, 1):
+        S.sphere(0.055, L(-0.12 + sx * 0.07, 2.58, 0.13), M['olho_coruja'], seg=6, rings=4)
+        S.cyl(0.05, 0.0, 0.12, L(-0.12 + sx * 0.1, 2.73, 0.0), M['coruja'], seg=4)
+    S.cyl(0.025, 0.0, 0.06, L(-0.12, 2.52, 0.17), M['latao'], seg=4, rx=math.pi / 2, ry=a)
+def s_bancada_lentes(S, f, L, x, z, a):
+    """bancada de polir lentes: rebolo, morsa, lentes de vidro em suportes e caixa de lentes"""
+    mesa(S, L, 2.6, 1.0, torneada=False)
+    S.cyl(0.32, 0.32, 0.12, L(-0.8, 1.45, 0.0), M['pedra_base'], seg=16, rx=math.pi / 2, ry=a)
+    S.box((0.1, 0.35, 0.1), L(-0.8, 1.22, 0.0), M['ferro'], ry=a); S.box((0.25, 0.04, 0.04), L(-0.8, 1.45, 0.15), M['ferro'], ry=a)
+    S.box((0.3, 0.2, 0.25), L(0.0, 1.2, 0.3), M['ferro'], ry=a); S.box((0.06, 0.06, 0.35), L(0.0, 1.32, 0.45), M['ferro'], ry=a + 1.57)
+    for k, (dx, r) in enumerate(((0.55, 0.18), (0.9, 0.12), (1.15, 0.1))):
+        S.box((0.04, 0.25, 0.04), L(dx, 1.22, -0.15), M['latao'], ry=a)
+        S.cyl(r, r, 0.03, L(dx, 1.35 + r, -0.15), M['vidro'], seg=14, rx=math.pi / 2, ry=a)
+        S.torus(r, 0.015, L(dx, 1.35 + r, -0.15), M['latao'], rx=math.pi / 2, ry=a, seg=14, tseg=3)
+    S.box((0.5, 0.12, 0.35), L(0.6, 1.17, 0.25), M['moveis'], ry=a)
+    for k in range(4): S.cyl(0.06, 0.06, 0.02, L(0.45 + k * 0.1, 1.24, 0.25), M['vidro'], seg=8)
+    S.cyl(0.07, 0.09, 0.9, L(-0.3, 1.2, -0.3), M['latao'], seg=8, rx=1.4, ry=a)     # tubo de luneta desmontado
+def s_caixotes(S, f, L, x, z, a):
+    caixote(S, (x, PH, z), 0.9, a); caixote(S, (x + 0.5, PH, z - 0.7), 0.75, a + 0.4)
+    caixote(S, (x + 0.15, PH + 0.77, z - 0.2), 0.65, a + 0.9)
+    S.box((0.5, 0.06, 0.4), (x, PH + 0.8, z + 0.05), M['carta_a'], ry=a + 0.3)
+SALAO = {'mosaico': s_mosaico, 'coluna_cupula': s_coluna, 'pedestal_cristal': s_pedestal, 'cavalete': s_cavalete, 'lousa': s_lousa,
+         'mecanismo_cupula': s_mecanismo, 'armario_instrumentos': s_armario, 'prateleira_pergaminhos': s_prateleira_perg,
+         'escrivaninha': s_escrivaninha, 'cofre': s_cofre, 'poleiro_coruja': s_coruja, 'bancada_lentes': s_bancada_lentes,
+         'barril_simples': lambda S, f, L, x, z, a: barril(S, (x, PH, z))}
+
 def moveis(S, WT):
     pc = PL['plataforma']['c']; pr = PL['plataforma']['r']; ph = PL['plataforma']['h']
     a0, b0, c0, d0 = PL['rampa']
@@ -1172,6 +1350,7 @@ def moveis(S, WT):
             Pd = B('PENDULO_relogio')
             Pd.box((0.04, 1.8, 0.03), (0, -0.9, 0), M['latao']); Pd.cyl(0.2, 0.2, 0.05, (0, -1.8, 0), M['latao'], seg=14, rx=math.pi / 2)
             Pd.done(COL, {'pendulo': 0.22}, loc=L(0, 3.3, 0.12), ry=a)
+        elif t in SALAO: SALAO[t](S, f, L, x, z, a)
         elif t == 'lustre': lustre(S, x, z)
         elif t == 'bau': bau(S, L)
         elif t == 'arvore': arvore(S, (x, PH, z), a)
@@ -1196,6 +1375,8 @@ def main():
     for o in list(bpy.data.objects):
         if o.name.startswith(('letarion', 'TELHADO', 'GIRA_', 'CASCATA', 'barco', 'BALANCA', 'PENDULO')): bpy.data.objects.remove(o, do_unlink=True)
     COL = collection()
+    for me in list(bpy.data.meshes):   # malhas da rodada anterior (senão os nomes ganham .001)
+        if me.users == 0: bpy.data.meshes.remove(me)
     S = B('letarion_estatico'); T_ = B('TELHADO_predios'); W = B('CASCATA')
     info_c = cascata(S, W)
     best = info_c['best']

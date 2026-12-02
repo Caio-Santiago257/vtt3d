@@ -203,12 +203,26 @@ O mapa tem **48 × 48 quadrados (72 × 72 m)**. O platô fica a **30 m de altura
     - lareira com tapeçaria acima e poltronas;
     - globo que gira, mesa de leitura com tinteiro e velas;
     - cesto de pergaminhos, escada de mão e lustre;
-  - **sala do observatório:**
-    - plataforma com escada, cantoneiras de latão e corrimão (a escada é larga e dá para subir até o telescópio);
+  - **salão do telescópio (v35: bem maior, pensado para batalha):**
+    - tem 24 unidades de diâmetro, cerca de 12 quadrados de parede a parede (antes eram 8). A cúpula avança sobre o penhasco ao norte e liga-se à recepção por uma passagem coberta;
+    - plataforma elevada com escada, cantoneiras de latão e corrimão, para subir até o telescópio (terreno alto no combate);
     - telescópio com engrenagem e buscadora;
+    - **cinco colunas de pedra** que sustentam o anel da cúpula e servem de cobertura;
+    - anel de latão no piso com as doze casas do zodíaco;
     - planetas pendurados e esfera armilar, que giram;
-    - estantes curvas com livros, cartas estelares, mesas de mapas e de instrumentos;
-    - globo que gira, tapete redondo de estrelas e baú;
+    - mesas de mapas, de instrumentos e do globo, que gira;
+    - estantes curvas com livros, tapete redondo de estrelas e baú.
+  - **Coisas novas para interagir e procurar no salão:**
+    - **mecanismo da cúpula:** roda de manivela, engrenagens que giram, corrente até o teto e uma alavanca de trava. Serve para abrir ou fechar a fresta;
+    - **cristal focal:** flutua girando sobre um pedestal de pedra com garras de latão e brilha;
+    - **lousa:** a órbita de um cometa, cálculos e uma constelação a giz, com uma escadinha encostada;
+    - **escrivaninha do astrônomo:** diário de capa vermelha, carta pela metade, tinteiro com pena, lupa e velas, além de gavetas e nichos;
+    - **cofre de ferro** com segredo de latão, ao lado da escrivaninha;
+    - **armário de instrumentos:** 12 gavetas (algumas entreabertas), com sextante, ampulheta e luneta em cima;
+    - **escaninhos de pergaminhos:** 36 nichos com rolos;
+    - **bancada de polir lentes:** rebolo, morsa, lentes de vidro em suportes, caixa de lentes e um tubo de luneta desmontado;
+    - **coruja do observatório:** num poleiro, com os olhos acesos à noite;
+    - carta estelar num cavalete, duas lunetas nas janelas, caixotes de instrumentos, barril e pilhas de livros e pergaminhos no chão;
   - **laboratório:**
     - bancada e prateleiras com frascos de vidro (redondos, altos e em pera) cujo líquido brilha à noite;
     - alambique e caldeirão com caldo verde girando e vapor;
@@ -222,11 +236,11 @@ O mapa tem **48 × 48 quadrados (72 × 72 m)**. O platô fica a **30 m de altura
   - **Tarde:** pôr do sol atrás das ilhas, com o reflexo dourado no mar.
   - **Noite:** céu muito estrelado, com a Via Láctea e a Lua a nordeste, perto de onde o telescópio aponta. As vilas das ilhas aparecem acesas ao longe, e a Lua deixa um caminho prateado no mar.
 - **Em volta:** mar aberto até o horizonte, com as Ilhas Moonshae a oeste e a costa de Faerûn bem longe a leste.
-- **Luz dinâmica:** o mapa já vem com **35 fontes de luz**, que o mestre pode apagar, acender ou mover:
+- **Luz dinâmica:** o mapa já vem com **37 fontes de luz**, que o mestre pode apagar, acender ou mover:
   - lanternas na escadaria, fogueira no píer;
   - braseiros, postes e tochas no pátio;
   - candelabros, velas e orbes nos cômodos;
-  - fogo na lareira, cristais na cúpula e fogo-fátuo no laboratório.
+  - fogo na lareira, cristais, orbes, candelabros e velas no salão do telescópio, e fogo-fátuo no laboratório.
 
   À noite, sob o céu aberto, há um luar fraco.
 - **Telhados:** somem na vista de cima do mestre e na visão tática do jogador (régua e áreas de magia), para dar para ver os personagens lá dentro.
@@ -235,17 +249,13 @@ O mapa tem **48 × 48 quadrados (72 × 72 m)**. O platô fica a **30 m de altura
   - as portas ficam abertas;
   - as fontes de luz não bloqueiam a passagem (em nenhum mapa).
 
-**NPCs (gente que vive no observatório):** o mapa abre com 9 NPCs. Eles não são inimigos nem peças do mestre: andam pelas rotas deles e param um tempo fazendo alguma coisa, sempre em ciclo.
+**NPCs (gente que vive no observatório):** o mapa abre com 4 NPCs (na v35 ficaram só estes; os modelos dos outros cinco continuam na pasta, caso queira de volta). Eles não são inimigos nem peças do mestre: andam pelas rotas deles e param um tempo fazendo alguma coisa, sempre em ciclo.
 
 | NPC | Quem é | O que faz |
 |---|---|---|
-| Ysolde | astrônoma-chefe | anota na mesa de mapas, sobe ao telescópio e olha o céu, examina o globo |
 | Bartolomeu | bibliotecário | lê nas estantes e no grande livro do atril, procura livros |
-| Pip | aprendiz gnomo | leva uma pilha de livros da biblioteca para a cúpula e vai até o pátio |
-| Merinda | alquimista | trabalha na bancada, mexe o caldeirão, olha as prateleiras, vai à varanda |
+| Pip | aprendiz gnomo | leva uma pilha de livros da biblioteca para o salão do telescópio e vai até o pátio |
 | Corvin | recepcionista | atende atrás do balcão e vai até a porta olhar o pátio |
-| Thalia e Osric | visitantes | conversam no pátio; ela vai ver a estátua, ele a vista do mar |
-| Brann | barqueiro anão | cuida do barco e olha o mar no píer |
 | Garrick | guarda | vigia o alto da escadaria, com lança |
 
 - **Sincronização:** a posição de cada NPC sai do relógio do servidor. Por isso todas as telas veem todo mundo no mesmo lugar, sem mensagem nenhuma pela rede.
@@ -261,9 +271,9 @@ O mapa tem **48 × 48 quadrados (72 × 72 m)**. O platô fica a **30 m de altura
 
 Para gerar de novo: `python3 fontes/blender/npcs_letarion.py` (modelos) e `python3 fontes/mapas/letarion_npcs.py` (rotas).
 
-**Feito no Blender:** toda a arquitetura, a escadaria, a cascata, a roda d'água, o píer, o barco, as árvores, mais de 2 mil livros e mais de 100 móveis e enfeites foram modelados por script no Blender (`fontes/blender/letarion_cenario.py`). O script lê a planta gerada em `fontes/mapas/letarion_plano.json`.
+**Feito no Blender:** na v35, o salão novo foi montado rodando o script no **Blender 5.3 do PC do Caio**. A troca de arquivos foi pela pasta `Documentos\VTT_Letarion`, onde ficam o `letarion.blend`, a planta e o script. Para rodar lá, defina `LETARION_PLANO` e `LETARION_SAIDA` (variáveis de ambiente). Toda a arquitetura, a escadaria, a cascata, a roda d'água, o píer, o barco, as árvores, mais de 2 mil livros e mais de 100 móveis e enfeites foram modelados por script no Blender (`fontes/blender/letarion_cenario.py`). O script lê a planta gerada em `fontes/mapas/letarion_plano.json`.
 
-- O GLB tem 6,5 MB e cerca de 86 mil triângulos, em poucos objetos:
+- O GLB tem 7,0 MB e cerca de 93 mil triângulos, em poucos objetos:
   - o estático;
   - os telhados;
   - as peças que giram;
