@@ -337,6 +337,8 @@ const server = http.createServer(async (req, res) => {
       const file = path.join(__dirname, 'mapas', 'prontos', id + '.json');
       if (!id || !fs.existsSync(file)) return sendJSON(res, { error: 'Mapa pronto não encontrado.' }, 404);
       loadPronto(file); mapChanged();
+      // mapas pensados para uma hora do dia (o Poço da Lua é à noite) já abrem nela; o mestre pode trocar depois
+      if (['manha', 'tarde', 'noite'].includes(map.hora) && mesa.hora !== map.hora) { mesa.hora = map.hora; saveMesa(); broadcast({ t: 'mesa', ...mesa }); }
       return sendJSON(res, { ok: true, name: map.name });
     }
     if (p === '/api/sample' && req.method === 'POST') {

@@ -301,6 +301,42 @@ O motor de mapas (`public/js/cenario.js`) ganhou recursos que outros mapas pront
 - `spec`: brilho de metal;
 - `vida.json`: gaivotas, fumaça e névoa.
 
+## Mapas prontos: Poço da Lua
+
+Na aba **Cena**, em **Mapas prontos**, o botão **Poço da Lua** carrega um santuário escondido numa floresta densa e um pouco corrompida. O mapa tem 40 × 40 quadrados, com o poço no centro. Ele vem sem monstros e **abre à noite**: o horário da mesa muda para noite ao carregar. O mestre pode trocar o horário depois.
+
+- **Chegada:** os jogadores começam na trilha do sul, que leva até o arco de entrada do santuário. Há mais duas trilhas, uma a leste e uma mais estreita a noroeste.
+- **O poço:** uma borda de pedra sobre um tablado de dois degraus, com água azul brilhante girando em espiral. Um raio de luar sobe do poço até o céu. Faíscas mágicas sobem girando, e 14 símbolos arcanos flutuam em volta. No chão da praça há um grande círculo de runas que gira devagar, e outro anel gira ao contrário no tablado.
+- **O santuário:**
+  - uma praça de lajes;
+  - oito menires com espirais entalhadas que brilham;
+  - cordas sagradas com papéis entre os menires;
+  - quatro arcos de madeira laqueada, um em cada ponto cardeal, com a lua crescente na placa e dois lampiões pendurados;
+  - quatro altares de oração com almofadas, velas, oferendas e um cristal flutuando em cima;
+  - lanternas de pedra;
+  - colunas antigas quebradas na beirada.
+- **A Árvore-Mãe:** a nordeste do poço, bem maior que as outras. Tem raízes enormes, copa roxa, cipós pendurados com frutos de luz e esporos roxos caindo. A corrupção já chegou nela. As raízes são **terreno difícil**.
+- **A floresta:** perto do santuário as copas são azul-prateadas, abençoadas pelo luar. Mais longe, ficam escuras, roxas e secas, e aparecem espinheiros (terreno difícil). Há também samambaias, cogumelos que brilham (azuis e roxos), pedras com musgo e troncos caídos. Vaga-lumes acendem à noite, e uma névoa baixa passa entre as árvores.
+- **Luzes (26, todas controláveis pelo mestre):**
+  - o brilho do Poço da Lua;
+  - 8 lampiões de papel;
+  - 6 lanternas de pedra;
+  - 6 brilhos arcanos (nos altares e nas raízes da Árvore-Mãe);
+  - 5 fogos-fátuos na mata.
+- **Fontes de luz novas na paleta do mestre:** *Poço da Lua*, *Lampião de papel*, *Lanterna de pedra* e *Brilho arcano*. Servem em qualquer mapa.
+- **Visão de cima (mestre):** as copas e o raio de luar somem, e o chão, os troncos e o santuário aparecem.
+- **Peso:** cerca de 70 mil triângulos, um GLB de 4,9 MB, 25 texturas e partículas com uma chamada de desenho por sistema.
+
+**Feito no Blender do Caio:** o modelo foi gerado pelo script `fontes/blender/pocodalua_cenario.py`, rodando no Blender 5.3 do PC do Caio. A pasta de troca foi `Documentos\VTT_PocoDaLua`, onde também ficam o `poco.blend`, a planta e o script. O script lê a planta `fontes/mapas/pocodalua_plano.json`. O mesmo script também roda aqui, com o bpy do contêiner.
+
+Para gerar de novo:
+
+```
+python3 fontes/mapas/pocodalua_texturas.py   # texturas e céus (noite, tarde, dia)
+python3 fontes/mapas/pocodalua_gerar.py      # relevo, trilhas, árvores, colisão, luzes, partículas, planta e mapa pronto
+python3 fontes/blender/pocodalua_cenario.py  # modelo (ou rode no Blender com POCO_PLANO e POCO_SAIDA)
+```
+
 ## Retratos da ordem de iniciativa
 
 - **Arte desenhada:** a Kaira, nas três versões do modelo, o Ghult'ok, o Guy, o Kobold, o Dragão do Véu Corrompido e os quatro tipos de esqueleto usam a arte desenhada no lugar da foto do modelo 3D.

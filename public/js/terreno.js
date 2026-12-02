@@ -930,3 +930,6 @@ BIOMES.push({ id: 'covil', nome: 'Covil (pântano)', fog: 0x4c5a49, zenith: 0x1d
 // bioma do pico (Letarion): ar limpo de montanha, mar até o horizonte; à noite a névoa quase some para o céu estrelado aparecer
 BIOMES.push({ id: 'montanha', nome: 'Pico sobre o mar', fog: 0xa9c3d8, zenith: 0x3f78c4, density: 0.0024, sky: 0xeef4ff, ground: 0x4e5a4a, hemi: 1.2, sun: 2.4, sunColor: 0xfff0d8, torch: 0, far: 0x22405a, water: 0x1d4a6a,
   fogNoite: 0x060b18, densNoite: 0.0035, part: { color: 0xffffff, size: 0.05, n: 40, vy: -0.02, glow: false } });
+// bioma do Poço da Lua: mata fechada e úmida; à noite uma névoa azul-escura esconde o fundo da floresta e o luar entra frio
+BIOMES.push({ id: 'poco', nome: 'Floresta do Poço da Lua', fog: 0x58707a, zenith: 0x35587e, density: 0.016, sky: 0xc8dcea, ground: 0x2c3a32, hemi: 1.15, sun: 1.5, sunColor: 0xe8f0ff, torch: 0, far: 0x1c2a2c, water: 0x2a6a8a,
+  fogNoite: 0x0b1324, densNoite: 0.021, part: { color: 0xa8ecff, size: 0.06, n: 50, vy: 0.04, glow: true } });

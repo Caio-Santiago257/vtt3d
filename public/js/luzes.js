@@ -27,6 +27,11 @@ export const LUZES = {
   orbe: { nome: 'Luz mágica', icone: '✨', plena: 6, penumbra: 6, cor: 0xe6ecff, fogo: 0 },
   fatuo: { nome: 'Fogo-fátuo', icone: '👻', plena: 0, penumbra: 3, cor: 0x8cff7a, fogo: 0.3 },
   dia: { nome: 'Luz do Dia (magia)', icone: '☀', plena: 18, penumbra: 18, cor: 0xfff2d8, fogo: 0 },
+  // Poço da Lua (servem para outros mapas também)
+  poco: { nome: 'Poço da Lua (brilho)', icone: '🌕', plena: 9, penumbra: 9, cor: 0x7fdcff, fogo: 0 },
+  lampiao: { nome: 'Lampião de papel', icone: '🏮', plena: 4.5, penumbra: 4.5, cor: 0xffb46a, fogo: 0.6 },
+  toro: { nome: 'Lanterna de pedra', icone: '🏯', plena: 3, penumbra: 3, cor: 0xffc27a, fogo: 0.8 },
+  arcano: { nome: 'Brilho arcano', icone: '🔮', plena: 1.5, penumbra: 4.5, cor: 0xb07cff, fogo: 0 },
 };
 // luz que o personagem carrega
 export const LUZ_PESSOAL = {
@@ -165,6 +170,44 @@ export function makeLightToken(tipo, { top = false } = {}) {
         o.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), glowMat(cor))); const hl = halo(cor, 0.9, 0.7); o.add(hl);
         const ph = i * 2.1; updates.push((t) => { o.position.x = (i - 1) * 0.35 + Math.sin(t * 0.9 + ph) * 0.25; o.position.y = 1.3 + i * 0.15 + Math.sin(t * 1.7 + ph) * 0.15; hl.material.opacity = 0.5 + 0.3 * Math.sin(t * 3 + ph); });
       }
+      break;
+    }
+    case 'poco': {   // o brilho do poço: só a luz (o poço é do cenário); um halo largo que respira devagar
+      const hl = halo(cor, 7, 0.32); hl.position.y = 1.4; g.add(hl); pulse(hl, 7, 0.07, 0.9);
+      const hl2 = halo(0xd8f4ff, 3.2, 0.4); hl2.position.y = 1.3; g.add(hl2); pulse(hl2, 3.2, 0.12, 1.7);
+      break;
+    }
+    case 'lampiao': {   // lampião de papel pendurado (num arco, num galho, num beiral): o fio sobe até 3,6
+      const papel = new THREE.MeshBasicMaterial({ color: 0xffc98a, fog: false });
+      const lan = new THREE.Group(); lan.position.set(0, 3.55, 0); g.add(lan);
+      const fio = cyl(0.008, 0.008, 0.32, iron, 4); fio.position.y = -0.16; lan.add(fio);
+      const corpo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), papel); corpo.scale.set(1, 1.35, 1); corpo.position.y = -0.62; lan.add(corpo);
+      for (const y of [-0.3, -0.94]) { const aro = cyl(0.12, 0.12, 0.06, wood, 10); aro.position.y = y; lan.add(aro); }
+      for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.008, 4, 16), wood); r.rotation.x = Math.PI / 2; r.position.y = -0.62 + (i - 1.5) * 0.12; r.scale.setScalar(Math.cos((i - 1.5) * 0.35)); lan.add(r); }
+      const borla = cyl(0.03, 0.05, 0.2, mat('borla', 0xa02020), 6); borla.position.y = -1.08; lan.add(borla);
+      const hl = halo(cor, 1.6, 0.6); hl.position.y = -0.62; lan.add(hl); pulse(hl, 1.6, 0.06, 6);
+      const ph = Math.random() * 6; updates.push((t) => { lan.rotation.z = Math.sin(t * 0.9 + ph) * 0.05; lan.rotation.x = Math.sin(t * 0.7 + ph) * 0.03; });
+      break;
+    }
+    case 'toro': {   // lanterna de pedra (tōrō): base, haste, caixa do fogo com janelas e telhadinho
+      const base = cyl(0.36, 0.44, 0.22, stone, 8); base.position.y = 0.11; g.add(base);
+      const haste = cyl(0.14, 0.17, 0.85, stone, 8); haste.position.y = 0.64; g.add(haste);
+      const prato = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.62), stone); prato.position.y = 1.12; g.add(prato);
+      for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.42, 0.09), stone); p.position.set(x * 0.22, 1.39, z * 0.22); g.add(p); }
+      const luzc = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.34), new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false })); luzc.position.y = 1.38; g.add(luzc);
+      const teto = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.34, 4), stone); teto.position.y = 1.77; teto.rotation.y = Math.PI / 4; g.add(teto);
+      const ponta = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), stone); ponta.position.y = 1.98; g.add(ponta);
+      fire(0, 1.24, 0, 0.22, 1.4);
+      break;
+    }
+    case 'arcano': {   // brilho roxo flutuando, com duas faíscas em volta
+      const o = new THREE.Group(); o.position.y = 1.1; g.add(o);
+      o.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), glowMat(0xe2c8ff)));
+      const hl = halo(cor, 1.9, 0.6); o.add(hl); pulse(hl, 1.9, 0.15, 2.4);
+      const sp = [0, 1].map(() => { const s = halo(0xd6b0ff, 0.35, 0.9); o.add(s); return s; });
+      const ph = Math.random() * 6;
+      updates.push((t) => { sp.forEach((s, i) => { const a = t * 1.6 + ph + i * Math.PI; s.position.set(Math.cos(a) * 0.4, Math.sin(t * 2 + i) * 0.15, Math.sin(a) * 0.4); }); o.rotation.y = t * 0.8; });
+      bob(o, 0.12, 1.1);
       break;
     }
     case 'dia': case 'orbe': default: {

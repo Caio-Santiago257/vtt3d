@@ -87,21 +87,112 @@ function makeVida(V, { cx, cz }) {
   }
   // fumaça e névoa: bolinhas que sobem, crescem e somem
   const puffs = [], tex = softDot();
-  const CF = { chamine: [0xbdbdbd, 0.42, 0.9, 1.6, 5.5], vapor: [0x9fe8b0, 0.35, 0.6, 1.2, 3.0], nevoa: [0xffffff, 0.3, 1.5, 3.2, 2.6] };
+  const CF = { chamine: [0xbdbdbd, 0.42, 0.9, 1.6, 5.5], vapor: [0x9fe8b0, 0.35, 0.6, 1.2, 3.0], nevoa: [0xffffff, 0.3, 1.5, 3.2, 2.6], nevoa_mata: [0x8fa8c4, 0.16, 3.0, 6.5, 11] };
   for (const [x, y, z, tipo] of V.fumaca || []) {
     const [cor, op, s0, s1, life] = CF[tipo] || CF.chamine;
-    const nP = tipo === 'nevoa' ? 10 : 8;
+    const nP = tipo === 'nevoa' ? 10 : tipo === 'nevoa_mata' ? 4 : 8;
     for (let k = 0; k < nP; k++) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: cor, transparent: true, depthWrite: false, opacity: 0, fog: true }));
       sp.renderOrder = 3; group.add(sp);
       puffs.push({ sp, x, y, z, tipo, op, s0, s1, life, t: (k / nP) * life, dx: (Math.random() - 0.5) * 0.6, dz: (Math.random() - 0.5) * 0.6 });
     }
   }
-  let noite = false;
+  // ---- Poço da Lua: partículas mágicas, runas flutuando, vaga-lumes e esporos (uma chamada de desenho por sistema)
+  const sistemas = [];
+  const nuvem = (n, size, blending = THREE.AdditiveBlending) => {
+    const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, map: tex, vertexColors: true, transparent: true, depthWrite: false, blending, fog: false, sizeAttenuation: true }));
+    pts.frustumCulled = false; pts.renderOrder = 4; group.add(pts);
+    return { pts, pos, col, geo };
+  };
+  const cor3 = (h) => new THREE.Color(h);
+  let luzVida = 1;   // de dia as luzes mágicas ficam fracas; à noite, fortes
+  if (V.magia) {   // faíscas subindo do poço em espiral
+    const M = V.magia, N = M.n || 100, P = nuvem(N, 0.16), cs = (M.cores || [0x9fefff]).map(cor3);
+    const it = Array.from({ length: N }, (_, i) => ({ t: Math.random() * 8, life: 4 + Math.random() * 5, r: M.r[0] + Math.random() * (M.r[1] - M.r[0]), a: Math.random() * 6.283, w: (0.35 + Math.random() * 0.6) * (i % 2 ? 1 : -1), c: cs[i % cs.length], s: 0.6 + Math.random() * 0.8 }));
+    sistemas.push((dt) => {
+      it.forEach((p, i) => {
+        p.t += dt; if (p.t > p.life) { p.t = 0; p.r = M.r[0] + Math.random() * (M.r[1] - M.r[0]); p.a = Math.random() * 6.283; }
+        const k = p.t / p.life, a = p.a + p.w * p.t, r = p.r * (1 + k * 0.9);
+        P.pos[i * 3] = M.c[0] + Math.cos(a) * r; P.pos[i * 3 + 1] = M.y + k * (M.alto || 8); P.pos[i * 3 + 2] = M.c[1] + Math.sin(a) * r;
+        const f = Math.sin(Math.PI * k) * luzVida * (0.7 + 0.3 * Math.sin(p.t * 9 + i));
+        P.col[i * 3] = p.c.r * f; P.col[i * 3 + 1] = p.c.g * f; P.col[i * 3 + 2] = p.c.b * f;
+      });
+      P.geo.attributes.position.needsUpdate = true; P.geo.attributes.color.needsUpdate = true;
+    });
+  }
+  if (V.vagalumes) {   // vaga-lumes vagando pela mata (piscam devagar); evitam a praça do santuário
+    const Vg = V.vagalumes, N = Vg.n || 80, P = nuvem(N, 0.2), cs = (Vg.cores || [0xb8ff8a]).map(cor3), [x0, z0, x1, z1] = Vg.area;
+    const it = [];
+    while (it.length < N) {
+      const x = x0 + Math.random() * (x1 - x0), z = z0 + Math.random() * (z1 - z0);
+      if (Vg.evita && Math.hypot(x - Vg.evita[0], z - Vg.evita[1]) < Vg.evita[2]) continue;
+      it.push({ x, z, y: Vg.y[0] + Math.random() * (Vg.y[1] - Vg.y[0]), ph: Math.random() * 50, sp: 0.2 + Math.random() * 0.35, c: cs[it.length % cs.length] });
+    }
+    sistemas.push((dt, t) => {
+      it.forEach((p, i) => {
+        const u = t * p.sp + p.ph;
+        P.pos[i * 3] = p.x + Math.sin(u) * 1.6 + Math.sin(u * 2.3) * 0.5; P.pos[i * 3 + 1] = p.y + Math.sin(u * 1.7) * 0.5; P.pos[i * 3 + 2] = p.z + Math.cos(u * 0.8) * 1.6;
+        const f = Math.max(0, Math.sin(t * 1.3 + p.ph * 3)) ** 2 * (noite ? 1 : tarde ? 0.4 : 0);
+        P.col[i * 3] = p.c.r * f; P.col[i * 3 + 1] = p.c.g * f; P.col[i * 3 + 2] = p.c.b * f;
+      });
+      P.geo.attributes.position.needsUpdate = true; P.geo.attributes.color.needsUpdate = true;
+    });
+  }
+  if (V.brilho_mae) {   // esporos roxos caindo devagar da copa da Árvore-Mãe
+    const Bm = V.brilho_mae, N = Bm.n || 40, P = nuvem(N, 0.14), c = cor3(Bm.cor || 0xc07cff);
+    const it = Array.from({ length: N }, () => ({ a: Math.random() * 6.283, r: Bm.r[0] + Math.random() * (Bm.r[1] - Bm.r[0]), t: Math.random() * 12, life: 8 + Math.random() * 6, ph: Math.random() * 6 }));
+    sistemas.push((dt) => {
+      it.forEach((p, i) => {
+        p.t += dt; if (p.t > p.life) { p.t = 0; p.a = Math.random() * 6.283; }
+        const k = p.t / p.life;
+        P.pos[i * 3] = Bm.c[0] + Math.cos(p.a + k) * p.r + Math.sin(p.t + p.ph) * 0.4; P.pos[i * 3 + 1] = Bm.y[1] - k * (Bm.y[1] - Bm.y[0]); P.pos[i * 3 + 2] = Bm.c[1] + Math.sin(p.a + k) * p.r;
+        const f = Math.sin(Math.PI * k) * luzVida;
+        P.col[i * 3] = c.r * f; P.col[i * 3 + 1] = c.g * f; P.col[i * 3 + 2] = c.b * f;
+      });
+      P.geo.attributes.position.needsUpdate = true; P.geo.attributes.color.needsUpdate = true;
+    });
+  }
+  const runas = [];
+  if (V.runas) {   // símbolos arcanos girando em volta do poço (desenhados aqui: traços e arcos inventados)
+    const R = V.runas, N = R.n || 12;
+    const glifo = (seed) => {
+      const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+      let sd = seed * 9301 + 49297; const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
+      g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 14; g.lineWidth = 7;
+      for (let pass = 0; pass < 2; pass++) {
+        g.beginPath(); g.arc(64, 64, 50, 0, Math.PI * 2); g.lineWidth = pass ? 3 : 4; g.stroke(); g.lineWidth = 7;
+        sd = seed * 9301 + 49297;
+        const k = 3 + Math.floor(rnd() * 3); g.beginPath();
+        for (let i = 0; i < k; i++) { const x = 34 + rnd() * 60, y = 30 + rnd() * 68; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+        g.stroke();
+        if (rnd() < 0.7) { g.beginPath(); g.arc(64, 64, 14 + rnd() * 16, rnd() * 3, 3 + rnd() * 3); g.stroke(); }
+        if (rnd() < 0.6) { g.beginPath(); g.arc(40 + rnd() * 48, 40 + rnd() * 48, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); }
+      }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    };
+    const texs = Array.from({ length: 7 }, (_, i) => glifo(i + 3));
+    for (let i = 0; i < N; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texs[i % texs.length], color: R.cor || 0x8fe6ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      sp.scale.setScalar(R.tam || 0.9); sp.renderOrder = 4; group.add(sp);
+      runas.push({ sp, a: (i / N) * Math.PI * 2, y: R.y + (i % 3) * 0.55, ph: Math.random() * 6, r: R.r * (0.9 + (i % 2) * 0.18) });
+    }
+    sistemas.push((dt, t) => {
+      for (const u of runas) {
+        const a = u.a + t * (R.vel || 0.12) * (u.r > R.r ? -1 : 1);
+        u.sp.position.set(R.c[0] + Math.cos(a) * u.r, u.y + Math.sin(t * 0.9 + u.ph) * 0.25, R.c[1] + Math.sin(a) * u.r);
+        u.sp.material.opacity = (0.55 + 0.45 * Math.sin(t * 1.4 + u.ph)) * luzVida;
+        u.sp.material.rotation = Math.sin(t * 0.5 + u.ph) * 0.3;
+      }
+    });
+  }
+  let noite = false, tarde = false;
   return {
     group,
-    setHora(h) { noite = h === 'noite'; for (const b of birds) b.b.visible = !noite; },   // gaivotas dormem à noite
+    setHora(h) { noite = h === 'noite'; tarde = h === 'tarde'; luzVida = noite ? 1 : tarde ? 0.7 : 0.4; for (const b of birds) b.b.visible = !noite; },   // gaivotas dormem à noite
     update(dt, t) {
+      for (const f of sistemas) f(dt, t);
       for (const g of birds) {
         if (!g.b.visible) continue;
         g.a += g.w * dt;
@@ -116,7 +207,7 @@ function makeVida(V, { cx, cz }) {
       for (const p of puffs) {
         p.t += dt; if (p.t > p.life) p.t -= p.life;
         const k = p.t / p.life;
-        const up = p.tipo === 'nevoa' ? 1.2 : 3.2;
+        const up = p.tipo === 'nevoa' ? 1.2 : p.tipo === 'nevoa_mata' ? 0.5 : 3.2;
         p.sp.position.set(p.x + p.dx * k * 3 + k * 0.8, p.y + k * up * (p.tipo === 'nevoa' ? 1 : 1.4), p.z + p.dz * k * 3);
         const s = p.s0 + (p.s1 - p.s0) * k; p.sp.scale.set(s, s, s);
         p.sp.material.opacity = p.op * Math.sin(Math.PI * k) * (noite && p.tipo === 'chamine' ? 0.5 : 1);
@@ -312,6 +403,11 @@ diffuseColor.rgb *= col;`);
       m = new THREE.MeshBasicMaterial({ color: ex.tex ? new THREE.Color(1, 1, 1) : src.color.clone(), map: ex.tex ? T[ex.tex] : null });
       // brilho > 1: à noite a janela acesa passa de 1 e a passada da noite não escurece (luz própria)
       if (ex.brilho) glowMats.push({ m, base: m.color.clone(), brilho: ex.brilho, dia: ex.tex ? T[ex.tex] : null, noite: ex.tex_noite ? T[ex.tex_noite] : null });
+    } else if (ex.aditivo) {
+      // luz pintada (runas, brilho da água, raio de luar): soma cor, preto = transparente; não grava profundidade
+      m = new THREE.MeshBasicMaterial({ map: ex.tex ? T[ex.tex] : null, color: src.color.clone(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+      if (ex.tex) { const c = m.color; const mx = Math.max(c.r, c.g, c.b) || 1; c.multiplyScalar(1 / mx); }
+      glowMats.push({ m, base: m.color.clone(), brilho: ex.brilho || 1, dia: null, noite: null, aditivo: true });
     } else if (ex.recorte) {
       // folhas e flores: cartões com recorte (sem ordenar transparência)
       m = toonSoft({ map: T[ex.tex], alphaTest: 0.45, side: THREE.DoubleSide, color: src.color.clone() });
@@ -423,7 +519,7 @@ diffuseColor.rgb *= col;`);
   const setHora = (h) => {
     if (backdrop.userData.setHora) backdrop.userData.setHora(h);
     for (const g of glowMats) {
-      g.m.color.copy(g.base).multiplyScalar(h === 'noite' ? g.brilho : g.dia ? 1 : 0.85);
+      g.m.color.copy(g.base).multiplyScalar(g.aditivo ? (h === 'noite' ? g.brilho : h === 'tarde' ? 0.75 : 0.45) : h === 'noite' ? g.brilho : g.dia ? 1 : 0.85);
       if (g.noite) { const want = h === 'noite' ? g.noite : g.dia; if (g.m.map !== want) { g.m.map = want; g.m.needsUpdate = true; } }
     }
     if (vida) vida.setHora(h);
