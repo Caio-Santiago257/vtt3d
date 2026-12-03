@@ -10,12 +10,16 @@ import { MundoView, ImagemView, corDe } from './mundo.js';
 import { FichaUI } from './ficha-ui.js';
 import { temFicha, grimorio, slotsLivres, efeitoEm, CIRC_NOME } from './regras.js';
 import { ACTIONS, SLOT_NOME, M2U, fmtM, logText, TurnOrder, banner, toast, chime, unlockAudio, makeRangeRing, setPortrait, warmPortraits } from './combate-ui.js';
+import { FichaLuna, LUNA, fxInvocar, tickFx } from './luna.js';
 
 const $ = (id) => document.getElementById(id);
 const mobile = matchMedia('(pointer: coarse)').matches;
 // Visão do monstro: o mestre abre esta mesma tela com ?possuir=<id do monstro> e anda com ele.
 const POSSESS = Number(new URLSearchParams(location.search).get('possuir')) || 0;
+// Luna: quem joga de Kaira abre esta mesma tela numa moldura com ?possuir=<id da Luna>&comp=1 e joga o turno dela
+const COMP = !!POSSESS && new URLSearchParams(location.search).get('comp') === '1';
 if (POSSESS) document.body.classList.add('modo-possuir');
+if (COMP) document.body.classList.add('modo-luna');
 let EYE = 1.8, SPEED = 4.2, SIZE = 1, BODY_R = 0.45;
 // ---- voo: altura em unidades do mundo (0 = no chão)
 let posY = 0, flyUp = false, flyDown = false;
@@ -125,6 +129,7 @@ const night = new NightPass(renderer, { mobile });
 let luzTimer = 0, segTimer = 0, ultimaHora = '';
 const minhaLuz = () => (POSSESS ? '' : (myData() || {}).luz || '');
 function visaoNoEscuro() {   // metros
+  if (COMP) return 0;                       // a Luna não tem visão no escuro
   if (POSSESS) return SIZE > 1 ? 36 : 18;   // monstros costumam ter visão no escuro
   const d = myData(); if (!d) return 0;
   if (temFicha(d.hero)) { const f = ficha.f; return f.visaoEscuro ?? VISAO_ESCURO[d.hero] ?? 0; }
@@ -295,10 +300,10 @@ function entrar() {
   unlockAudio();
   telaCheia();   // o toque em ENTRAR conta como gesto do usuário: o navegador deixa esconder a barra de endereço
   session = new Session({
-    scene, role: POSSESS ? 'gm' : 'player', cam: camera,
+    scene, role: COMP ? 'comp' : POSSESS ? 'gm' : 'player', cam: camera,
     // pré-compila os shaders da cena nova enquanto a tela de carregamento está na frente
     preparar: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
-    hello: () => (POSSESS ? {} : { name: nome, hero, token }),
+    hello: () => (COMP ? { token, comp: POSSESS } : POSSESS ? {} : { name: nome, hero, token }),
     on: {
       init(m) {
         updateFsBtn();
@@ -309,10 +314,12 @@ function entrar() {
           if (joined) return; // reconexão: continua de onde está
           pos.set(e.x, 0, e.z); posY = e.y || 0; yaw = e.ry + Math.PI; hero = e.model;
           SIZE = sizeOf(e.model); EYE = SIZE > 1 ? 3.2 + SIZE * 0.35 : 1.8; SPEED = SIZE > 1 ? 6 : 4.2; BODY_R = SIZE > 1 ? SIZE * 0.8 : 0.45;
+          if (e.model === 'Luna') { EYE = 1.05; SPEED = 5.2; }   // olhos baixos de cão; corre mais (12 m de deslocamento)
           if (lastBiome) atmosfera(lastBiome); // a luz depende do tamanho da criatura
           const mon = MONSTERS.find((x) => x.id === e.model);
           $('possuido-nome').textContent = mon ? mon.nome : e.model;
           $('possuido').hidden = false;
+          if (COMP) $('possuido-sair').textContent = '◀ VOLTAR À KAIRA';
         }
         joined = true;
         session.myPos = pos;
@@ -326,6 +333,7 @@ function entrar() {
       teleport(m) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; },
       pteleport(m) { if (m.id === POSSESS) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; } },
       ents(changed) {
+        updateLunaBtns();
         if (!POSSESS) return;
         const e = session.ents.get(POSSESS);
         if (!e) { if (joined) sair(); return; }
@@ -334,11 +342,12 @@ function entrar() {
         if (changed && changed.id === POSSESS && joined) { pos.x = changed.x; pos.z = changed.z; posY = changed.y || 0; }
       },
       oa: offerOpportunity,
+      fx(m) { if (m.tipo === 'invocar') { fxInvocar(scene, m.x, groundY(m.x, m.z), m.z); if (!COMP && m.por) toast(`${m.por} invocou a Luna!`, 'vez'); } },
       deny(msg) { toast(msg, 'neg'); },
       atmos: atmosfera,
-      players: () => updateRevBtn(),
+      players: () => { updateRevBtn(); updateLunaBtns(); },
       combat: onCombat,
-      fichas() { ficha.onServer(); updateFichaBtn(); luzTimer = 0; },
+      fichas() { ficha.onServer(); fichaLuna.onServer(); updateFichaBtn(); luzTimer = 0; if (sub && sub.dataset.slot) openSub(sub.dataset.slot); },
       mesa: () => { aplicaMesa(); luzTimer = 0; },
       rotas: () => mundo.onRotas(),
       ping(m) {
@@ -347,6 +356,7 @@ function entrar() {
       },
       traco(m) { if (m.ctx === 'cena') tracoCena(m); else mundo.onTraco(m); },
       clog(e) {
+        if (e.investida) { banner('turn', 'INVESTIDA!', `${e.who} ▸ ${e.target}: teste de Força CD 14 ou fica Caído (se a mordida acertar)`); chime('turn'); }
         toast(logText(e), e.cid === myCid() ? 'vez' : '');
         if (e.cid === myCid() && selfChar && ACT_CLIPS[e.id]) selfChar.once(ACT_CLIPS[e.id]);
       },
@@ -388,6 +398,7 @@ function sair() {
   else location.href = '/mestre';
 }
 $('possuido-sair').addEventListener('click', sair);
+addEventListener('message', (ev) => { if (ev.origin === location.origin && ev.data && ev.data.t === 'sair-visao' && lunaFrame) fecharLuna(); });
 addEventListener('keydown', (e) => { if (POSSESS && e.code === 'Escape') sair(); });
 if (POSSESS) { $('entrada').hidden = true; entrar(); }
 $('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
@@ -417,12 +428,17 @@ function onCombat(c) {
   warmPortraits(c.list.map((x) => x.model)); // já na montagem do combate, antes de começar
   document.body.classList.toggle('combate', !!c.active);
   ordem.render(c, session.myId);
+  updateLunaBtns();
   if (!c.active) { lastN = -1; pending = {}; closeSub(); buildMenu(); return; }
   if (c.cur && c.cur.n !== lastN) {
     lastN = c.cur.n; pending = {}; endConfirm = 0; closeSub();
     if (myTurn()) {
       turnUsed = c.cur.used;
       banner('turn', 'SEU TURNO!', `${(meItem() || {}).name || ''} · ${fmtM(c.cur.budget)} de deslocamento`);
+      chime('turn');
+      try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch {}
+    } else if (!POSSESS && minhaLunaCid() === c.cur.cid) {
+      banner('turn', 'TURNO DA LUNA!', 'Toque em 🐕 VISÃO DA LUNA para jogar com ela');
       chime('turn');
       try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch {}
     } else {
@@ -483,15 +499,35 @@ function subPanel(title, onBack) {
   document.body.appendChild(sub);
   return sub.querySelector('.sub-grid');
 }
+const LUNA_PODE = new Set(['mordida', 'latido', 'dash', 'disengage', 'dodge', 'help', 'hide', 'search', 'instinto', 'opportunity', 'readied', 'other']);
+const quemSou = () => (POSSESS ? hero : (myData() || {}).hero);
 function openSub(slot) {
   castSpell = '';
   const grid = subPanel(SLOT_NOME[slot].toUpperCase());
+  sub.dataset.slot = slot;
+  const eu = quemSou(), luna = eu === 'Luna';
+  if (luna) {
+    const n = document.createElement('p'); n.className = 'sub-nota';
+    n.textContent = slot === 'action' ? 'Ações da Luna neste turno: escolha UMA. Dados e acertos continuam na mesa. Investida: ande 3 m ou mais em linha reta até o alvo e use Mordida.'
+      : slot === 'reaction' ? 'Reação da Luna: uma por rodada, também fora do turno dela.' : 'A Luna não tem ações bônus próprias.';
+    grid.appendChild(n);
+  }
   for (const a of ACTIONS[slot]) {
-    if (a.so && !(myData() && a.so.includes(myData().hero))) continue;   // habilidade de um herói só
-    if (a.so && myData() && myData().rev) continue;
+    if (a.so && !a.so.includes(eu)) continue;   // habilidade de um herói (ou da Luna) só
+    if (a.so && !luna && myData() && myData().rev) continue;
+    if (luna && !LUNA_PODE.has(a.id)) continue;
     const b = document.createElement('button'); b.className = 'opt';
     b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = a.nome; b.querySelector('small').textContent = a.desc;
-    b.onclick = () => (a.id === 'magic' || (a.id === 'spell' && slot === 'bonus') ? openArea({ slot, a }) : a.alvo ? openTargets(slot, a) : declare(slot, a, 0));   // magia: pergunta a área antes
+    let bloqueio = '';
+    if (luna && (a.id === 'latido' || a.id === 'instinto')) {
+      const f = (session.fichas && session.fichas.Luna) || { usos: { latido: 1, instinto: 2 } }, u = LUNA.usos[a.id], n = f.usos[a.id] ?? u.max;
+      const tag = document.createElement('small'); tag.className = 'usos'; tag.textContent = n ? `${n} de ${u.max} ${n === 1 ? 'uso' : 'usos'}` : `SEM USOS · volta no ${u.volta}`; b.appendChild(tag);
+      if (!n) bloqueio = `${a.nome} não tem usos agora: volta no ${u.volta}.`;
+    }
+    if (luna && a.id === 'mordida') { const inv = investidaInfo(); if (inv.ok) { const tg = document.createElement('span'); tg.className = 'tag-inv'; tg.textContent = '⚡ INVESTIDA'; b.querySelector('b').appendChild(tg); } }
+    if (a.id === 'luna' && minhaLuna()) b.querySelector('small').textContent = 'A Luna já está no mapa: ela reaparece no ponto escolhido, a até 9 m';
+    if (bloqueio) { b.classList.add('indisp'); b.onclick = () => toast(bloqueio, 'neg'); }
+    else b.onclick = () => (a.id === 'luna' ? beginSummon({ slot, a }) : a.id === 'magic' || (a.id === 'spell' && slot === 'bonus') ? openArea({ slot, a }) : a.alvo ? openTargets(slot, a) : declare(slot, a, 0));   // magia: pergunta a área antes
     grid.appendChild(b);
   }
 }
@@ -500,8 +536,14 @@ function openTargets(slot, a) {
   const mine = myCid();
   // inimigos primeiro; aliados depois (Ajudar mira aliados)
   const list = [...C().list].filter((x) => x.cid !== mine || a.id === 'potion' || a.id === 'spell' || a.id === 'magic')
-    .sort((x, y) => (x.kind === y.kind ? 0 : (x.kind === 'monster') === (a.id !== 'help') ? -1 : 1));
+    .sort((x, y) => (inimigo(x) === inimigo(y) ? 0 : inimigo(x) === (a.id !== 'help' && a.id !== 'instinto') ? -1 : 1));
   const melee = MELEE.has(a.id);
+  if (a.id === 'mordida') {
+    const inv = investidaInfo(), n = document.createElement('p'); n.className = 'sub-nota';
+    n.textContent = inv.andou >= 3 ? `Você andou ${fmtM(inv.andou)} em linha reta: morder um alvo que estava à sua frente vira INVESTIDA (marcado com ⚡).`
+      : `Para a Investida, ande pelo menos 3 m em linha reta até o alvo antes de morder (andou ${fmtM(inv.andou)}).`;
+    grid.appendChild(n);
+  }
   if (melee) {
     const n = document.createElement('p'); n.className = 'sub-nota';
     n.textContent = 'Ataque básico: só alcança criaturas a até 1,5 m (um quadrado) de você.';
@@ -515,6 +557,7 @@ function openTargets(slot, a) {
     const dist = it.cid === mine ? 0 : distTo(it);
     const d = document.createElement('small'); d.textContent = it.cid === mine ? '' : Number.isFinite(dist) ? fmtM(dist) : '';
     t.append(nm, d); b.append(img, t);
+    if (a.id === 'mordida' && it.cid !== mine && investidaInfo(it).ok) { const tg = document.createElement('span'); tg.className = 'tag-inv'; tg.textContent = '⚡ INVESTIDA'; nm.appendChild(tg); }
     if (melee && it.cid !== mine && !(dist <= REACH_OK)) {
       b.classList.add('longe'); d.textContent = `FORA DE ALCANCE · ${fmtM(dist)}`;
       b.onclick = () => toast(`${it.name} está a ${fmtM(dist)}. Chegue a 1,5 m para atacar.`, 'neg');
@@ -556,15 +599,78 @@ const areaTool = new AreaTool({
   },
   onConfirm: (a, hit) => {
     $('tatico').hidden = true;
+    if (summonFrom !== null) { confirmSummon(a, hit); return; }
     const by = POSSESS ? (session.ents.get(POSSESS) ? (meItem() || {}).name || 'Monstro' : 'Monstro') : undefined;
     session.send({ t: 'aoe', area: { ...a, y: groundY(a.ox, a.oz) }, por: by });
     if (areaFrom) declare(areaFrom.slot, areaFrom.a, 0); else { if (castSlot) ficha.gastar(castSlot); castSpell = ''; castSlot = 0; }
     toast(`${a.nome || SHAPES[a.forma].nome}: área enviada ao mestre` + (hit.length ? ` · ${hit.length} na área` : ''));
     areaFrom = null;
   },
-  onCancel: () => { castSpell = ''; castSlot = 0; $('tatico').hidden = true; if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
+  onCancel: () => { castSpell = ''; castSlot = 0; $('tatico').hidden = true; if (summonFrom !== null) { const f = summonFrom; summonFrom = null; if (f) { buildMenu(); openSub(f.slot); } return; } if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
 });
 let areaFrom = null;   // {slot, a} quando a magia veio do menu de combate
+
+// ---------------------------------------------------------------- Luna (a mascote): invocar, abrir a visão dela, ficha
+let summonFrom = null;   // null = não está invocando; false = fora de combate; {slot, a} = ação bônus
+const minhaLuna = () => { if (!session || POSSESS) return null; for (const e of session.ents.values()) if (e.data.model === 'Luna' && e.data.dono === session.myId) return e; return null; };
+const minhaLunaCid = () => { const e = minhaLuna(), it = e && session.combat.list.find((x) => x.kind === 'monster' && x.ref === e.data.id); return it ? it.cid : -1; };
+const inimigo = (it) => it.kind === 'monster' && !(session.ents.get(it.ref) && session.ents.get(it.ref).data.dono);
+function beginSummon(from) {
+  closeSub(); summonFrom = from || false;
+  beginArea({ nome: 'Invocar Luna', forma: 'cubo', tam: 1.5, alcance: 9, cor: 0xffcf6e });
+  $('tt-desc').textContent = 'um quadrado a até 9 m de você';
+  $('tt-dica').textContent = 'Arraste o dedo no mapa para escolher onde a Luna aparece (dentro do círculo de 9 m) e toque em CONFIRMAR';
+}
+function confirmSummon(a, hit) {
+  const from = summonFrom; summonFrom = null;
+  const ocupado = hit.find((c) => c.key !== myKey() && !(c.name === 'Luna'));
+  if (ocupado) { toast(`${ocupado.name} está nesse quadrado: escolha um lugar livre.`, 'neg'); summonFrom = from; $('tatico').hidden = false; areaTool.start({ nome: 'Invocar Luna', forma: 'cubo', tam: 1.5, alcance: 9, cor: 0xffcf6e }); return; }
+  if (from) { pending.bonus = true; session.send({ t: 'act', slot: 'bonus', id: 'luna', target: 0, x: a.cx, z: a.cz }); setTimeout(() => { if (pending.bonus) { pending.bonus = false; buildMenu(); } }, 1500); buildMenu(); }
+  else session.send({ t: 'luna_invocar', x: a.cx, z: a.cz });
+}
+// Investida da Companheira: andou pelo menos 3 m em linha reta neste turno e o alvo fica na direção do movimento
+function investidaInfo(alvo) {
+  const c = session && session.combat; if (!c || !c.cur || !myTurn()) return { ok: false, andou: 0 };
+  const andou = Math.hypot(pos.x - c.cur.sx, pos.z - c.cur.sz) / M2U;
+  if (!alvo) return { ok: andou >= 2.85 && !c.cur.action, andou };
+  const p = session.combatantPos(alvo); if (!p) return { ok: false, andou };
+  const ax = pos.x - c.cur.sx, az = pos.z - c.cur.sz, bx = p.x - c.cur.sx, bz = p.z - c.cur.sz;
+  const cos = (ax * bx + az * bz) / (Math.hypot(ax, az) * Math.hypot(bx, bz) || 1);
+  const perto = (Math.hypot(bx, bz) - Math.hypot(p.x - pos.x, p.z - pos.z)) / M2U;
+  return { ok: andou >= 2.85 && cos > 0.6 && perto > 2, andou };
+}
+const fichaLuna = new FichaLuna({ session: () => session, toast });
+let lunaFrame = null;
+function abrirLuna() {
+  const e = minhaLuna(); if (!e) { toast('A Luna não está no mapa. Invoque primeiro.', 'neg'); return; }
+  if (lunaFrame) return;
+  const f = document.createElement('iframe'); f.className = 'luna-moldura'; f.src = '/?possuir=' + e.data.id + '&comp=1'; f.allow = 'autoplay; fullscreen';
+  document.body.appendChild(f); lunaFrame = f; requestAnimationFrame(() => f.classList.add('on'));
+  f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch {} });
+}
+function fecharLuna() {
+  const f = lunaFrame; if (!f) return; lunaFrame = null;
+  f.classList.remove('on'); setTimeout(() => f.remove(), 380);
+  updateLunaBtns();
+}
+const lunaBox = document.createElement('div'); lunaBox.className = 'btns-luna';
+lunaBox.innerHTML = '<button class="lb-inv" hidden>🐾 INVOCAR LUNA</button><button class="lb-ver" hidden>🐕 VISÃO DA LUNA</button><button class="lb-ficha" hidden>📜 FICHA DA LUNA</button>';
+$('hud').appendChild(lunaBox);
+lunaBox.querySelector('.lb-inv').onclick = () => {
+  if (session.combat.active && meItem()) { toast('Em combate, invocar a Luna é a sua AÇÃO BÔNUS (menu de ações).'); return; }
+  beginSummon(false);
+};
+lunaBox.querySelector('.lb-ver').onclick = abrirLuna;
+lunaBox.querySelector('.lb-ficha').onclick = () => (fichaLuna.isOpen ? fichaLuna.close() : fichaLuna.open());
+function updateLunaBtns() {
+  const kaira = !POSSESS && joined && (myData() || {}).hero === 'Kaira', e = kaira && minhaLuna();
+  const inv = lunaBox.querySelector('.lb-inv'), ver = lunaBox.querySelector('.lb-ver'), fi = lunaBox.querySelector('.lb-ficha');
+  inv.hidden = !kaira || !!(session && session.combat.active && meItem());
+  ver.hidden = !e; fi.hidden = !kaira;
+  const vez = !!e && session.combat.active && session.combat.cur && session.combat.cur.cid === minhaLunaCid();
+  ver.classList.toggle('vez', vez && !lunaFrame);
+  if (inv.hidden === false) inv.textContent = e ? '🐾 CHAMAR LUNA' : '🐾 INVOCAR LUNA';
+}
 
 // ---- régua: vai para a visão de cima e mede arrastando o dedo
 let reguaSend = 0;
@@ -648,10 +754,11 @@ const ficha = new FichaUI({
   nome: () => (myData() || {}).name || hero,
 });
 function updateFichaBtn() {
-  const d = myData(), ok = !POSSESS && !!d && temFicha(d.hero);
+  const d = myData(), ok = COMP || (!POSSESS && !!d && temFicha(d.hero));
   $('btn-ficha').hidden = !ok;
+  updateLunaBtns();
 }
-$('btn-ficha').onclick = () => (ficha.isOpen ? ficha.close() : ficha.open());
+$('btn-ficha').onclick = () => (COMP ? (fichaLuna.isOpen ? fichaLuna.close() : fichaLuna.open()) : ficha.isOpen ? ficha.close() : ficha.open());
 const custom = { forma: 'esfera', tam: 6, alcance: 18, larg: 1.5 };
 const m2txt = (v) => (v ? String(v).replace('.', ',') + ' m' : 'Pessoal');
 function areaPanel(title) {
@@ -810,6 +917,7 @@ function distTo(it) {
 // ---- ataque de oportunidade: alguém saiu do meu alcance
 let oaBox = null;
 function offerOpportunity(m) {
+  if (!POSSESS && m.cid === minhaLunaCid() && !lunaFrame) { toast(`A Luna pode atacar ${m.name} de oportunidade: abra a VISÃO DA LUNA`, 'vez'); return; }
   if (m.cid !== myCid()) return;
   if (oaBox) oaBox.remove();
   chime('turn'); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch {}
@@ -825,6 +933,7 @@ function offerOpportunity(m) {
   setTimeout(close, 15000);
 }
 
+const investidaChip = document.createElement('div'); investidaChip.className = 'investida-chip'; investidaChip.hidden = true; $('hud').appendChild(investidaChip);
 function updateCombatHUD(dt, t) {
   const c = session.combat;
   // medidor e anel só no meu turno
@@ -843,6 +952,17 @@ function updateCombatHUD(dt, t) {
     tag.textContent = air ? 'VOANDO' : dif ? 'TERRENO DIFÍCIL ×2' : 'DISPARADA';
     tag.classList.toggle('dif', !air && !!dif);
     tag.classList.toggle('voo', air);
+  }
+  // Luna: aviso da Investida (andou 3 m ou mais em linha reta e a ação ainda está livre)
+  if (COMP) {
+    const inv = mine ? investidaInfo() : null, chipOn = !!inv && !c.cur.action && !pending.action;
+    investidaChip.hidden = !chipOn;
+    if (chipOn) {
+      const pronta = inv.andou >= 2.85;
+      investidaChip.classList.toggle('pronta', pronta);
+      investidaChip.innerHTML = pronta ? `⚡ INVESTIDA PRONTA · ${fmtM(inv.andou)}<small>Use MORDIDA num alvo à sua frente: se acertar, ele faz Força CD 14 ou cai</small>`
+        : `INVESTIDA · ${fmtM(inv.andou)} de 3 m<small>Ande mais ${fmtM(Math.max(0, 3 - inv.andou))} em linha reta até o alvo</small>`;
+    }
   }
   // o anel fica parado onde o turno começou, com o raio de todo o deslocamento: dentro dele, qualquer ponto vale
   ring.visible = mine;
@@ -900,6 +1020,8 @@ let sendTimer = 0, last = '', sink = 0, standY = 0;
 function frame() {
   requestAnimationFrame(frame);
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
+  tickFx(dt);
+  if (lunaFrame) return;   // a visão da Luna cobre a tela: esta cena para de desenhar (poupa o celular)
   if (joined && session) {
     let mx = move.x, my = move.y;
     if (keys.has('KeyW') || keys.has('ArrowUp')) my += 1;
@@ -909,7 +1031,7 @@ function frame() {
     if (keys.has('ArrowLeft')) yaw += dt * 2;
     if (keys.has('ArrowRight')) yaw -= dt * 2;
     const cobre = document.body.classList.contains('mesa-cobre');
-    if (areaTool.busy || regua.busy || ficha.isOpen || cobre) { mx = my = 0; flyUp = flyDown = false; }   // posicionando a área: o personagem fica parado
+    if (areaTool.busy || regua.busy || ficha.isOpen || fichaLuna.isOpen || cobre) { mx = my = 0; flyUp = flyDown = false; }   // posicionando a área: o personagem fica parado
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     // voo: espaço / botão ▲ sobe; shift, C ou botão ▼ desce
@@ -917,7 +1039,7 @@ function frame() {
     if (!canFly && posY > 0) posY = 0;
     const vy = canFly && !areaTool.busy && !regua.busy ? ((keys.has('Space') || flyUp ? 1 : 0) - (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyC') || flyDown ? 1 : 0)) : 0;
     const climbs = (vy > 0 && posY < MAX_ALT) || (vy < 0 && posY > 0);
-    const wants = (len > 0.08 || climbs) && (!session.frozen || !!POSSESS);
+    const wants = (len > 0.08 || climbs) && (!session.frozen || (!!POSSESS && !COMP));
     // em combate só se anda no próprio turno, e até acabar o deslocamento
     const fight = inFight(), turn = myTurn();
     moving = wants && (!fight || (turn && remaining() > 0.01));
@@ -984,7 +1106,7 @@ function frame() {
     }
     updateAirMark(selfAir, scene, pos.x, pos.z, posY, false, SIZE, standY);
     updateFlyPad(canFly);
-    const showArea = !inFight() && !areaTool.busy && !regua.busy;   // fora de combate: botão para medir/lançar área; em combate vem pelo menu de magia
+    const showArea = !COMP && !inFight() && !areaTool.busy && !regua.busy;   // fora de combate: botão para medir/lançar área; em combate vem pelo menu de magia
     if ($('btn-area').hidden === showArea) $('btn-area').hidden = !showArea;
     // em 3ª pessoa a tocha vai junto da câmera (luz de quem olha), para não estourar o personagem de perto
     if (SIZE > 1) torch.position.set(pos.x * 0.7 + camera.position.x * 0.3, 9 + standY + posY, pos.z * 0.7 + camera.position.z * 0.3);

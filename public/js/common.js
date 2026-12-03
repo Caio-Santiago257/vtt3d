@@ -37,6 +37,8 @@ export const MONSTERS = [
   { id: 'Kobold', nome: 'Kobold', url: '/assets/characters/kobold/char_kobold.glb', scale: M },
   // Troll Corrompido: Grande (2 quadrados), 2,8 m; pelagem de musgo com ossos próprios que respiram (fontes/blender/troll_*.py)
   { id: 'Troll', nome: 'Troll Corrompido', url: '/assets/characters/troll/char_troll.glb', scale: M, size: 2 },
+  // Luna: a mascote do grupo (golden retriever de armadura); a Kaira invoca. Andando, ela corre (galope).
+  { id: 'Luna', nome: 'Luna', url: '/assets/characters/luna/char_luna.glb', scale: M, corre: true },
   { id: 'Skeleton_Warrior', nome: 'Esqueleto guerreiro' },
   { id: 'Skeleton_Minion', nome: 'Esqueleto lacaio' },
   { id: 'Skeleton_Rogue', nome: 'Esqueleto ladino' },
@@ -75,6 +77,7 @@ const CHAR_SCALE = (id) => { const e = findChar(id); return (e && e.scale) || 1;
 export const ACT_CLIPS = {
   attack: ['1H_Melee_Attack_Chop', 'Spellcast_Shoot'], offhand: ['1H_Melee_Attack_Chop', 'Spellcast_Shoot'], opportunity: ['1H_Melee_Attack_Chop', 'Spellcast_Shoot'],
   magic: ['Spellcast_Shoot'], spell: ['Spellcast_Shoot'],
+  mordida: ['attack'], latido: ['bark'],   // Luna
 };
 const CLIP_ALIAS = {
   Fly: 'fly', Fly_Idle: 'fly_idle', Idle_Air: 'fly_idle', Idle: 'idle', Walking_A: 'walk', Running_A: 'run', Hit_A: 'hit', Death_A: 'death', Spellcast_Shoot: 'cast', '1H_Melee_Attack_Chop': 'attack' };
@@ -160,7 +163,8 @@ export async function makeCharacter(model) {
   }
   play('Idle');
   mixer.update(Math.random() * 3); // dessincroniza os idles
-  return { obj, mixer, play, once, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name) };
+  const corre = !!(MONSTERS.find((m) => m.id === model) || {}).corre;   // quadrúpede: anda correndo
+  return { obj, mixer, play, once, corre, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name) };
 }
 
 export async function makeProp(model) {
@@ -187,7 +191,7 @@ export function makeLabel(text, color = '#ffffff') {
 // animação conforme o estado: no ar usa os clipes de voo, se o modelo tiver (o dragão tem); sem eles, paira parado
 export function animFor(c, air, moving) {
   if (air) return c.has('Fly') ? (moving ? 'Fly' : 'Fly_Idle') : 'Idle';
-  return moving ? 'Walking_A' : 'Idle';
+  return moving ? (c.corre ? 'Running_A' : 'Walking_A') : 'Idle';
 }
 
 // marca de quem está voando: sombra no chão, fio até o corpo e, na tela do mestre, a altura em metros
@@ -408,7 +412,7 @@ export function areaCreatures(s, self) {
     const it = s.combat.list.find((x) => x.kind === 'monster' && x.ref === d.id);
     const mon = MONSTERS.find((m) => m.id === d.model);
     const me = self && self.key === 'm' + d.id;
-    out.push({ key: 'm' + d.id, name: it ? it.name : mon ? mon.nome : d.model, x: me ? self.x : d.x, z: me ? self.z : d.z, size: sizeOf(d.model), ally: false });
+    out.push({ key: 'm' + d.id, name: it ? it.name : mon ? mon.nome : d.model, x: me ? self.x : d.x, z: me ? self.z : d.z, size: sizeOf(d.model), ally: !!d.dono });
   }
   return out;
 }
@@ -492,6 +496,7 @@ export class Session {
       case 'ping': this.on.ping && this.on.ping(m); break;
       case 'traco': this.on.traco && this.on.traco(m); break;
       case 'imagens': this.imagens = m.list || []; this.on.imagens && this.on.imagens(this.imagens); break;
+      case 'fx': this.on.fx && this.on.fx(m); break;
       case 'spawn': if (this.map) this.map.spawn = m.spawn; this.on.spawn && this.on.spawn(m.spawn); break;
     }
   }
@@ -568,7 +573,7 @@ export class Session {
       if (data.kind === 'monster' && this.topDown) {
         // na vista de cima, um disco vermelho ajuda a achar o monstro
         const sz = sizeOf(data.model), r0 = sz > 1 ? sz - 0.25 : 0.62, r1 = sz > 1 ? sz : 0.8;
-        const disc = new THREE.Mesh(new THREE.RingGeometry(r0, r1, sz > 1 ? 4 : 28, 1, Math.PI / 4), new THREE.MeshBasicMaterial({ color: 0xff5a4a, depthTest: false }));
+        const disc = new THREE.Mesh(new THREE.RingGeometry(r0, r1, sz > 1 ? 4 : 28, 1, Math.PI / 4), new THREE.MeshBasicMaterial({ color: data.dono ? 0x6fe39a : 0xff5a4a, depthTest: false }));   // verde: criatura de um jogador (Luna)
         disc.rotation.x = -Math.PI / 2; disc.position.y = 4.1; disc.renderOrder = 3; e.holder.add(disc);
       }
       if (data.kind === 'monster') makeCharacter(data.model).then((c) => { e.char = c; done(c.obj); }).catch(console.error);

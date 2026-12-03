@@ -124,6 +124,16 @@
   "nota": "Troll do pântano corrompido (monstro do Poço da Lua) — modelo recebido do Meshy (SwampTrollMonster3D, 4,4 mi de triângulos), reduzido para 97 mil, rigado e animado por script (fontes/blender/troll_*.py): idle com respiração funda e a pelagem subindo e assentando, walk pesado. 2,8 m; tamanho Grande (2 quadrados)."
  },
  {
+  "id": "Luna",
+  "nome": "Luna",
+  "categoria": "Companheiros",
+  "tipo": "char",
+  "tamanho": 1,
+  "deslocamento": 12,
+  "url": "/assets/characters/luna/char_luna.glb",
+  "nota": "Luna, a mascote do grupo (golden retriever de armadura) — modelo recebido (Tripo, 4,75 mi de triângulos), reduzido para 66 mil, rigado como quadrúpede e animado por script (fontes/blender/luna_*.py): idle ofegante com a pelagem do peito e da barriga respirando, trote, galope, mordida e latido. A Kaira invoca com a ação bônus."
+ },
+ {
   "id": "Skeleton_Warrior",
   "nome": "Esqueleto guerreiro",
   "categoria": "Inimigos",

@@ -9,6 +9,7 @@ import { LightMap, NightPass, tickLuzes, LUZES, HORAS } from './luzes.js';
 import { CLASSES, HEROI_CLASSE } from './dnd-dados.js';
 import { slotsMax, usosMax, USO_NOME, mod, fmtMod, cdMagia, circMax, magiaClerigo, magiasDominio } from './regras.js';
 import { M2U, fmtM, logText, TurnOrder, banner, toast, chime, makeRangeRing, setPortrait, warmPortraits } from './combate-ui.js';
+import { LUNA, fxInvocar, tickFx } from './luna.js';
 
 const $ = (id) => document.getElementById(id);
 const SIDE = 300;
@@ -111,6 +112,7 @@ const session = new Session({
     },
     combat: () => renderCombat(),
     fichas: () => renderFichas(),
+    fx(m) { if (m.tipo === 'invocar') { fxInvocar(scene, m.x, session.world && session.world.groundAt ? session.world.groundAt(m.x, m.z) : 0, m.z); toast(`${m.por || 'A Kaira'} invocou a Luna`); } },
     mesa: () => { aplicaMesa(); aplicaHora(); },
     rotas: () => mundo.onRotas(),
     imagens: () => renderImagens(),
@@ -758,6 +760,7 @@ function frame() {
   requestAnimationFrame(frame);
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
   session.update(dt, null);
+  tickFx(dt);
   tickLuzes(performance.now() / 1000);
   atualizaLuzGM(dt);
   if (areaPan) {
@@ -922,6 +925,14 @@ function renderFichas() {
     if (prep) card.querySelector('.fg-p').textContent = prep;
     box.appendChild(card);
   }
+  // Luna, a mascote (ficha de criatura; a Kaira invoca)
+  const fl = fs.Luna || { pv: LUNA.pvMax, pvMax: LUNA.pvMax, pvTemp: 0, usos: { instinto: 2, latido: 1 } };
+  const card = document.createElement('div'); card.className = 'fg-card'; card.dataset.classe = 'Luna';
+  card.innerHTML = '<b>Luna</b><div class="fg-m"></div><div class="fg-l"></div><div class="fg-m fg-u"></div>';
+  card.querySelector('.fg-m').textContent = `${LUNA.titulo} · nível ${LUNA.nivel} · mascote (Kaira)`;
+  for (const t of [`PV ${fl.pv}/${fl.pvMax}` + (fl.pvTemp ? ` (+${fl.pvTemp})` : ''), `CA ${LUNA.ca}`, 'Iniciativa +2', 'Percepção passiva 15', 'CD 14', 'Desloc. 12 m']) { const sp = document.createElement('span'); sp.textContent = t; card.querySelector('.fg-l').appendChild(sp); }
+  card.querySelector('.fg-u').textContent = `Instinto Protetor ${fl.usos.instinto}/2 · Latido Heroico ${fl.usos.latido}/1`;
+  box.appendChild(card);
 }
 
 // ---------------------------------------------------------------- mesa: mapa do mundo, cena 3D ou imagem

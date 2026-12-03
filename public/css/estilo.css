@@ -680,3 +680,36 @@ body.mesa-cobre .btns-esq { display: none !important; }
 body.cg-revelando canvas { animation: cgRevela 1.25s ease-out; }
 @keyframes cgRevela { from { filter: brightness(.15) saturate(.2) blur(5px); } 60% { filter: brightness(.85) saturate(.9) blur(0); } to { filter: none; } }
 @media (prefers-reduced-motion: reduce) { .cg-emblema g, .cg-ceu, .cg-brilho, .cg-shine { animation: none !important; } }
+
+/* ---- Luna: ficha da mascote, botões da Kaira e menu da Luna */
+.ficha-painel[data-classe="Luna"] { --fp: #ffcf6e; --fp2: rgba(255,207,110,.14); }
+.fp-grandes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (min-width: 620px) { .fp-grandes { grid-template-columns: repeat(6, 1fr); } }
+.fp-grande { padding: 6px 8px; background: var(--fp2); border: 1px solid rgba(255,255,255,.12); text-align: center; }
+.fp-grande small { display: block; font-size: 10px; letter-spacing: .06em; opacity: .75; } .fp-grande b { font: 22px 'Anton', sans-serif; color: var(--fp); }
+.fp-linha { margin: 0; font-size: 13px; line-height: 1.4; } .fp-linha b { color: var(--fp); font-weight: 600; }
+.fp-car { padding: 7px 9px; background: rgba(255,255,255,.04); border-left: 3px solid var(--fp); }
+.fp-car b { font-size: 14px; } .fp-car p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; opacity: .9; }
+.fp-regras { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; opacity: .9; }
+.luna-acao .la-topo { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .la-tipo { font-size: 11px; color: var(--fp); text-transform: uppercase; letter-spacing: .05em; }
+.la-resumo { display: block; margin-top: 2px; font-size: 12px; color: #ffe2a0; }
+.la-usos { display: inline-block; margin-top: 6px; padding: 2px 8px; font-size: 12px; border: 1px solid #6fe39a; color: #9ff0bc; } .la-usos.zero { border-color: #ff6a6a; color: #ff9a8a; }
+.fp-pv-bar { height: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); } .fp-pv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6fe39a, #ffcf6e); }
+.fp-pv-in { width: 64px; padding: 8px; background: #101418; color: #fff; border: 1px solid rgba(255,255,255,.3); font-size: 16px; }
+.fp-uso { display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); font-size: 14px; }
+.fp-uso > span { flex: 1; } .fp-uso small { font-size: 11px; opacity: .7; }
+.fp-dots { display: flex; gap: 6px; } .fp-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--fp); background: transparent; } .fp-dot.on { background: var(--fp); box-shadow: 0 0 8px var(--fp); }
+.btns-luna { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 31; }
+.btns-luna button { padding: 9px 12px; background: rgba(30,22,8,.82); border: 2px solid #ffcf6e; color: #ffe6a8; font: 14px 'Anton', sans-serif; letter-spacing: .06em; border-radius: 8px; }
+.btns-luna button[hidden] { display: none; }
+.btns-luna button.vez { animation: lunaVez 1s ease-in-out infinite; background: #ffcf6e; color: #2a1a00; }
+@keyframes lunaVez { 50% { box-shadow: 0 0 18px #ffcf6e; transform: scale(1.06); } }
+body.modo-tatico .btns-luna, body.ficha-aberta .btns-luna { display: none; }
+.luna-moldura { position: fixed; inset: 0; z-index: 2147482000; border: 0; width: 100%; height: 100%; background: #000; opacity: 0; transition: opacity .35s; }
+.luna-moldura.on { opacity: 1; }
+.opt.indisp { opacity: .45; } .opt .tag-inv { display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 11px; background: #ffcf6e; color: #2a1a00; border-radius: 4px; vertical-align: middle; }
+.investida-chip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); z-index: 32; padding: 6px 14px; background: rgba(40,26,0,.85); border: 2px solid #ffcf6e; color: #ffe6a8; font: 15px 'Anton', sans-serif; letter-spacing: .05em; border-radius: 999px; pointer-events: none; text-align: center; }
+.investida-chip small { display: block; font: 11px system-ui, sans-serif; letter-spacing: 0; opacity: .85; }
+.investida-chip.pronta { background: #ffcf6e; color: #2a1a00; box-shadow: 0 0 16px #ffcf6e; }
+.fg-card[data-classe="Luna"] { --fp: #ffcf6e; }
+.opt small.usos { display: block; margin-top: 3px; color: #9ff0bc; font-weight: 600; } .opt.indisp small.usos { color: #ff9a8a; }

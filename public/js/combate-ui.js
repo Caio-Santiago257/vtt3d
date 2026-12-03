@@ -22,6 +22,9 @@ export const ACTIONS = {
     { id: 'search', nome: 'Procurar', desc: 'Teste de Sabedoria para perceber algo' },
     { id: 'study', nome: 'Estudar', desc: 'Teste de Inteligência para lembrar ou analisar' },
     { id: 'utilize', nome: 'Utilizar', desc: 'Usar um objeto que exige ação' },
+    // Luna (a mascote): só aparecem para ela
+    { id: 'mordida', nome: 'Mordida', desc: '+6 para acertar · 1d8 + 3 perfurante · 1,5 m', alvo: 'any', so: ['Luna'] },
+    { id: 'latido', nome: 'Latido Heroico', desc: 'Aliados a até 3 m ganham 5 PV temporários · 1 por descanso curto', so: ['Luna'] },
   ],
   bonus: [
     { id: 'offhand', nome: 'Ataque leve', desc: 'Segundo ataque com arma Leve', alvo: 'any' },
@@ -32,12 +35,14 @@ export const ACTIONS = {
     { id: 'hide', nome: 'Esconder', desc: 'Por habilidade de classe' },
     { id: 'class', nome: 'Habilidade', desc: 'Fúria, Inspiração, Segundo Fôlego…', alvo: 'opt' },
     { id: 'revelacao', nome: 'Revelação Celestial', desc: 'Asas de luz: voo igual ao deslocamento por 1 minuto', so: ['Kaira'] },
+    { id: 'luna', nome: 'Invocar Luna', desc: 'A Luna aparece num ponto a até 9 m de você (escolha no mapa)', so: ['Kaira'] },
     { id: 'other', nome: 'Outra', desc: 'Combine com o mestre', alvo: 'opt' },
   ],
   reaction: [
     { id: 'opportunity', nome: 'Oportunidade', desc: 'Atacar quem sai do seu alcance', alvo: 'any' },
     { id: 'spell', nome: 'Magia', desc: 'Escudo, Contramágica…', alvo: 'opt' },
     { id: 'readied', nome: 'Ação preparada', desc: 'O gatilho aconteceu', alvo: 'opt' },
+    { id: 'instinto', nome: 'Instinto Protetor', desc: 'Reduz em 1d8 + 3 o dano de um ataque num aliado a até 1,5 m · 2 por descanso longo', alvo: 'any', so: ['Luna'] },
     { id: 'other', nome: 'Outra', desc: 'Combine com o mestre', alvo: 'opt' },
   ],
 };
@@ -45,7 +50,8 @@ export const SLOT_NOME = { action: 'Ação', bonus: 'Ação bônus', reaction: '
 export function logText(e) {
   if (e.slot === 'end') return `${e.who} encerrou o turno`;
   const a = (ACTIONS[e.slot] || []).find((x) => x.id === e.id);
-  return `${e.who} ▸ ${a ? a.nome : e.id}${e.spell ? ': ' + e.spell : ''}${e.target ? ' ▸ ' + e.target : ''}`;
+  const nome = e.investida ? 'Investida da Companheira (Mordida)' : a ? a.nome : e.id;
+  return `${e.who} ▸ ${nome}${e.spell ? ': ' + e.spell : ''}${e.target ? ' ▸ ' + e.target : ''}${e.nota ? ' · ' + e.nota : ''}`;
 }
 
 // ---------------------------------------------------------------- retratos
@@ -113,6 +119,7 @@ const ART = {
   Dragao_Negro: '/assets/retratos/dragao_veu.webp', Ghultok: '/assets/retratos/ghultok.webp', Guy: '/assets/retratos/guy.webp',
   Kobold: '/assets/retratos/kobold.webp',
   Troll: '/assets/retratos/troll.webp',
+  Luna: '/assets/retratos/luna.webp',
 };
 export const hasArt = (model) => !!ART[model];
 export function setPortrait(img, model) {

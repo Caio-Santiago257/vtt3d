@@ -957,6 +957,44 @@ Os truques são 3 até o nível 3, 4 do 4 ao 9 e 5 a partir do 10, com +1 pela O
 
 Código: `public/js/regras.js` (contas), `public/js/ficha-ui.js` (painel), mensagem `ficha` em `server.js`.
 
+## Luna, a mascote do grupo
+
+A Luna (golden retriever de armadura, nível 7) tem ficha própria e é controlada por quem joga de **Kaira**.
+
+**Ficha** (`public/js/luna.js`): Fera Média, CA 16, PV 51 (7d8+14), deslocamento 12 m, FOR 16 · DES 14 · CON 15 · INT 6 · SAB 14 · CAR 12, proficiência +3, iniciativa +2, Percepção passiva 15, CD 14, salvaguardas FOR +6 / CON +5, perícias Atletismo +6, Percepção +5, Sobrevivência +5; traços Faro e Audição Aguçados e Lealdade Inabalável. A ficha tem as abas FICHA, AÇÕES (cada ação descrita por inteiro) e RECURSOS (usos de Latido Heroico e Instinto Protetor, descanso curto/longo, PV, dano, cura e PV temporários). Fica salva no servidor como `fichas/Luna.json`; o mestre vê o resumo na aba Fichas.
+
+**Invocar**
+- Fora de combate: botão **🐾 INVOCAR LUNA** (à direita, só para a Kaira).
+- Em combate: **Ação bônus › Invocar Luna**.
+- Nos dois casos a tela vai para a visão tática; a Kaira arrasta o quadrado dentro do círculo de 9 m e confirma. Um brilho dourado (círculo de patas, coluna de luz e faíscas) aparece no ponto escolhido e a Luna surge no meio dele. Se ela já estiver no mapa, reaparece no novo ponto.
+- Em combate, a Luna entra na ordem logo depois da Kaira e tem o próprio turno.
+
+**Visão da Luna**: botão **🐕 VISÃO DA LUNA**. Abre a tela da Luna por cima (olhos à altura de um cão, sem visão no escuro); **◀ VOLTAR À KAIRA** fecha. Enquanto está aberta, a cena da Kaira para de desenhar para poupar o celular. Quando chega o turno da Luna, a tela da Kaira mostra "TURNO DA LUNA!" e o botão pulsa.
+
+**Ações no turno da Luna**: o menu só mostra o que ela pode fazer:
+- AÇÃO: Mordida, Latido Heroico, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar;
+- REAÇÃO: Instinto Protetor e ataque de oportunidade.
+
+Latido e Instinto mostram os usos que restam e ficam apagados quando acabam. O servidor também recusa.
+
+**Investida da Companheira (automática)**
+- Durante o turno da Luna, um aviso mostra quantos metros ela andou.
+- Com 3 m ou mais em linha reta, o aviso vira **⚡ INVESTIDA PRONTA**, e os alvos à frente aparecem marcados com ⚡ na lista da Mordida.
+- Ao morder um deles, o registro vira "Investida da Companheira (Mordida)" e todos veem o aviso **INVESTIDA!**: se a mordida acertar, o alvo faz um teste de Força CD 14 ou fica Caído. Os dados continuam na mesa.
+- Regra usada: andou pelo menos 3 m desde o início do turno, o alvo está na direção do movimento e ela chegou mais de 2 m mais perto dele.
+
+**Latido Heroico** dá 5 PV temporários (sem acumular) aos aliados com ficha a até 3 m e gasta o uso. **Instinto Protetor** gasta um dos 2 usos.
+
+**Modelo** (`public/assets/characters/luna/char_luna.glb`)
+- O GLB recebido (4,75 milhões de triângulos) fica guardado em `fontes/recebidos/` e não foi alterado.
+- `fontes/blender/luna_1_reduzir.py` reduz a malha por fatias até 66 mil triângulos.
+- `fontes/blender/luna_2_rig.py` faz o restante:
+  - endireita o modelo, que vinha girado 25°;
+  - cria um esqueleto de quadrúpede: coluna, pescoço, cabeça, mandíbula, orelhas, 4 ossos de cauda, patas com escápula, cotovelo, pulso, coxa, joelho e jarrete, ossos de pelagem no peito e na barriga, e 3 ossos de capa;
+  - pesa os vértices por região e suaviza pela malha;
+  - anima `idle` (ofegante, com a pelagem respirando e a cauda abanando), `walk` (trote), `run` (galope), `attack` (mordida) e `bark` (latido).
+- Esse passo foi feito com o Blender (bpy) aqui na nuvem, não no Blender do seu computador.
+
 ## O que ainda não existe
 
 - As paredes só têm um visual (pedra). Os monstros são o dragão negro adulto e quatro esqueletos.

@@ -409,13 +409,24 @@ const num = (v, lo, hi, d = 0) => { const n = Number(v); return Number.isFinite(
 // Quem joga com o herói edita; todos recebem as fichas (o mestre vê na aba Fichas).
 const FICHAS_DIR = path.join(__dirname, 'fichas');
 fs.mkdirSync(FICHAS_DIR, { recursive: true });
-const FICHA_HEROIS = new Set(['Guy', 'Kaira', 'Ghultok']);
+const FICHA_HEROIS = new Set(['Guy', 'Kaira', 'Ghultok', 'Luna']);   // Luna: a mascote do grupo (ficha de criatura)
 const fichas = {};
 for (const h of FICHA_HEROIS) {
   try { fichas[h] = JSON.parse(fs.readFileSync(path.join(FICHAS_DIR, h + '.json'), 'utf8')); } catch {}
 }
 const strList = (v, n, len = 40) => (Array.isArray(v) ? v.slice(0, n).map((x) => String(x).slice(0, len)) : []);
+// ficha da Luna: os números fixos ficam no cliente (public/js/luna.js); aqui só o que muda na mesa
+const LUNA = { pvMax: 51, usos: { instinto: 2, latido: 1 } };
+function normLuna(f) {
+  f = f && typeof f === 'object' ? f : {};
+  return {
+    hero: 'Luna', pvMax: Math.round(num(f.pvMax, 1, 999, LUNA.pvMax)), pv: Math.round(num(f.pv, -999, 999, LUNA.pvMax)), pvTemp: Math.round(num(f.pvTemp, 0, 999, 0)),
+    usos: { instinto: Math.round(num(f.usos && f.usos.instinto, 0, LUNA.usos.instinto, LUNA.usos.instinto)), latido: Math.round(num(f.usos && f.usos.latido, 0, LUNA.usos.latido, LUNA.usos.latido)) },
+    notas: String(f.notas || '').slice(0, 4000), salvoEm: Date.now(),
+  };
+}
 function normFicha(hero, f) {
+  if (hero === 'Luna') return normLuna(f);
   f = f && typeof f === 'object' ? f : {};
   const atr = {};
   for (const k of ['for', 'des', 'con', 'int', 'sab', 'car']) atr[k] = Math.round(num(f.atr && f.atr[k], 1, 30, 10));
@@ -467,9 +478,9 @@ function relocatePlayers() {
 const M2U = G / 1.5;
 const DIFFICULT = new Set(['a', 'l', 'b', 'm']); // água, lama, brejo e mata custam o dobro
 const ACTIONS = {
-  action: ['attack', 'magic', 'dash', 'disengage', 'dodge', 'help', 'hide', 'influence', 'ready', 'search', 'study', 'utilize'],
-  bonus: ['offhand', 'spell', 'potion', 'dash', 'disengage', 'hide', 'class', 'revelacao', 'other'],
-  reaction: ['opportunity', 'spell', 'readied', 'other'],
+  action: ['attack', 'magic', 'dash', 'disengage', 'dodge', 'help', 'hide', 'influence', 'ready', 'search', 'study', 'utilize', 'mordida', 'latido'],
+  bonus: ['offhand', 'spell', 'potion', 'dash', 'disengage', 'hide', 'class', 'revelacao', 'luna', 'other'],
+  reaction: ['opportunity', 'spell', 'readied', 'instinto', 'other'],
 };
 // estados que ficam marcados no retrato até o começo do próximo turno de quem os usou
 const FLAGS = { dodge: 'Esquivando', disengage: 'Desengajado', hide: 'Escondido', ready: 'Preparado' };
@@ -502,8 +513,12 @@ function reachDist(a, b) {
 }
 const REACH = 1.5, REACH_TOL = 0.45;           // folga: no mapa livre ninguém fica exatamente no centro do quadrado
 const inReach = (a, b) => reachDist(a, b) <= REACH + REACH_TOL;
-const hostile = (a, b) => (a.kind === 'player') !== (b.kind === 'player');
-const MELEE = { action: ['attack'], bonus: ['offhand'], reaction: ['opportunity'] };
+// lado: jogadores e as criaturas deles (a Luna) contra os monstros do mestre
+const ladoHeroi = (it) => it.kind === 'player' || !!((ents.find((e) => e.id === it.ref) || {}).dono);
+const hostile = (a, b) => ladoHeroi(a) !== ladoHeroi(b);
+const MELEE = { action: ['attack', 'mordida'], bonus: ['offhand'], reaction: ['opportunity'] };
+// ações que só uma criatura tem
+const SO_DE = { mordida: 'Luna', latido: 'Luna', instinto: 'Luna', luna: 'Kaira', revelacao: 'Kaira' };
 const fmtM = (m) => (Math.round(m * 10) / 10).toLocaleString('pt-BR') + ' m';
 let nextCid = 1;
 
@@ -603,6 +618,7 @@ function checkOpportunity(mover) {
     combat.oa[r.cid] = { target: mover.cid, until: Date.now() + 30000 };
     const msg = { t: 'oa', cid: r.cid, rname: r.name, target: mover.cid, name: mover.name, model: mover.model };
     if (r.kind === 'player') { const pl = playerById(r.ref); if (pl) for (const s of socketsOf(pl)) send(s, msg); }
+    else if (donoDe(r.ref)) for (const s of socketsDaLuna(r.ref)) send(s, msg);   // a Luna reage pela tela de quem a controla
     else for (const s of wss.clients) if (s.role === 'gm') send(s, msg);
   }
   c.near = now;
@@ -652,6 +668,16 @@ function handleCombatGM(m) {
         combat.list.splice(at, 0, it);
         if (at <= combat.turn) combat.turn++;
       } else combat.list.push(it);
+      // a Kaira entra com a Luna, se ela já estiver no mapa: mesma iniciativa, logo depois dela
+      if (kind === 'player' && model === 'Kaira') {
+        const lu = ents.find((e) => e.model === 'Luna' && e.dono === ref);
+        if (lu && !combat.list.some((x) => x.kind === 'monster' && x.ref === lu.id)) {
+          const li = { cid: nextCid++, kind: 'monster', ref: lu.id, name: 'Luna', model: 'Luna', init, hidden: false, speed: SPEEDS.Luna || 12, reac: false, flags: [] };
+          const at = combat.list.indexOf(it) + 1;
+          combat.list.splice(at, 0, li);
+          if (combat.active && at <= combat.turn) combat.turn++;
+        }
+      }
       return true;
     }
     case 'c_remove': removeCombatant((x) => x.cid === m.cid); return true;
@@ -709,6 +735,45 @@ function handleCombatGM(m) {
   return false;
 }
 
+// ---- Luna, a mascote do grupo (ficha em public/js/luna.js): a Kaira invoca com a ação bônus, até 9 m dela
+const LUNA_PODE = new Set(['mordida', 'latido', 'dash', 'disengage', 'dodge', 'help', 'hide', 'search', 'instinto', 'opportunity', 'readied', 'other']);
+const modelOf = (it) => (it.kind === 'player' ? (playerById(it.ref) || {}).hero : (ents.find((e) => e.id === it.ref) || {}).model);
+const donoDe = (entId) => (ents.find((e) => e.id === entId) || {}).dono || 0;
+function socketsDaLuna(entId) {
+  const out = [...wss.clients].filter((s) => s.role === 'comp' && s.comp === entId);
+  const p = playerById(donoDe(entId)); if (p) out.push(...socketsOf(p));
+  return out;
+}
+function investida(it, target, c) {
+  const p = posOf(it), t = posOf(target); if (!p || !t || !c) return 0;
+  const andou = Math.hypot(p.x - c.sx, p.z - c.sz) / M2U;
+  if (andou < 3 - 0.15) return 0;
+  // a linha andada aponta para o alvo: chegou mais perto dele e o ângulo é pequeno
+  const ax = p.x - c.sx, az = p.z - c.sz, bx = t.x - c.sx, bz = t.z - c.sz;
+  const cos = (ax * bx + az * bz) / (Math.hypot(ax, az) * Math.hypot(bx, bz) || 1);
+  const perto = Math.hypot(bx, bz) - Math.hypot(t.x - p.x, t.z - p.z);
+  return cos > 0.6 && perto / M2U > 2 ? andou : 0;
+}
+function invocarLuna(p, x, z) {
+  if (!p) return;
+  let e = ents.find((q) => q.kind === 'monster' && q.model === 'Luna');
+  const ry = Math.atan2(x - p.x, z - p.z);
+  if (e) { e.x = x; e.z = z; e.y = 0; e.ry = ry; e.dono = p.id; e.mv = 0; }
+  else { e = { id: nextId++, kind: 'monster', model: 'Luna', x, z, ry, scale: 1, dono: p.id }; ents.push(e); }
+  broadcast({ t: 'fx', tipo: 'invocar', x, z, por: p.name });
+  setTimeout(() => { broadcast({ t: 'ent', ent: e }); saveSoon(); }, 550);   // ela surge no meio do brilho
+  for (const s of wss.clients) if (s.role === 'comp' && s.comp === e.id) send(s, { t: 'pteleport', id: e.id, x, z, y: 0 });
+  // em combate ela tem o próprio turno, logo depois da Kaira
+  if (combat.active && !itemOfEnt(e.id)) {
+    const k = combat.list.findIndex((q) => q.kind === 'player' && q.ref === p.id);
+    const it = { cid: nextCid++, kind: 'monster', ref: e.id, name: 'Luna', model: 'Luna', init: k >= 0 ? combat.list[k].init : null, hidden: false, speed: SPEEDS.Luna || 12, reac: false, flags: [] };
+    const at = k >= 0 ? k + 1 : combat.list.length;
+    combat.list.splice(at, 0, it);
+    if (at <= combat.turn) combat.turn++;
+  }
+  sendCombat();
+}
+
 // ação declarada por um jogador no celular, ou pelo mestre na visão de um monstro
 function handleAct(it, m, ws) {
   const slot = m.slot, id = String(m.id || '');
@@ -721,6 +786,21 @@ function handleAct(it, m, ws) {
     const offer = id === 'opportunity' && combat.oa[it.cid] && combat.oa[it.cid].target === target.cid && combat.oa[it.cid].until > Date.now();
     if (!offer && !inReach(it, target)) return deny(`${target.name} está a ${fmtM(reachDist(it, target))}. O ataque básico só alcança até 1,5 m.`);
   }
+  if (SO_DE[id] && modelOf(it) !== SO_DE[id]) return deny('Essa ação não é desta criatura.');
+  if (!SO_DE[id] && modelOf(it) === 'Luna' && !LUNA_PODE.has(id)) return deny('A Luna não tem essa ação.');
+  const extra = {};
+  if (id === 'luna') {   // Kaira invoca a Luna num ponto a até 9 m
+    const p = playerById(it.ref), x = Number(m.x), z = Number(m.z);
+    if (!p || !Number.isFinite(x) || !Number.isFinite(z)) return deny('Escolha onde a Luna vai aparecer.');
+    if (Math.hypot(x - p.x, z - p.z) / M2U > 9 + 0.8) return deny('A Luna só aparece a até 9 m de você.');
+    if (c && c.bonus && curItem() === it) return deny('Já foi usada neste turno.');
+    extra.x = x; extra.z = z;
+  }
+  if (id === 'latido' || id === 'instinto') {
+    const f = fichas.Luna || normLuna({}), k = id === 'latido' ? 'latido' : 'instinto';
+    if (!(f.usos[k] > 0)) return deny(id === 'latido' ? 'Latido Heroico já foi usado. Volta no descanso curto ou longo.' : 'Instinto Protetor não tem mais usos. Volta no descanso longo.');
+  }
+  if (id === 'instinto' && target && (hostile(it, target) || !inReach(it, target))) return deny('Instinto Protetor: só um aliado a até 1,5 m da Luna.');
   if (id === 'revelacao') {
     const p = it.kind === 'player' ? playerById(it.ref) : null;
     if (!p || !REV_HEROES.has(p.hero)) return deny('Só a Kaira tem a Revelação Celestial.');
@@ -736,6 +816,27 @@ function handleAct(it, m, ws) {
   }
   if (id === 'revelacao') setRevelacao(playerById(it.ref), true, true);
   const entry = { cid: it.cid, who: it.name, slot, id, target: target ? target.name : '', tcid: target ? target.cid : 0, spell: m.spell ? String(m.spell).slice(0, 40) : '' };
+  if (id === 'luna') invocarLuna(playerById(it.ref), extra.x, extra.z);
+  if (id === 'mordida' && target) {
+    // Investida da Companheira: andou pelo menos 3 m em linha reta neste turno, na direção do alvo, e mordeu
+    const inv = investida(it, target, c);
+    if (inv) { entry.investida = true; entry.nota = `INVESTIDA (${fmtM(inv)}): se acertar, ${target.name} faz teste de Força CD 14 ou fica Caído`; }
+  }
+  if (id === 'latido' || id === 'instinto') {
+    const f = fichas.Luna = fichas.Luna || normLuna({});
+    f.usos[id] -= 1; f.salvoEm = Date.now(); saveFicha('Luna');
+    if (id === 'latido') {   // aliados a até 3 m ganham 5 PV temporários (fica o maior, sem somar)
+      const quem = [];
+      for (const x of combat.list) {
+        if (x === it || hostile(it, x) || reachDist(it, x) > 3 + REACH_TOL) continue;
+        quem.push(x.name);
+        const h = x.kind === 'player' ? (playerById(x.ref) || {}).hero : modelOf(x);
+        if (h && fichas[h]) { fichas[h].pvTemp = Math.max(fichas[h].pvTemp || 0, 5); saveFicha(h); }
+      }
+      entry.nota = quem.length ? `+5 PV temporários: ${quem.join(', ')}` : 'nenhum aliado a até 3 m';
+    } else entry.nota = `reduz o dano em 1d8 + 3 (restam ${f.usos.instinto})`;
+    broadcast({ t: 'fichas', fichas });
+  }
   addLog(entry);
   broadcast({ t: 'clog', ...entry });
   sendCombat();
@@ -783,8 +884,13 @@ wss.on('connection', (ws) => {
   ws.on('message', (raw) => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'hello') {
-      ws.role = m.role === 'gm' ? 'gm' : 'player';
+      ws.role = m.role === 'gm' ? 'gm' : m.role === 'comp' ? 'comp' : 'player';
       let me = null;
+      if (ws.role === 'comp') {   // a Luna controlada pela tela de quem a invocou (abre numa moldura dentro do celular)
+        const dono = known.get(String(m.token || '').slice(0, 64)), e = ents.find((q) => q.id === Number(m.comp) && q.kind === 'monster');
+        if (!dono || !e || e.dono !== dono.id) { ws.role = null; send(ws, { t: 'kicked' }); return; }
+        ws.comp = e.id; ws.dono = dono;
+      }
       if (ws.role === 'player') {
         const token = String(m.token || '').slice(0, 64) || 'anon-' + Math.random();
         me = known.get(token);
@@ -901,22 +1007,46 @@ wss.on('connection', (ws) => {
       case 'rotas_limpar': if (ws.role === 'gm') { rotas = []; saveMesa(); broadcast({ t: 'rotas', list: rotas }); } break;
       case 'ficha': {
         // o jogador edita a ficha do próprio herói; o mestre pode editar qualquer uma
-        const hero = ws.role === 'gm' ? String(m.hero || '') : me && me.hero;
+        const hero = ws.role === 'gm' ? String(m.hero || '')
+          : (ws.role === 'comp' || (me && me.hero === 'Kaira' && m.hero === 'Luna')) && m.hero === 'Luna' ? 'Luna' : me && me.hero;   // a ficha da Luna fica com quem joga de Kaira
         if (!FICHA_HEROIS.has(hero)) break;
         fichas[hero] = normFicha(hero, m.ficha);
         saveFicha(hero);
         broadcast({ t: 'fichas', fichas });
         break;
       }
+      case 'luna_invocar': {   // fora de combate: sem ação bônus, só o alcance de 9 m
+        if (!me || me.hero !== 'Kaira') break;
+        const inC = combat.active && combat.list.some((x) => x.kind === 'player' && x.ref === me.id);
+        if (inC) { send(ws, { t: 'deny', msg: 'Em combate, invocar a Luna é a sua ação bônus (menu AÇÃO BÔNUS).' }); break; }
+        const x = Number(m.x), z = Number(m.z);
+        if (!Number.isFinite(x) || !Number.isFinite(z) || Math.hypot(x - me.x, z - me.z) / M2U > 9 + 0.8) { send(ws, { t: 'deny', msg: 'A Luna só aparece a até 9 m de você.' }); break; }
+        invocarLuna(me, x, z);
+        break;
+      }
+      case 'pmove': {   // a Luna andando pela tela de quem a controla: mesmas regras de turno e deslocamento
+        if (ws.role !== 'comp' || m.id !== ws.comp) break;
+        const e = ents.find((x) => x.id === ws.comp); if (!e) break;
+        const nx = Number(m.x) || 0, nz = Number(m.z) || 0, it = itemOfEnt(e.id);
+        e.ry = Number(m.ry) || 0;
+        let ok = !frozen || Math.hypot(nx - e.x, nz - e.z) < 0.01;
+        if (ok && it) ok = combatStep(it, e.x, e.z, nx, nz, 0, 0);
+        if (!ok) { e.mv = 0; send(ws, { t: 'pteleport', id: e.id, x: e.x, z: e.z, y: 0 }); broadcast({ t: 'ent', ent: e }); break; }
+        const moved = Math.hypot(nx - e.x, nz - e.z) > 0.01;
+        e.x = nx; e.z = nz; e.y = 0; e.mv = m.mv ? 1 : 0;
+        broadcast({ t: 'ent', ent: e }, ws); saveSoon();
+        if (it && moved) checkOpportunity(it);
+        break;
+      }
       case 'act': {
         // o mestre age por um monstro (visão do monstro): "as" é o participante do combate
-        const it = me ? itemOfPlayer(me) : ws.role === 'gm' ? combat.list.find((x) => x.cid === m.as && x.kind === 'monster') : null;
+        const it = me ? itemOfPlayer(me) : ws.role === 'comp' ? itemOfEnt(ws.comp) : ws.role === 'gm' ? combat.list.find((x) => x.cid === m.as && x.kind === 'monster') : null;
         handleAct(it, m, ws);
         break;
       }
       case 'end_turn': {
         const cur = curItem();
-        const mine = cur && (me ? cur.kind === 'player' && cur.ref === me.id : ws.role === 'gm' && cur.cid === m.as);
+        const mine = cur && (me ? cur.kind === 'player' && cur.ref === me.id : ws.role === 'comp' ? cur.kind === 'monster' && cur.ref === ws.comp : ws.role === 'gm' && cur.cid === m.as);
         if (mine) { addLog({ cid: cur.cid, who: cur.name, slot: 'end', id: 'end' }); advance(1); sendCombat(); }
         break;
       }
@@ -963,6 +1093,7 @@ wss.on('connection', (ws) => {
       }
       case 'ent_del':
         ents = ents.filter((x) => x.id !== m.id); broadcast({ t: 'ent_del', id: m.id }); saveSoon();
+        for (const c of wss.clients) if (c.role === 'comp' && c.comp === m.id) { send(c, { t: 'kicked' }); c.close(); }
         if (removeCombatant((x) => x.kind === 'monster' && x.ref === m.id)) sendCombat();
         break;
       case 'terrain': {
