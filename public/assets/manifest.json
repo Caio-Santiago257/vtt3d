@@ -5,7 +5,7 @@
   "categoria": "Personagens",
   "tipo": "char",
   "url": "/assets/characters/kaira/char_kaira_modelo.glb",
-  "nota": "Elfa etérea — modelo recebido (EtherealElfGameModel.glb), reduzido, rigado e animado por script (fontes/blender/kaira_glb_*.py)"
+  "nota": "Elfa feiticeira — modelo novo (v2, pink_elf_woman, 12 mil triângulos), rigado e animado por script (fontes/blender/kaira_v2_rig.py + heroi_v2.py): andar e corrida novos de vestido longo; idle, magia, dano e morte da versão anterior. 1,80 m."
  },
  {
   "id": "Guy",
@@ -13,7 +13,7 @@
   "categoria": "Personagens",
   "tipo": "char",
   "url": "/assets/characters/guy/char_guy.glb",
-  "nota": "Halfling clérigo — modelo recebido (Meshy HalflingCleric3D), reduzido, rigado e animado por script (fontes/blender/guy_*.py). 1 m de altura; tamanho Pequeno (ocupa 1 quadrado)."
+  "nota": "Halfling clérigo — modelo novo (v2, cleric_character, 13 mil triângulos), rigado e animado por script (fontes/blender/guy_v2_rig.py + heroi_v2.py): andar e corrida novos com a capa balançando; idle, magia, ataque, dano e morte da versão anterior. 1 m de altura; tamanho Pequeno (ocupa 1 quadrado)."
  },
  {
   "id": "Ghultok",
@@ -21,7 +21,7 @@
   "categoria": "Personagens",
   "tipo": "char",
   "url": "/assets/characters/ghultok/char_ghultok.glb",
-  "nota": "Orc bárbaro — modelo recebido (Meshy OrcBarbarian3D, 5,3 mi de triângulos), reduzido em fatias, rigado e animado por script (fontes/blender/ghultok_*.py). 2,1 m de altura."
+  "nota": "Orc bárbaro — modelo novo (v2, barbarian_warrior, 24 mil triângulos), rigado e animado por script (fontes/blender/ghultok_v2_rig.py + heroi_v2.py): andar e corrida novos com a capa de pele, soco novo com o punho esquerdo; idle, magia, dano e morte da versão anterior. 2,1 m de altura."
  },
  {
   "id": "Kaira_Asas",
@@ -131,7 +131,7 @@
   "tamanho": 1,
   "deslocamento": 12,
   "url": "/assets/characters/luna/char_luna.glb",
-  "nota": "Luna, a mascote do grupo (golden retriever de armadura) — modelo recebido (Tripo, 4,75 mi de triângulos), reduzido para 66 mil, rigado como quadrúpede e animado por script (fontes/blender/luna_*.py): idle ofegante com a pelagem do peito e da barriga respirando, trote, galope, mordida e latido. A Kaira invoca com a ação bônus."
+  "nota": "Luna, a mascote do grupo (golden retriever de armadura) — modelo recebido (Tripo, 4,75 mi de triângulos) refeito por remalha de voxels (3 mm) e reduzido para 70 mil, com UVs novas e a cor assada do original (fontes/blender/luna_1b_textura.py); rigada como quadrúpede e animada por script (luna_2_rig.py): idle ofegante com a pelagem respirando, trote, galope, mordida e latido. A Kaira invoca com a ação bônus."
  },
  {
   "id": "Skeleton_Warrior",

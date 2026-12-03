@@ -964,12 +964,12 @@ A Luna (golden retriever de armadura, nível 7) tem ficha própria e é controla
 **Ficha** (`public/js/luna.js`): Fera Média, CA 16, PV 51 (7d8+14), deslocamento 12 m, FOR 16 · DES 14 · CON 15 · INT 6 · SAB 14 · CAR 12, proficiência +3, iniciativa +2, Percepção passiva 15, CD 14, salvaguardas FOR +6 / CON +5, perícias Atletismo +6, Percepção +5, Sobrevivência +5; traços Faro e Audição Aguçados e Lealdade Inabalável. A ficha tem as abas FICHA, AÇÕES (cada ação descrita por inteiro) e RECURSOS (usos de Latido Heroico e Instinto Protetor, descanso curto/longo, PV, dano, cura e PV temporários). Fica salva no servidor como `fichas/Luna.json`; o mestre vê o resumo na aba Fichas.
 
 **Invocar**
-- Fora de combate: botão **🐾 INVOCAR LUNA** (à direita, só para a Kaira).
+- Fora de combate: botão redondo **🐾** (à direita, só para a Kaira). Os botões da Luna na tela da Kaira são só ícones: 🐾 invocar/chamar, 🐕 visão da Luna, 📜 ficha da Luna.
 - Em combate: **Ação bônus › Invocar Luna**.
 - Nos dois casos a tela vai para a visão tática; a Kaira arrasta o quadrado dentro do círculo de 9 m e confirma. Um brilho dourado (círculo de patas, coluna de luz e faíscas) aparece no ponto escolhido e a Luna surge no meio dele. Se ela já estiver no mapa, reaparece no novo ponto.
 - Em combate, a Luna entra na ordem logo depois da Kaira e tem o próprio turno.
 
-**Visão da Luna**: botão **🐕 VISÃO DA LUNA**. Abre a tela da Luna por cima (olhos à altura de um cão, sem visão no escuro); **◀ VOLTAR À KAIRA** fecha. Enquanto está aberta, a cena da Kaira para de desenhar para poupar o celular. Quando chega o turno da Luna, a tela da Kaira mostra "TURNO DA LUNA!" e o botão pulsa.
+**Visão da Luna**: botão **🐕**. Abre a tela da Luna por cima (olhos à altura de um cão, sem visão no escuro); **◀ VOLTAR À KAIRA** fecha. Enquanto está aberta, a cena da Kaira para de desenhar para poupar o celular. Quando chega o turno da Luna, a tela da Kaira mostra "TURNO DA LUNA!" e o botão pulsa.
 
 **Ações no turno da Luna**: o menu só mostra o que ela pode fazer:
 - AÇÃO: Mordida, Latido Heroico, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar;
@@ -978,8 +978,7 @@ A Luna (golden retriever de armadura, nível 7) tem ficha própria e é controla
 Latido e Instinto mostram os usos que restam e ficam apagados quando acabam. O servidor também recusa.
 
 **Investida da Companheira (automática)**
-- Durante o turno da Luna, um aviso mostra quantos metros ela andou.
-- Com 3 m ou mais em linha reta, o aviso vira **⚡ INVESTIDA PRONTA**, e os alvos à frente aparecem marcados com ⚡ na lista da Mordida.
+- Quando a Luna anda 3 m ou mais em linha reta no turno dela (e a ação ainda está livre), aparece só um ícone **⚡** pulsando acima do medidor de movimento: é o aviso de que a Investida está pronta. Os alvos à frente aparecem marcados com ⚡ INVESTIDA na lista da Mordida, e a explicação completa está no menu da Mordida e na ficha.
 - Ao morder um deles, o registro vira "Investida da Companheira (Mordida)" e todos veem o aviso **INVESTIDA!**: se a mordida acertar, o alvo faz um teste de Força CD 14 ou fica Caído. Os dados continuam na mesa.
 - Regra usada: andou pelo menos 3 m desde o início do turno, o alvo está na direção do movimento e ela chegou mais de 2 m mais perto dele.
 
@@ -987,13 +986,30 @@ Latido e Instinto mostram os usos que restam e ficam apagados quando acabam. O s
 
 **Modelo** (`public/assets/characters/luna/char_luna.glb`)
 - O GLB recebido (4,75 milhões de triângulos) fica guardado em `fontes/recebidos/` e não foi alterado.
-- `fontes/blender/luna_1_reduzir.py` reduz a malha por fatias até 66 mil triângulos.
+- `fontes/blender/luna_1_reduzir.py` importa o GLB e guarda a malha original (e uma primeira redução por fatias).
+- `fontes/blender/luna_1b_textura.py` refaz a malha e a textura (v38): o modelo recebido é feito de milhões de lascas soltas com a textura em milhares de ilhas pequenas, e a redução direta deixava buracos e cacos de cor (pedaços verdes e pixelados). Agora a malha é refeita por remalha de voxels (3 mm) e reduzida para 70 mil triângulos, ganha UVs novas, e a cor é "assada" de volta do original (para cada pixel novo, o ponto mais próximo na malha original e a cor da textura original ali), em 2048×2048.
 - `fontes/blender/luna_2_rig.py` faz o restante:
   - endireita o modelo, que vinha girado 25°;
   - cria um esqueleto de quadrúpede: coluna, pescoço, cabeça, mandíbula, orelhas, 4 ossos de cauda, patas com escápula, cotovelo, pulso, coxa, joelho e jarrete, ossos de pelagem no peito e na barriga, e 3 ossos de capa;
   - pesa os vértices por região e suaviza pela malha;
   - anima `idle` (ofegante, com a pelagem respirando e a cauda abanando), `walk` (trote), `run` (galope), `attack` (mordida) e `bark` (latido).
 - Esse passo foi feito com o Blender (bpy) aqui na nuvem, não no Blender do seu computador.
+- O retrato do turno é a ilustração "Cão Dourado em Armadura Fantástica" (`fontes/recebidos/retratos/luna_cao_dourado.png`).
+
+## Modelos novos da Kaira, do Guy e do Ghult'ok (v38)
+
+Os três heróis trocaram de modelo (GLB enviados em `fontes/recebidos/kaira_v2_recebido.glb`, `guy_v2_recebido.glb` e `ghultok_v2_recebido.glb`; os originais não são alterados). Os arquivos do jogo têm os mesmos nomes de antes, então nada muda nas fichas nem na escolha de personagem; os modelos antigos continuam no histórico do git.
+
+Cada um tem um script (`fontes/blender/kaira_v2_rig.py`, `guy_v2_rig.py`, `ghultok_v2_rig.py`) e todos usam `heroi_v2.py`:
+- **Esqueleto** com os mesmos nomes de ossos dos modelos antigos (assim idle, magia, ataque, dano e morte antigos continuam servindo), medido nas vistas do modelo novo. Ossos extras de pano e cabelo: capa e capuz do Guy, capa de pele e tanga do Ghult'ok, mangas, mechas, brincos e vestido (com cauda) da Kaira. As pernas da Kaira não são espelhadas (ela está parada com a esquerda à frente).
+- **Pesos**: cada vértice é classificado (cabeça, braço, mão, perna, capa, saia...) por posição e cor da textura; braços, mãos e pernas são **soltos** do pano (viram ilhas separadas), e depois os pesos são suavizados pelas arestas da malha. É isso que evita lascas esticadas quando o braço ou a perna mexe dentro da capa ou do vestido.
+- **Andar e corrida refeitos** para as proporções novas (contato, descida, passagem e subida; quadril, tronco, braços, cabelo e pano com atraso crescente):
+  - Kaira: passo curto e elegante de vestido longo, centrado no quadril; a frente do vestido é empurrada pela perna e a cauda arrasta atrás.
+  - Guy: passo curto e rápido de halfling com quique; a capa abre atrás e o tabardo segue as coxas.
+  - Ghult'ok: passada pesada de orc grande; a capa de pele balança atrás.
+- **Ataque novo do Ghult'ok**: soco cruzado com o punho esquerdo (no modelo antigo os braços eram colados no manto e o golpe era uma cabeçada).
+- A forma alada da Kaira (Revelação Celestial, `char_kaira_asas.glb`) continua sendo o modelo antigo com asas.
+- Rodar: `python3 fontes/blender/<herói>_v2_rig.py` (com `qa` no fim, gera uma folha de conferência em /tmp).
 
 ## O que ainda não existe
 

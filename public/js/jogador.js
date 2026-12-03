@@ -438,7 +438,7 @@ function onCombat(c) {
       chime('turn');
       try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch {}
     } else if (!POSSESS && minhaLunaCid() === c.cur.cid) {
-      banner('turn', 'TURNO DA LUNA!', 'Toque em 🐕 VISÃO DA LUNA para jogar com ela');
+      banner('turn', 'TURNO DA LUNA!', 'Toque no 🐕 para jogar com ela');
       chime('turn');
       try { navigator.vibrate && navigator.vibrate([90, 50, 160]); } catch {}
     } else {
@@ -654,7 +654,7 @@ function fecharLuna() {
   updateLunaBtns();
 }
 const lunaBox = document.createElement('div'); lunaBox.className = 'btns-luna';
-lunaBox.innerHTML = '<button class="lb-inv" hidden>🐾 INVOCAR LUNA</button><button class="lb-ver" hidden>🐕 VISÃO DA LUNA</button><button class="lb-ficha" hidden>📜 FICHA DA LUNA</button>';
+lunaBox.innerHTML = '<button class="lb-inv" hidden title="Invocar a Luna" aria-label="Invocar a Luna">🐾</button><button class="lb-ver" hidden title="Visão da Luna" aria-label="Visão da Luna">🐕</button><button class="lb-ficha" hidden title="Ficha da Luna" aria-label="Ficha da Luna">📜</button>';
 $('hud').appendChild(lunaBox);
 lunaBox.querySelector('.lb-inv').onclick = () => {
   if (session.combat.active && meItem()) { toast('Em combate, invocar a Luna é a sua AÇÃO BÔNUS (menu de ações).'); return; }
@@ -669,7 +669,7 @@ function updateLunaBtns() {
   ver.hidden = !e; fi.hidden = !kaira;
   const vez = !!e && session.combat.active && session.combat.cur && session.combat.cur.cid === minhaLunaCid();
   ver.classList.toggle('vez', vez && !lunaFrame);
-  if (inv.hidden === false) inv.textContent = e ? '🐾 CHAMAR LUNA' : '🐾 INVOCAR LUNA';
+  inv.title = e ? 'Chamar a Luna para outro lugar' : 'Invocar a Luna';
 }
 
 // ---- régua: vai para a visão de cima e mede arrastando o dedo
@@ -917,7 +917,7 @@ function distTo(it) {
 // ---- ataque de oportunidade: alguém saiu do meu alcance
 let oaBox = null;
 function offerOpportunity(m) {
-  if (!POSSESS && m.cid === minhaLunaCid() && !lunaFrame) { toast(`A Luna pode atacar ${m.name} de oportunidade: abra a VISÃO DA LUNA`, 'vez'); return; }
+  if (!POSSESS && m.cid === minhaLunaCid() && !lunaFrame) { toast(`A Luna pode atacar ${m.name} de oportunidade: toque no 🐕`, 'vez'); return; }
   if (m.cid !== myCid()) return;
   if (oaBox) oaBox.remove();
   chime('turn'); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch {}
@@ -933,7 +933,8 @@ function offerOpportunity(m) {
   setTimeout(close, 15000);
 }
 
-const investidaChip = document.createElement('div'); investidaChip.className = 'investida-chip'; investidaChip.hidden = true; $('hud').appendChild(investidaChip);
+const investidaChip = document.createElement('div'); investidaChip.className = 'investida-ico'; investidaChip.hidden = true; investidaChip.textContent = '⚡';
+investidaChip.title = 'Investida pronta: use Mordida num alvo à sua frente'; $('hud').appendChild(investidaChip);
 function updateCombatHUD(dt, t) {
   const c = session.combat;
   // medidor e anel só no meu turno
@@ -955,14 +956,9 @@ function updateCombatHUD(dt, t) {
   }
   // Luna: aviso da Investida (andou 3 m ou mais em linha reta e a ação ainda está livre)
   if (COMP) {
-    const inv = mine ? investidaInfo() : null, chipOn = !!inv && !c.cur.action && !pending.action;
-    investidaChip.hidden = !chipOn;
-    if (chipOn) {
-      const pronta = inv.andou >= 2.85;
-      investidaChip.classList.toggle('pronta', pronta);
-      investidaChip.innerHTML = pronta ? `⚡ INVESTIDA PRONTA · ${fmtM(inv.andou)}<small>Use MORDIDA num alvo à sua frente: se acertar, ele faz Força CD 14 ou cai</small>`
-        : `INVESTIDA · ${fmtM(inv.andou)} de 3 m<small>Ande mais ${fmtM(Math.max(0, 3 - inv.andou))} em linha reta até o alvo</small>`;
-    }
+    // só um ícone, e só quando a Investida está pronta (a explicação fica no menu da Mordida e na ficha)
+    const inv = mine ? investidaInfo() : null, pronta = !!inv && !c.cur.action && !pending.action && inv.andou >= 2.85;
+    investidaChip.hidden = !pronta;
   }
   // o anel fica parado onde o turno começou, com o raio de todo o deslocamento: dentro dele, qualquer ponto vale
   ring.visible = mine;

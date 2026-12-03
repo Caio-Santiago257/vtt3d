@@ -1,0 +1,192 @@
+"""Ghult'ok (orc bárbaro), modelo novo: esqueleto, pesos, animações e exportação.
+
+Entrada: fontes/recebidos/ghultok_v2_recebido.glb (o GLB enviado; não é alterado).
+Saída:   public/assets/characters/ghultok/char_ghultok.glb (troca o modelo antigo; o antigo continua no histórico do git)
+
+O modelo novo é uma peça só (24 mil triângulos): cabelo solto com tranças, barba, peito nu com correias, capa de
+pele de animal nas costas (cai também sobre o ombro direito), braçadeiras, crânio no cinto, tanga vermelha,
+franjas de pelo na cintura e nos joelhos, botas amarradas.
+Ossos extras com os nomes do Ghult'ok antigo, para as animações antigas servirem:
+  Hair1 (topo do cabelo), BackHair1-3 (aqui: a capa de pele nas costas), SkirtF1-3 (tanga), SkirtB1-3 (pelo de trás
+  da cintura), SkirtL/R1-3 (franjas de pelo dos lados).
+Ataque novo: soco com o punho esquerdo (no modelo novo os braços são livres; o antigo dava cabeçada).
+Andar e corrida novos: passada pesada de orc grande, a capa de pele balança atrás com atraso.
+Rodar: python3 fontes/blender/ghultok_v2_rig.py [-- qa]
+"""
+import math, os, sys
+import bpy
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lib
+import heroi_v2 as H
+from heroi_v2 import X, Y, Z
+from kaira import Pose
+import ghultok_2_rig as G      # idle, ataque, magia, dano e morte do Ghult'ok antigo (mesmos nomes de ossos)
+
+SRC = os.path.join(H.ROOT, 'fontes', 'recebidos', 'ghultok_v2_recebido.glb')
+OUT = os.path.join(H.ROOT, 'public', 'assets', 'characters', 'ghultok')
+ALTURA = 2.1
+AY = -0.06
+E = H.Escala(ALTURA, AY)
+
+J = {
+    'hips': (0, -0.06, 0.50), 'spine': (0, -0.06, 0.565), 'spine1': (0, -0.065, 0.64), 'spine2': (0, -0.065, 0.72),
+    'neck0': (0, -0.07, 0.835), 'neck1': (0, -0.085, 0.87), 'headtop': (0, -0.09, 0.99),
+    'clav': (0.04, -0.07, 0.80), 'sh': (0.150, -0.06, 0.775), 'el': (0.192, -0.065, 0.625), 'wr': (0.215, -0.075, 0.50), 'hand': (0.223, -0.085, 0.445),
+    'hip': (0.078, -0.05, 0.445), 'knee': (0.108, -0.055, 0.255), 'ankle': (0.13, -0.045, 0.068), 'ball': (0.135, -0.125, 0.02), 'toe': (0.138, -0.185, 0.005),
+}
+EXTRAS = [
+    ('Hair1', [(0, -0.07, 0.93), (0, -0.06, 0.995)], 'Head'),
+    ('BackHair*', [(0, 0.02, 0.84), (0, 0.11, 0.66), (0, 0.15, 0.46), (0, 0.16, 0.26)], 'Spine2'),
+    ('SkirtF*', [(0, -0.125, 0.52), (0, -0.13, 0.44), (0, -0.13, 0.36), (0, -0.13, 0.27)], 'Hips'),
+    ('SkirtB*', [(0, 0.03, 0.53), (0, 0.06, 0.47), (0, 0.075, 0.42), (0, 0.08, 0.37)], 'Hips'),
+    ('SkirtL*', [(0.13, -0.06, 0.53), (0.15, -0.06, 0.47), (0.16, -0.06, 0.42), (0.17, -0.06, 0.37)], 'Hips'),
+    ('SkirtR*', [(-0.13, -0.06, 0.53), (-0.15, -0.06, 0.47), (-0.16, -0.06, 0.42), (-0.17, -0.06, 0.37)], 'Hips'),
+]
+SOCKETS = {
+    'socket_hand_r': ((-0.223, -0.085, 0.445), (-0.223, -0.085, 0.425), 'RightHand'),
+    'socket_hand_l': ((0.223, -0.085, 0.445), (0.223, -0.085, 0.425), 'LeftHand'),
+    'socket_back': ((0, 0.06, 0.62), (0, 0.06, 0.67), 'Spine2'),
+    'socket_head': ((0, -0.09, 0.99), (0, -0.09, 1.01), 'Head'),
+}
+
+def _dseg(p, a, b):
+    import numpy as np
+    p, a, b = np.array(p), np.array(a), np.array(b); ab = b - a
+    t = max(0.0, min(1.0, float(np.dot(p - a, ab) / np.dot(ab, ab)))); return float(np.linalg.norm(p - (a + t * ab)))
+
+UPPER = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck'] + [p + n for p in ('Left', 'Right') for n in ('Shoulder', 'Arm')]
+def classificar(raw, cor):
+    out = []
+    for (x, y, z), (r, g, b) in zip(raw, cor):
+        ax = abs(x)
+        vermelho = r > g + 0.15
+        if z > 0.83 and ax < 0.095 and y < -0.005: c = 'topo' if z > 0.955 else 'cabeca'
+        elif z > 0.83 and ax < 0.075: c = 'cabeca'                      # nuca e cabelo de trás
+        elif ax < 0.24 and z < 0.86 and ((y > 0.012 and z >= 0.56) or (y > 0.075 and z > 0.24)): c = 'capa'    # capa de pele nas costas (embaixo, só a que fica longe das pernas)
+        elif x < -0.215 and 0.24 < z < 0.80 and y > -0.06 and not (0.40 < z < 0.64 and y < -0.02): c = 'capa'   # a capa caída no ombro direito
+        elif ax > 0.12 and 0.40 < z < 0.84 and (z > 0.64 or _dseg((ax, y, z), J['el'], J['hand']) < 0.052): c = 'mao' if z < 0.495 else 'braco'
+        elif 0.26 < z < 0.56 and ((ax < 0.065 and y < -0.085) or (ax < 0.17 and y < -0.135 and z > 0.36)): c = 'tanga'   # tanga, crânio e cabos pendurados na frente
+        elif z < 0.40 and ax < 0.23 and -0.22 < y < 0.06: c = 'perna'
+        elif z < 0.56: c = 'cintura'
+        elif z > 0.79 and ax > 0.075: c = 'ombro'                        # gola de pelo e ombreira
+        else: c = 'tronco'
+        out.append(c)
+    return out
+
+def lado(nomes):
+    return lambda p: [('Left' if p.x > 0 else 'Right') + n for n in nomes]
+def cand_cintura(p):
+    s = 'L' if p.x > 0 else 'R'
+    return ['Hips', 'Spine'] + [f'Skirt{s}{i}' for i in (1, 2, 3)] + [f'SkirtB{i}' for i in (1, 2, 3)]
+CAND = {
+    'cabeca': ['Head', 'Neck'], 'topo': ['Head', 'Hair1'], 'capa': ['Spine2', 'Spine1', 'BackHair1', 'BackHair2', 'BackHair3'],
+    'mao': lado(['ForeArm', 'Hand']), 'braco': lado(['Shoulder', 'Arm', 'ForeArm', 'Hand']),
+    'perna': lado(['UpLeg', 'Leg', 'Foot', 'ToeBase']), 'tanga': ['Hips', 'Spine', 'SkirtF1', 'SkirtF2', 'SkirtF3'],
+    'cintura': cand_cintura, 'ombro': lado(['Shoulder', 'Arm']) , 'tronco': UPPER,
+}
+SIG = {'capa': 0.08, 'tronco': 0.05, 'cintura': 0.06, 'tanga': 0.06, 'braco': 0.05, 'ombro': 0.06}
+BIAS = {'Head': 0.7, 'Spine2': 1.25, 'Spine1': 1.4, 'Hips': 1.2}
+
+# ---------------------------------------------------------------- andar e corrida novos
+TAU = 2 * math.pi
+sn = lambda t: math.sin(TAU * t); cs = lambda t: math.cos(TAU * t)
+def pose_move(t, run=False):
+    """passada pesada de orc grande: o corpo desce logo depois de cada contato e sobe na passagem; quadril vai para o
+    lado da perna de apoio e gira com as pernas; ombros e tronco giram ao contrário com atraso; braços grossos
+    balançam afastados do corpo; a capa de pele vai atrás e ondula com atraso."""
+    P = Pose()
+    stride = 36 if run else 25; knee_max = 88 if run else 55; lift = 16 if run else 9; push = 22 if run else 15
+    lean = -12 if run else -3
+    for s, off in ((1, 0.0), (-1, 0.5)):
+        a, k, f, toe = H.perna((t + off) % 1.0, stride, knee_max, lift, push, absorb=12 if run else 15)
+        P.side(s, 'UpLeg', (X, a), (Y, -2.5 * s)); P.side(s, 'Leg', (X, k)); P.side(s, 'Foot', (X, f)); P.side(s, 'ToeBase', (X, toe))
+    bounce = 0.5 + 0.5 * cs(2 * t - 0.14)
+    P.move('Hips', (0.016 * sn(t - 0.1), 0.0, -(0.045 if run else 0.026) * bounce))
+    P.add('Hips', (Z, 7 * cs(t)), (Y, 4 * sn(t)), (X, lean * 0.4 - 1.5 * bounce))
+    P.add('Spine', (Z, -4 * cs(t - 0.04)), (X, lean * 0.25 + 1.0 * bounce), (Y, -1.8 * sn(t - 0.04)))
+    P.add('Spine1', (Z, -4 * cs(t - 0.07)), (X, lean * 0.2 + 0.7 * bounce), (Y, -1.0 * sn(t - 0.07)))
+    P.add('Spine2', (Z, -3.5 * cs(t - 0.1)), (X, lean * 0.15 + 0.5 * bounce))
+    for s in (1, -1): P.side(s, 'Shoulder', (X, 3 * s * cs(t - 0.08)), (Y, -1.5 * bounce))
+    P.add('Neck', (Z, 3 * cs(t - 0.12)), (X, -lean * 0.3)); P.add('Head', (Z, 3.2 * cs(t - 0.14)), (X, -lean * 0.4 - 1.2 * bounce), (Y, -1.0 * sn(t - 0.12)))
+    aw = 30 if run else 20
+    swL = aw * cs(t - 0.07); swR = -aw * cs(t - 0.07)
+    elL = (-55 if run else -22) - 12 * max(0, -cs(t - 0.16)); elR = (-55 if run else -22) - 12 * max(0, cs(t - 0.16))
+    G.arms(P, swing=(swL - 4, swR - 4), elbow=(elL, elR), out=(8 + 2 * bounce, 8 + 2 * bounce), hand=(-3 + 4 * cs(t - 0.22), -3 - 4 * cs(t - 0.22)))
+    lag = [H.perna((t - 0.07 + off) % 1.0, stride, knee_max, lift, push)[0] for off in (0.0, 0.5)]
+    front = max(0.0, -lag[0], -lag[1]); back = max(0.0, lag[0], lag[1])
+    G.flaps(P, f=3 + front * 0.6, b=(6 if run else 2) + back * 0.4, l=-lag[0] * 0.3 + 2 * bounce, r=-lag[1] * 0.3 + 2 * bounce, wave=3 * cs(2 * t - 0.3))
+    # capa de pele (ossos BackHair): abre atrás com a velocidade e ondula com o quique, cada osso mais atrasado
+    for i in (1, 2, 3):
+        P.add(f'BackHair{i}', (X, (14 if run else 4) * (0.5 + 0.25 * i) + (5 if run else 2.5) * cs(2 * t - 0.2 - 0.1 * i) * (0.6 + 0.3 * i)),
+              (Z, 2.0 * sn(t - 0.1 * i)))
+    P.add('Hair1', (X, 3 * sn(2 * t - 0.2)))
+    return P
+
+def win(t, a, b): return H.sm((t - a) / (b - a))
+def pose_attack(t):
+    """soco cruzado com o punho esquerdo (o direito fica guardado sob a capa de pele): o peso recua e o tronco gira
+    para trás, o braço sobe armado; explode girando o quadril e o ombro, o punho vai à frente e um pouco para dentro;
+    o corpo acompanha com o passo da perna esquerda e volta à guarda."""
+    P = Pose()
+    wind = win(t, 0.0, 0.3) * (1 - win(t, 0.34, 0.44))
+    hit = win(t, 0.34, 0.46) * (1 - win(t, 0.70, 1.0))
+    P.move('Hips', (0, 0.05 * wind - 0.10 * hit, -0.035 * wind - 0.03 * hit))
+    P.add('Hips', (Z, 14 * wind - 18 * hit), (X, -3 * wind + 5 * hit))
+    P.add('Spine', (Z, 6 * wind - 8 * hit), (X, -3 * wind + 5 * hit))
+    P.add('Spine1', (Z, 8 * wind - 12 * hit), (X, -4 * wind + 7 * hit)); P.add('Spine2', (Z, 6 * wind - 9 * hit), (X, -3 * wind + 5 * hit))
+    P.add('Neck', (Z, -8 * wind + 10 * hit)); P.add('Head', (Z, -8 * wind + 10 * hit), (X, -2 * wind + 4 * hit))
+    # braço esquerdo: arma atrás e no alto, depois soco à frente e para dentro
+    P.side(1, 'Shoulder', (X, 6 * wind - 8 * hit))
+    P.side(1, 'Arm', (X, 25 * wind - 78 * hit), (Y, 30 * wind + 12 * hit), (Z, -10 * hit))
+    P.side(1, 'ForeArm', (X, -95 * wind - 15 * hit), (Z, 20 * wind))
+    P.side(1, 'Hand', (X, -10 * wind))
+    # braço direito em guarda junto ao peito
+    P.side(-1, 'Arm', (X, -20 * (wind + hit)), (Y, 6 * (wind + hit))); P.side(-1, 'ForeArm', (X, -70 * (wind + hit)))
+    for s in (1, -1):
+        P.side(s, 'HandFingers1', (X, -70)); P.side(s, 'HandFingers2', (X, -70)); P.side(s, 'HandIndex1', (X, -65)); P.side(s, 'HandIndex2', (X, -65))
+    P.side(1, 'UpLeg', (X, 6 * wind - 24 * hit)); P.side(1, 'Leg', (X, 12 * wind + 20 * hit)); P.side(1, 'Foot', (X, -6 * wind + 4 * hit))
+    P.side(-1, 'UpLeg', (X, -6 * wind + 14 * hit)); P.side(-1, 'Leg', (X, 14 * wind + 6 * hit))
+    G.flaps(P, f=-3 * wind + 6 * hit, b=4 * wind + 6 * hit, wave=3 * hit)
+    for i in (1, 2, 3): P.add(f'BackHair{i}', (X, (3 * wind + 10 * hit) * (0.5 + 0.25 * i)))
+    return P
+
+def animar(arm):
+    bpy.context.scene.render.fps = H.FPS
+    H.gravar(arm, 'idle', G.pose_idle, 120)
+    H.gravar(arm, 'walk', lambda t: pose_move(t, False), 30)
+    H.gravar(arm, 'run', lambda t: pose_move(t, True), 20)
+    H.gravar(arm, 'attack', pose_attack, 28, loop=False)
+    H.gravar(arm, 'cast', G.pose_cast, 48, loop=False)
+    H.gravar(arm, 'hit', G.pose_hit, 18, loop=False)
+    H.gravar(arm, 'death', G.pose_death, 50, loop=False)
+
+def main(qa=False):
+    obj = H.importar(SRC, 'ghultok')
+    raw = [tuple(v.co) for v in obj.data.vertices]
+    cls = classificar(raw, H.cores_por_vertice(obj) ** (1 / 2.2))
+    n, forca = H.soltar(obj, cls, {'mao', 'braco'})            # braços soltos da capa de pele e da cintura
+    raw = [tuple(v.co) for v in obj.data.vertices]
+    cls = classificar(raw, H.cores_por_vertice(obj) ** (1 / 2.2))
+    def fora(i):
+        x, y, z = raw[i]
+        return 'capa' if y > 0.012 else ('cintura' if z < 0.56 else 'tronco')
+    cls = H.aplicar_forca(cls, forca, {'mao', 'braco'}, fora)
+    for v in obj.data.vertices: v.co = E(*v.co)
+    obj.data.update()
+    print('faces soltas:', n, '| partes:', {c: cls.count(c) for c in set(cls)})
+    arm = H.construir_rig('ghultok_rig', E, J, EXTRAS, dedo=0.03, sockets=SOCKETS)
+    H.marcar_partes(obj, cls)
+    H.pesos(obj, arm, cls, CAND, SIG, BIAS)
+    H.suavizar(obj, cls, radius=0.05)
+    H.suavizar_malha(obj, iters=4)
+    lib.bind(obj, arm)
+    H.material_jogo(obj, 'ghultok')
+    animar(arm)
+    print('triângulos', lib.tri_count(obj))
+    H.exportar(obj, arm, os.path.join(OUT, 'char_ghultok.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'ghultok_v2_rig.blend'))
+    if qa:
+        H.vistas(obj, arm, '/tmp/qa_ghultok.png', frames=[('walk', 1), ('walk', 8), ('walk', 16), ('run', 5), ('idle', 30), ('attack', 14), ('cast', 25)])
+
+if __name__ == '__main__':
+    main(qa='qa' in sys.argv)
