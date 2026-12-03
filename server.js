@@ -478,8 +478,8 @@ function relocatePlayers() {
 const M2U = G / 1.5;
 const DIFFICULT = new Set(['a', 'l', 'b', 'm']); // água, lama, brejo e mata custam o dobro
 const ACTIONS = {
-  action: ['attack', 'magic', 'dash', 'disengage', 'dodge', 'help', 'hide', 'influence', 'ready', 'search', 'study', 'utilize', 'mordida', 'latido'],
-  bonus: ['offhand', 'spell', 'potion', 'dash', 'disengage', 'hide', 'class', 'revelacao', 'luna', 'other'],
+  action: ['attack', 'magic', 'dash', 'disengage', 'dodge', 'help', 'hide', 'influence', 'ready', 'search', 'study', 'utilize', 'mordida'],
+  bonus: ['offhand', 'spell', 'potion', 'dash', 'disengage', 'hide', 'class', 'revelacao', 'luna', 'latido', 'other'],
   reaction: ['opportunity', 'spell', 'readied', 'instinto', 'other'],
 };
 // estados que ficam marcados no retrato até o começo do próximo turno de quem os usou
@@ -798,7 +798,7 @@ function handleAct(it, m, ws) {
   }
   if (id === 'latido' || id === 'instinto') {
     const f = fichas.Luna || normLuna({}), k = id === 'latido' ? 'latido' : 'instinto';
-    if (!(f.usos[k] > 0)) return deny(id === 'latido' ? 'Latido Heroico já foi usado. Volta no descanso curto ou longo.' : 'Instinto Protetor não tem mais usos. Volta no descanso longo.');
+    if (!(f.usos[k] > 0)) return deny(id === 'latido' ? 'Latido Heroico já foi usado hoje. Volta no descanso longo.' : 'Instinto Protetor não tem mais usos. Volta no descanso longo.');
   }
   if (id === 'instinto' && target && (hostile(it, target) || !inReach(it, target))) return deny('Instinto Protetor: só um aliado a até 1,5 m da Luna.');
   if (id === 'revelacao') {
@@ -825,15 +825,15 @@ function handleAct(it, m, ws) {
   if (id === 'latido' || id === 'instinto') {
     const f = fichas.Luna = fichas.Luna || normLuna({});
     f.usos[id] -= 1; f.salvoEm = Date.now(); saveFicha('Luna');
-    if (id === 'latido') {   // aliados a até 3 m ganham 5 PV temporários (fica o maior, sem somar)
+    if (id === 'latido') {   // aliados a até 9 m: 15 PV temporários (fica o maior, sem somar) e vantagem na próxima rolagem
       const quem = [];
       for (const x of combat.list) {
-        if (x === it || hostile(it, x) || reachDist(it, x) > 3 + REACH_TOL) continue;
+        if (x === it || hostile(it, x) || reachDist(it, x) > 9 + REACH_TOL) continue;
         quem.push(x.name);
         const h = x.kind === 'player' ? (playerById(x.ref) || {}).hero : modelOf(x);
-        if (h && fichas[h]) { fichas[h].pvTemp = Math.max(fichas[h].pvTemp || 0, 5); saveFicha(h); }
+        if (h && fichas[h]) { fichas[h].pvTemp = Math.max(fichas[h].pvTemp || 0, 15); saveFicha(h); }
       }
-      entry.nota = quem.length ? `+5 PV temporários: ${quem.join(', ')}` : 'nenhum aliado a até 3 m';
+      entry.nota = quem.length ? `+15 PV temporários e vantagem na próxima rolagem: ${quem.join(', ')}` : 'nenhum aliado a até 9 m';
     } else entry.nota = `reduz o dano em 1d8 + 3 (restam ${f.usos.instinto})`;
     broadcast({ t: 'fichas', fichas });
   }

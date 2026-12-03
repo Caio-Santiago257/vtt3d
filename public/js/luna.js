@@ -16,7 +16,7 @@ export const LUNA = {
   ca: 16, pvMax: 51, dv: '7d8 + 14', prof: 3, iniciativa: 2, percPassiva: 15, cd: 14,
   salv: 'Força +6, Constituição +5', pericias: 'Atletismo +6, Percepção +5, Sobrevivência +5',
   sentidos: 'Faro e audição aguçados · visão normal (sem visão no escuro)',
-  usos: { instinto: { max: 2, nome: 'Instinto Protetor', volta: 'descanso longo' }, latido: { max: 1, nome: 'Latido Heroico', volta: 'descanso curto ou longo' } },
+  usos: { instinto: { max: 2, nome: 'Instinto Protetor', volta: 'descanso longo' }, latido: { max: 1, nome: 'Latido Heroico', volta: 'descanso longo (1 por dia)' } },
   tracos: [
     ['Faro e Audição Aguçados', 'Vantagem em Sabedoria (Percepção) que dependa do olfato ou da audição, e em Sabedoria (Sobrevivência) para rastrear uma criatura pelo cheiro. Reconhece cheiros familiares e segue rastros recentes.'],
     ['Lealdade Inabalável', 'Consciente e a até 9 m de um aliado consciente: vantagem nos testes de resistência para evitar ou encerrar a condição Amedrontado.'],
@@ -26,8 +26,8 @@ export const LUNA = {
       texto: 'Ataque corpo a corpo: +6 para acertar, alcance 1,5 m, um alvo. Acerto: 1d8 + 3 de dano perfurante.' },
     { id: 'investida', tipo: 'Ação (automática)', nome: 'Investida da Companheira', resumo: 'Andou 3 m ou mais em linha reta até o alvo e mordeu: o alvo pode cair',
       texto: 'A Luna avança até 6 m em linha reta na direção de uma criatura e morde. Se ela andou pelo menos 3 m em linha reta logo antes e acertar, o alvo faz teste de resistência de Força CD 14; se falhar, fica Caído. Substitui a Mordida (não é um ataque a mais) e usa o deslocamento do turno. No app é automática: ande 3 m ou mais na direção do alvo e use Mordida.' },
-    { id: 'latido', tipo: 'Ação · 1 por descanso curto ou longo', nome: 'Latido Heroico', resumo: 'Aliados a até 3 m ganham 5 PV temporários',
-      texto: 'Um latido que encoraja os companheiros: cada aliado a até 3 m da Luna recebe 5 pontos de vida temporários. PV temporários não somam: fica o maior. O app aplica nas fichas dos aliados que têm ficha.' },
+    { id: 'latido', tipo: 'Ação bônus · 1 por dia (volta no descanso longo)', nome: 'Latido Heroico', resumo: 'Aliados a até 9 m ganham 15 PV temporários e vantagem na próxima rolagem',
+      texto: 'Um latido que encoraja os companheiros: cada aliado a até 9 m da Luna recebe 15 pontos de vida temporários e tem vantagem na PRIMEIRA rolagem que fizer depois do latido, qualquer que seja (ataque, teste ou resistência). PV temporários não somam: fica o maior. O app aplica os PV nas fichas dos aliados que têm ficha; a vantagem fica no registro do combate para a mesa lembrar.' },
     { id: 'instinto', tipo: 'Reação · 2 por descanso longo', nome: 'Instinto Protetor', resumo: 'Reduz em 1d8 + 3 o dano de um ataque num aliado a até 1,5 m',
       texto: 'Quando uma criatura que a Luna vê, a até 1,5 m dela, sofre dano de um ataque, a Luna intervém e reduz esse dano em 1d8 + 3. A redução vem depois de saber o dano e antes de aplicá-lo. Precisa estar consciente; gasta a reação da rodada.' },
   ],
@@ -36,8 +36,8 @@ export const LUNA = {
     'Tem o próprio turno na iniciativa (logo depois da Kaira) e age normalmente nele: uma ação e, quando a habilidade permitir, a reação.',
     'Instinto Protetor gasta a reação: não dá para usar de novo até o começo do próximo turno dela.',
     'Investida da Companheira substitui a Mordida e não dá um segundo ataque.',
-    'Latido Heroico dá PV temporários: não cura PV perdidos.',
-    'Com 0 PV ela fica inconsciente e faz testes contra a morte como o mestre definir. Um aliado pode estabilizá-la ou curá-la.',
+    'Latido Heroico é ação bônus, 1 vez por dia: dá PV temporários (não cura PV perdidos) e vantagem na primeira rolagem seguinte de cada aliado alcançado.',
+    'Se a Luna cair a 0 pontos de vida, ela volta para o totem mágico em que fica guardada. Para voltar à luta, a Kaira a invoca de novo.',
     'A Luna não é montaria.',
   ],
 };
@@ -94,6 +94,7 @@ export class FichaLuna {
       const c = h('div', 'fp-grande'); c.append(h('small', '', k), h('b', '', String(v))); box.appendChild(c);
     }
     body.appendChild(box);
+    this.pvRapido(body, f);
     this.sec(body, 'ATRIBUTOS');
     const atr = h('div', 'fp-atrs');
     for (const [k, nome] of ATR) { const c = h('div', 'fp-atr'); c.append(h('small', '', nome), h('b', '', fmtMod(mod(L.atr[k]))), h('em', '', String(L.atr[k]))); atr.appendChild(c); }
@@ -113,7 +114,7 @@ export class FichaLuna {
     const ul = h('ul', 'fp-regras'); for (const r of L.regras) ul.appendChild(h('li', '', r)); body.appendChild(ul);
   }
   renderAcoes(body, f) {
-    body.appendChild(h('p', 'fp-nota', 'No combate, estas opções ficam no menu da Luna (AÇÃO e REAÇÃO). Dados e acertos continuam na mesa.'));
+    body.appendChild(h('p', 'fp-nota', 'No combate, estas opções ficam no menu da Luna (AÇÃO, AÇÃO BÔNUS e REAÇÃO). Dados e acertos continuam na mesa.'));
     for (const a of LUNA.acoes) {
       const d = h('div', 'fp-car liberada luna-acao');
       const topo = h('div', 'la-topo'); topo.append(h('b', '', a.nome), h('span', 'la-tipo', a.tipo));
@@ -123,8 +124,22 @@ export class FichaLuna {
       body.appendChild(d);
     }
   }
+  // − / + direto na ficha: um toque muda 1 PV (ou 5). Dano gasta primeiro os PV temporários; nunca passa do máximo
+  pvRapido(body, f) {
+    const r = h('div', 'fp-pv-rapido');
+    const mexe = (d) => this.change((g) => {
+      if (d < 0) { let x = -d; const t = Math.min(g.pvTemp || 0, x); g.pvTemp -= t; x -= t; g.pv = Math.max(0, g.pv - x); }
+      else g.pv = Math.min(g.pvMax, Math.max(0, g.pv) + d);
+      if (g.pv <= 0 && this.o.toast) this.o.toast('A Luna caiu a 0 PV: ela volta para o totem mágico.', 'neg');
+    });
+    for (const d of [-5, -1]) { const b = h('button', 'menos', String(d).replace('-', '−')); b.onclick = () => mexe(d); r.appendChild(b); }
+    const n = h('div', 'fp-pv-rapido-n'); n.append(h('small', '', 'PONTOS DE VIDA'), h('b', '', `${f.pv} / ${f.pvMax}`)); if (f.pvTemp) n.appendChild(h('em', '', `+${f.pvTemp} temp.`)); r.appendChild(n);
+    for (const d of [1, 5]) { const b = h('button', 'mais', '+' + d); b.onclick = () => mexe(d); r.appendChild(b); }
+    body.appendChild(r);
+  }
   renderRecursos(body, f) {
     this.sec(body, 'PONTOS DE VIDA');
+    this.pvRapido(body, f);
     const pv = h('div', 'fp-pv');
     const big = h('div', 'fp-pv-n'); big.append(h('b', '', String(f.pv)), h('span', '', ' / ' + f.pvMax)); if (f.pvTemp) big.appendChild(h('em', '', ` +${f.pvTemp} temp.`));
     pv.appendChild(big);
@@ -136,7 +151,7 @@ export class FichaLuna {
     const cura = h('button', 'cura', 'CURA'); cura.onclick = () => this.change((g) => { g.pv = Math.min(g.pvMax, Math.max(0, g.pv) + val()); });
     const temp = h('button', '', 'PV TEMP.'); temp.onclick = () => this.change((g) => { g.pvTemp = Math.max(g.pvTemp, val()); });
     row.append(num, dano, cura, temp); pv.appendChild(row);
-    if (f.pv <= 0) pv.appendChild(h('p', 'fp-nota alerta', 'A Luna está inconsciente (0 PV): testes contra a morte como o mestre definir.'));
+    if (f.pv <= 0) pv.appendChild(h('p', 'fp-nota alerta', 'A Luna caiu a 0 PV: ela voltou para o totem mágico em que fica guardada. A Kaira pode invocá-la de novo.'));
     body.appendChild(pv);
     this.sec(body, 'USOS');
     for (const [k, u] of Object.entries(LUNA.usos)) {
@@ -152,7 +167,7 @@ export class FichaLuna {
     }
     this.sec(body, 'DESCANSO');
     const db = h('div', 'fp-descanso');
-    const curto = h('button', '', 'DESCANSO CURTO'); curto.onclick = () => { this.change((g) => { g.usos.latido = LUNA.usos.latido.max; }); this.o.toast && this.o.toast('Descanso curto: o Latido Heroico voltou.'); };
+    const curto = h('button', '', 'DESCANSO CURTO'); curto.onclick = () => { this.o.toast && this.o.toast('Descanso curto: nada da Luna volta (o Latido Heroico é 1 por dia, volta no descanso longo).'); };
     let conf = 0;
     const longo = h('button', 'longo', 'DESCANSO LONGO');
     longo.onclick = () => {

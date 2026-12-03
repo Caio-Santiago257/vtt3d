@@ -972,7 +972,8 @@ A Luna (golden retriever de armadura, nível 7) tem ficha própria e é controla
 **Visão da Luna**: botão **🐕**. Abre a tela da Luna por cima (olhos à altura de um cão, sem visão no escuro); **◀ VOLTAR À KAIRA** fecha. Enquanto está aberta, a cena da Kaira para de desenhar para poupar o celular. Quando chega o turno da Luna, a tela da Kaira mostra "TURNO DA LUNA!" e o botão pulsa.
 
 **Ações no turno da Luna**: o menu só mostra o que ela pode fazer:
-- AÇÃO: Mordida, Latido Heroico, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar;
+- AÇÃO: Mordida, Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar;
+- AÇÃO BÔNUS: Latido Heroico;
 - REAÇÃO: Instinto Protetor e ataque de oportunidade.
 
 Latido e Instinto mostram os usos que restam e ficam apagados quando acabam. O servidor também recusa.
@@ -982,7 +983,7 @@ Latido e Instinto mostram os usos que restam e ficam apagados quando acabam. O s
 - Ao morder um deles, o registro vira "Investida da Companheira (Mordida)" e todos veem o aviso **INVESTIDA!**: se a mordida acertar, o alvo faz um teste de Força CD 14 ou fica Caído. Os dados continuam na mesa.
 - Regra usada: andou pelo menos 3 m desde o início do turno, o alvo está na direção do movimento e ela chegou mais de 2 m mais perto dele.
 
-**Latido Heroico** dá 5 PV temporários (sem acumular) aos aliados com ficha a até 3 m e gasta o uso. **Instinto Protetor** gasta um dos 2 usos.
+**Latido Heroico** (v39): ação bônus, 1 vez por dia (volta no descanso longo). Dá 15 PV temporários (sem acumular) aos aliados com ficha a até 9 m e vantagem na primeira rolagem seguinte de cada um (fica anotado no registro do combate). **PV da Luna**: botões −5, −1, +1, +5 direto na aba FICHA (e na aba RECURSOS); o dano gasta primeiro os PV temporários. **0 PV**: a Luna volta para o totem mágico em que fica guardada; a Kaira a invoca de novo. **Instinto Protetor** gasta um dos 2 usos.
 
 **Modelo** (`public/assets/characters/luna/char_luna.glb`)
 - O GLB recebido (4,75 milhões de triângulos) fica guardado em `fontes/recebidos/` e não foi alterado.

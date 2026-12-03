@@ -509,13 +509,14 @@ function openSub(slot) {
   if (luna) {
     const n = document.createElement('p'); n.className = 'sub-nota';
     n.textContent = slot === 'action' ? 'Ações da Luna neste turno: escolha UMA. Dados e acertos continuam na mesa. Investida: ande 3 m ou mais em linha reta até o alvo e use Mordida.'
-      : slot === 'reaction' ? 'Reação da Luna: uma por rodada, também fora do turno dela.' : 'A Luna não tem ações bônus próprias.';
+      : slot === 'reaction' ? 'Reação da Luna: uma por rodada, também fora do turno dela.' : 'Ação bônus da Luna: Latido Heroico (1 por dia).';
     grid.appendChild(n);
   }
   for (const a of ACTIONS[slot]) {
     if (a.so && !a.so.includes(eu)) continue;   // habilidade de um herói (ou da Luna) só
     if (a.so && !luna && myData() && myData().rev) continue;
     if (luna && !LUNA_PODE.has(a.id)) continue;
+    if (luna && slot === 'bonus' && a.id !== 'latido') continue;   // a única ação bônus dela
     const b = document.createElement('button'); b.className = 'opt';
     b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = a.nome; b.querySelector('small').textContent = a.desc;
     let bloqueio = '';

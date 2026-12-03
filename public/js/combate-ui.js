@@ -24,7 +24,6 @@ export const ACTIONS = {
     { id: 'utilize', nome: 'Utilizar', desc: 'Usar um objeto que exige ação' },
     // Luna (a mascote): só aparecem para ela
     { id: 'mordida', nome: 'Mordida', desc: '+6 para acertar · 1d8 + 3 perfurante · 1,5 m', alvo: 'any', so: ['Luna'] },
-    { id: 'latido', nome: 'Latido Heroico', desc: 'Aliados a até 3 m ganham 5 PV temporários · 1 por descanso curto', so: ['Luna'] },
   ],
   bonus: [
     { id: 'offhand', nome: 'Ataque leve', desc: 'Segundo ataque com arma Leve', alvo: 'any' },
@@ -35,6 +34,7 @@ export const ACTIONS = {
     { id: 'hide', nome: 'Esconder', desc: 'Por habilidade de classe' },
     { id: 'class', nome: 'Habilidade', desc: 'Fúria, Inspiração, Segundo Fôlego…', alvo: 'opt' },
     { id: 'revelacao', nome: 'Revelação Celestial', desc: 'Asas de luz: voo igual ao deslocamento por 1 minuto', so: ['Kaira'] },
+    { id: 'latido', nome: 'Latido Heroico', desc: 'Aliados a até 9 m: +15 PV temporários e vantagem na próxima rolagem · 1 por dia', so: ['Luna'] },
     { id: 'luna', nome: 'Invocar Luna', desc: 'A Luna aparece num ponto a até 9 m de você (escolha no mapa)', so: ['Kaira'] },
     { id: 'other', nome: 'Outra', desc: 'Combine com o mestre', alvo: 'opt' },
   ],
