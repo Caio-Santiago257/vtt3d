@@ -11,6 +11,7 @@ import { FichaUI } from './ficha-ui.js';
 import { temFicha, grimorio, slotsLivres, efeitoEm, CIRC_NOME } from './regras.js';
 import { ACTIONS, SLOT_NOME, M2U, fmtM, logText, TurnOrder, banner, toast, chime, unlockAudio, makeRangeRing, setPortrait, warmPortraits } from './combate-ui.js';
 import { FichaLuna, LUNA, fxInvocar, tickFx } from './luna.js';
+import { sbreak, cutin } from './lendaria.js';
 
 const $ = (id) => document.getElementById(id);
 const mobile = matchMedia('(pointer: coarse)').matches;
@@ -360,9 +361,16 @@ function entrar() {
         toast(logText(e), e.cid === myCid() ? 'vez' : '');
         if (e.cid === myCid() && selfChar && ACT_CLIPS[e.id]) selfChar.once(ACT_CLIPS[e.id]);
       },
-      cfx(fx) {
+      cfx(fx, m) {
         if (fx === 'start') { viewOverride = null; banner('start', 'COMBATE!', 'Role a iniciativa'); chime('start'); }
         if (fx === 'end') { viewOverride = null; closeSub(); banner('end', 'FIM DO COMBATE', ''); chime('end'); }
+        // ação lendária (estilo S-Break): a faixa quando o mestre decide usar, o corte dos olhos quando escolhe a ação
+        if (fx === 'lendaria' || fx === 'lend_acao') {
+          const it = C().list.find((x) => x.cid === m.cid), oculto = !POSSESS && !it;   // monstro escondido da ordem: não revela quem é
+          if (fx === 'lendaria') { closeSub(); sbreak({ name: m.name, oculto }); }
+          else cutin({ model: m.model, acao: m.acao, oculto, nota: [m.custo > 1 ? `custo ${m.custo}` : '', m.mov ? `anda até ${fmtM(m.mov)}${m.semAdO ? ' sem provocar oportunidade' : ''}` : ''].filter(Boolean).join(' · ') });
+        }
+        if (fx === 'lend_fim') { closeSub(); buildMenu(); }
       },
       kicked() { aviso('O mestre removeu você da sessão. Recarregue a página para entrar de novo.'); joined = false; },
       status(ok) { if (joined) aviso(ok ? (session.frozen ? 'O mestre pausou o movimento' : '') : 'Reconectando…'); else if (!ok) { $('erro').hidden = false; $('erro').textContent = 'Não consegui conectar ao servidor. Tentando de novo…'; } },
@@ -463,6 +471,14 @@ function buildMenu() {
   cmd.hidden = false;
   const c = C(), me = meItem();
   const reacUsed = me.reac || pending.reaction;
+  if (myTurn() && c.cur.lend) { menuLendaria(c); return; }
+  if (c.gap) {   // fim de um turno: o mestre tem alguns segundos para usar uma ação lendária
+    const w = document.createElement('div'); w.className = 'cmd-wait';
+    w.innerHTML = '⚜ AÇÃO LENDÁRIA? · <b>o mestre está decidindo…</b>';
+    const r = tile('reacao mini', 'R', 'REAÇÃO', reacUsed ? 'Já usada nesta rodada' : 'Ataque de oportunidade…', () => openSub('reaction'));
+    if (reacUsed) r.classList.add('usada');
+    cmd.append(w, r); return;
+  }
   if (myTurn()) {
     const a = tile('t-acao', 'A', 'AÇÃO', 'Atacar, magia, disparada…', () => openSub('action'));
     if (c.cur.action || pending.action) a.classList.add('usada');
@@ -485,6 +501,64 @@ function buildMenu() {
     const r = tile('reacao mini', 'R', 'REAÇÃO', reacUsed ? 'Já usada nesta rodada' : 'Ataque de oportunidade…', () => openSub('reaction'));
     if (reacUsed) r.classList.add('usada');
     cmd.append(w, r);
+  }
+}
+
+// ---- ação lendária (só na visão do monstro, quem joga é o mestre): escolhe UMA ação da lista, faz e conclui
+function menuLendaria(c) {
+  const L = c.cur.lend, box = document.createElement('div'); box.className = 'cmd-lend';
+  const cab = document.createElement('div'); cab.className = 'lend-cab';
+  cab.innerHTML = '⚜ AÇÃO LENDÁRIA<small></small>';
+  cab.querySelector('small').textContent = L.acao ? `${L.nome} · restam ${L.rest} de ${L.max}` : `Escolha uma ação · ${L.rest} de ${L.max} usos nesta rodada`;
+  box.appendChild(cab);
+  const acao = (L.acoes || []).find((a) => a.id === L.acao);
+  if (!L.acao) box.appendChild(tile('t-acao lend', '⚜', 'ESCOLHER AÇÃO', 'Ver a lista de ações lendárias', () => listaLendaria(L)));
+  else if (acao) {
+    const usou = c.cur.action || pending.action;
+    if (acao.tipo === 'ataque' || acao.tipo === 'mover_ataque') {
+      const t = tile('t-acao lend', 'A', 'ATACAR', acao.tipo === 'mover_ataque' ? `Ande até ${fmtM(L.mov)} e ataque` : 'Escolha o alvo e role o ataque', () => { castSpell = acao.nome; openTargets('action', ACTIONS.action.find((a) => a.id === 'attack')); });
+      if (usou) t.classList.add('usada'); box.appendChild(t);
+    } else if (acao.tipo === 'alvo') {
+      const t = tile('t-acao lend', 'A', acao.nome.toUpperCase(), 'Escolha a criatura', () => { castSpell = acao.nome; openTargets('action', { id: 'lendaria', nome: acao.nome, alvo: true }); });
+      if (usou) t.classList.add('usada'); box.appendChild(t);
+    } else if (acao.tipo === 'area') {
+      const t = tile('t-acao lend', 'A', acao.nome.toUpperCase(), acao.area ? 'Posicione a área no mapa' : 'Escolha a forma e posicione', () => {
+        castSpell = acao.nome;
+        if (acao.area) { areaFrom = { slot: 'action', a: { id: 'lendaria', nome: acao.nome } }; beginArea({ nome: acao.nome, ...acao.area }); }
+        else openArea({ slot: 'action', a: { id: 'lendaria', nome: acao.nome } });
+      });
+      if (usou) t.classList.add('usada'); box.appendChild(t);
+    } else if (acao.tipo === 'magia') {
+      const t = tile('t-acao lend', 'A', 'CONJURAR', 'Escolha a magia, a área ou o alvo', () => openArea({ slot: 'action', a: { id: 'lendaria', nome: acao.nome } }));
+      if (usou) t.classList.add('usada'); box.appendChild(t);
+    }
+    if (L.mov) {
+      const w = document.createElement('div'); w.className = 'cmd-wait';
+      w.innerHTML = 'MOVA-SE · <b></b>'; w.querySelector('b').textContent = `até ${fmtM(L.mov)}${L.semAdO ? ' · não provoca ataque de oportunidade' : ' · provoca ataque de oportunidade'}`;
+      box.appendChild(w);
+    }
+  }
+  box.appendChild(tile('fim', '▶', 'CONCLUIR', L.acao ? 'Encerrar a ação lendária' : 'Desistir (não gasta uso)', () => { closeSub(); session.send({ t: 'lend_fim' }); }));
+  cmd.appendChild(box);
+}
+function listaLendaria(L) {
+  const grid = subPanel('⚜ AÇÕES LENDÁRIAS');
+  const n = document.createElement('p'); n.className = 'sub-nota';
+  n.textContent = `Restam ${L.rest} de ${L.max} nesta rodada (voltam no início do turno do monstro). Escolha UMA: o monstro não pode fazer mais nada, nem se mover, a menos que a ação permita.`;
+  grid.appendChild(n);
+  for (const a of L.acoes || []) {
+    const custo = a.custo || 1, gasta = a.umaPorRodada && L.usadas.includes(a.id), falta = custo > L.rest;
+    const b = document.createElement('button'); b.className = 'opt lend-op';
+    b.innerHTML = '<b></b><small class="d"></small>';
+    b.querySelector('b').textContent = a.nome;
+    const cu = document.createElement('small'); cu.className = 'custo'; cu.textContent = custo === 1 ? '1 uso' : `${custo} usos`; b.querySelector('b').appendChild(cu);
+    b.querySelector('.d').textContent = a.efeito || a.desc || '';
+    if (a.mover) { const t = document.createElement('span'); t.className = 'tag-sem' + (a.semAdO ? '' : ' ado'); t.textContent = a.semAdO ? 'move sem provocar oportunidade' : 'move (provoca oportunidade)'; b.appendChild(t); }
+    if (a.umaPorRodada) { const t = document.createElement('span'); t.className = 'tag-sem ado'; t.textContent = gasta ? 'JÁ USADA · volta no turno dele' : '1 vez por rodada'; b.appendChild(t); }
+    b.title = a.desc || '';
+    if (gasta || falta) { b.classList.add('indisp'); b.onclick = () => toast(gasta ? `${a.nome} só volta no início do próximo turno do monstro.` : `${a.nome} custa ${custo}; restam ${L.rest}.`, 'neg'); }
+    else b.onclick = () => { closeSub(); session.send({ t: 'lend_usar', id: a.id }); };
+    grid.appendChild(b);
   }
 }
 

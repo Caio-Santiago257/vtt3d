@@ -479,7 +479,7 @@ function relocatePlayers() {
 const M2U = G / 1.5;
 const DIFFICULT = new Set(['a', 'l', 'b', 'm']); // água, lama, brejo e mata custam o dobro
 const ACTIONS = {
-  action: ['attack', 'magic', 'dash', 'disengage', 'dodge', 'help', 'hide', 'influence', 'ready', 'search', 'study', 'utilize', 'mordida'],
+  action: ['attack', 'magic', 'dash', 'disengage', 'dodge', 'help', 'hide', 'influence', 'ready', 'search', 'study', 'utilize', 'mordida', 'lendaria'],
   bonus: ['offhand', 'spell', 'potion', 'dash', 'disengage', 'hide', 'class', 'revelacao', 'luna', 'latido', 'other'],
   reaction: ['opportunity', 'spell', 'readied', 'instinto', 'other'],
 };
@@ -573,9 +573,15 @@ function flyOf(it) {
   const e = ents.find((x) => x.id === it.ref); return (e && FLY[e.model]) || 0;
 }
 const entFly = (e) => { const it = itemOfEnt(e.id); return it ? flyOf(it) : FLY[e.model] || 0; };
-const curItem = () => (combat.active ? combat.list[combat.turn] : null);
+// durante uma ação lendária quem age é o monstro lendário (o turno de verdade fica guardado em combat.turn)
+const curItem = () => (combat.active ? (combat.lend ? combat.list.find((x) => x.cid === combat.lend.cid) || null : combat.list[combat.turn]) : null);
+const turnItem = () => (combat.active ? combat.list[combat.turn] : null);
 // no chão vale o deslocamento a pé; no ar, o de voo. O que já andou conta para os dois (regra de trocar de deslocamento).
-const budget = (air = false) => { const c = combat.cur, it = curItem(); return c && it ? (air ? flyOf(it) : it.speed) * (1 + c.dash) + c.extra : 0; };
+const budget = (air = false) => {
+  const c = combat.cur, it = curItem(); if (!c || !it) return 0;
+  if (c.lend) return c.lendMov + c.extra;   // ação lendária: só anda o que a ação deixa
+  return (air ? flyOf(it) : it.speed) * (1 + c.dash) + c.extra;
+};
 const isTurnOf = (rec) => { const it = curItem(); return !!(it && it.kind === 'player' && it.ref === rec.id); };
 const inCombat = (rec) => combat.active && combat.list.some((x) => x.kind === 'player' && x.ref === rec.id);
 
@@ -584,14 +590,25 @@ function combatView(gm) {
   const list = c.list.filter((x) => gm || !x.hidden).map((x) => (gm ? { ...x }
     : { cid: x.cid, kind: x.kind, ref: x.ref, name: x.name, model: x.model, flags: x.flags, reac: x.reac }));
   for (const x of list) x.fly = flyOf(c.list.find((y) => y.cid === x.cid));
+  for (const x of list) {
+    const o = c.list.find((y) => y.cid === x.cid);
+    x.lendaria = !!(o.lend && o.lend.on);
+    if (gm) x.lend = o.lend ? { ...o.lend, usadas: [...o.lend.usadas] } : null; else delete x.lend;
+  }
   const cur = it && c.cur ? { cid: it.cid, n: c.n, used: c.cur.used, budget: budget(), fbudget: budget(true), dash: c.cur.dash, action: c.cur.action, bonus: c.cur.bonus, sx: c.cur.sx, sz: c.cur.sz, sy: c.cur.sy || 0 } : null;
-  return { t: 'combat', active: c.active, round: c.round, cur, list, log: gm ? c.log.slice(-40) : undefined };
+  if (cur && c.cur.lend) {
+    const L = it.lend || { rest: 0, max: 0, usadas: [] };
+    cur.lend = { acao: c.cur.lendAcao || '', nome: c.cur.lendNome || '', tipo: c.cur.lendTipo || '', mov: c.cur.lendMov, semAdO: !!c.cur.semAdO, rest: L.rest, max: L.max, usadas: [...L.usadas], acoes: gm ? acoesDe(it) : undefined };
+  }
+  const gap = c.gap && !c.lend ? { ate: c.gap.ate, n: c.gap.cids.length } : null;
+  return { t: 'combat', active: c.active, round: c.round, cur, gap, list, log: gm ? c.log.slice(-40) : undefined };
 }
 function sendCombat() { for (const c of wss.clients) if (c.role) send(c, combatView(c.role === 'gm')); }
 
 function beginTurn() {
   const it = curItem(); if (!it) return;
   it.flags = []; it.reac = false;
+  if (it.lend) { it.lend.rest = it.lend.max; it.lend.usadas = []; }   // ações lendárias voltam no início do turno dele
   const p = posOf(it) || { x: 0, z: 0 };
   combat.n++;
   combat.cur = { used: 0, extra: 0, dash: 0, action: false, bonus: false, sx: p.x, sz: p.z, sy: p.y || 0 };
@@ -615,7 +632,7 @@ function checkOpportunity(mover) {
   for (const cid of c.near) {
     if (now.has(cid)) continue;
     const r = combat.list.find((x) => x.cid === cid);
-    if (!r || r.reac || mover.flags.includes(FLAGS.disengage)) continue;
+    if (!r || r.reac || mover.flags.includes(FLAGS.disengage) || c.semAdO) continue;
     combat.oa[r.cid] = { target: mover.cid, until: Date.now() + 30000 };
     const msg = { t: 'oa', cid: r.cid, rname: r.name, target: mover.cid, name: mover.name, model: mover.model };
     if (r.kind === 'player') { const pl = playerById(r.ref); if (pl) for (const s of socketsOf(pl)) send(s, msg); }
@@ -625,9 +642,11 @@ function checkOpportunity(mover) {
   c.near = now;
 }
 function endCombat() {
+  limparLend();
   combat = { active: false, round: 0, turn: 0, n: combat.n, list: [], cur: null, log: [], oa: {} };
 }
 function advance(dir) {
+  limparLend();
   if (!combat.active || !combat.list.length) return;
   combat.turn += dir;
   if (combat.turn >= combat.list.length) { combat.turn = 0; combat.round++; }
@@ -635,7 +654,9 @@ function advance(dir) {
   beginTurn();
 }
 function removeCombatant(pred) {
-  const curCid = curItem() && curItem().cid;
+  if (combat.lend) { const L = combat.list.find((x) => x.cid === combat.lend.cid); if (L && pred(L)) { combat.cur = combat.lend.salvo; combat.lend = null; } }
+  if (combat.gap) { combat.gap.cids = combat.gap.cids.filter((cid) => { const x = combat.list.find((y) => y.cid === cid); return x && !pred(x); }); }
+  const curCid = turnItem() && turnItem().cid;
   const before = combat.list.length;
   const idx = combat.list.findIndex(pred);
   if (idx < 0) return false;
@@ -651,6 +672,93 @@ function removeCombatant(pred) {
 }
 function addLog(entry) { combat.log.push({ ...entry, at: Date.now(), round: combat.round }); if (combat.log.length > 80) combat.log.shift(); }
 
+// ---- ações lendárias (estilo "S-Break" de Trails): no fim do turno de cada criatura, o mestre tem alguns segundos
+// para usar uma ação lendária de um monstro lendário. Aceitando, o monstro age na hora (vai para o topo da ordem),
+// escolhe UMA ação da lista dele, faz e conclui; depois o turno segue. Os usos voltam no início do turno do monstro.
+// Os dados ficam em public/assets/lendarias.json (por modelo, ou a lista genérica).
+let LEND = { tempo: 12, modelos: {}, generico: [] };
+try { LEND = { ...LEND, ...JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'assets', 'lendarias.json'), 'utf8')) }; } catch (e) { console.log('lendarias.json:', e.message); }
+const novoLend = (n) => ({ on: true, max: n, rest: n, usadas: [] });
+const acoesDe = (it) => ((LEND.modelos[it.model] && LEND.modelos[it.model].acoes) || LEND.generico);
+const gmSockets = () => [...wss.clients].filter((s) => s.role === 'gm');
+function limparLend() {
+  if (combat.gap && combat.gap.timer) clearTimeout(combat.gap.timer);
+  combat.gap = null; combat.lend = null;
+}
+// fim do turno de alguém: antes de passar a vez, oferece as ações lendárias (se houver quem possa)
+function proximoTurno() {
+  const ended = turnItem();
+  if (ended && ofertarLendaria(ended, null)) return;
+  advance(1);
+}
+function ofertarLendaria(ended, jaPerguntados) {
+  const asked = jaPerguntados || new Set();
+  const cids = combat.list.filter((x) => x.kind === 'monster' && x.lend && x.lend.on && x.lend.rest > 0 && x !== ended && !asked.has(x.cid)
+    && ents.some((e) => e.id === x.ref) && acoesDe(x).some((a) => (a.custo || 1) <= x.lend.rest && !(a.umaPorRodada && x.lend.usadas.includes(a.id)))).map((x) => x.cid);
+  if (!cids.length) return false;
+  const T = clamp(Number(LEND.tempo) || 12, 4, 60);
+  for (const c of cids) asked.add(c);
+  combat.gap = { ended: ended.cid, cids, asked, ate: Date.now() + T * 1000, timer: setTimeout(() => expirarOferta(), T * 1000 + 300) };
+  const ofertas = cids.map((cid) => { const x = combat.list.find((y) => y.cid === cid); return { cid, name: x.name, model: x.model, rest: x.lend.rest, max: x.lend.max }; });
+  for (const s of gmSockets()) send(s, { t: 'lend_oferta', ofertas, ate: combat.gap.ate, segundos: T, depois: ended.name });
+  return true;
+}
+function expirarOferta() {
+  if (!combat.gap || combat.lend) return;
+  for (const s of gmSockets()) send(s, { t: 'lend_fim_oferta', perdeu: true });
+  combat.gap.timer = null; combat.gap = null;
+  advance(1); sendCombat();
+}
+function aceitarLendaria(cid) {
+  const g = combat.gap; if (!g || combat.lend || !g.cids.includes(cid)) return;
+  const it = combat.list.find((x) => x.cid === cid); if (!it || !it.lend || it.lend.rest <= 0) return;
+  if (g.timer) clearTimeout(g.timer); g.timer = null;
+  const p = posOf(it) || { x: 0, z: 0 };
+  combat.lend = { cid, salvo: combat.cur };
+  combat.cur = { used: 0, extra: 0, dash: 0, action: true, bonus: true, sx: p.x, sz: p.z, sy: p.y || 0, lend: true, lendAcao: '', lendNome: '', lendTipo: '', lendMov: 0, semAdO: false };
+  combat.cur.near = nearSet(it);
+  combat.oa = {};
+  for (const s of gmSockets()) send(s, { t: 'lend_fim_oferta' });
+  broadcast({ t: 'cfx', fx: 'lendaria', cid, name: it.name, model: it.model, ref: it.ref });
+  addLog({ cid, who: it.name, slot: 'lend', id: 'lend_inicio' });
+}
+function usarLendaria(id) {
+  const c = combat.cur, it = curItem(); if (!combat.lend || !c || !it || !it.lend) return 'Nenhuma ação lendária em andamento.';
+  if (c.lendAcao) return 'Esta ação lendária já foi escolhida.';
+  const a = acoesDe(it).find((x) => x.id === id); if (!a) return 'Ação desconhecida.';
+  const custo = a.custo || 1;
+  if (custo > it.lend.rest) return `${a.nome} custa ${custo} e só restam ${it.lend.rest}.`;
+  if (a.umaPorRodada && it.lend.usadas.includes(a.id)) return `${a.nome} só volta no início do próximo turno de ${it.name}.`;
+  it.lend.rest -= custo; it.lend.usadas.push(a.id);
+  c.lendAcao = a.id; c.lendNome = a.nome; c.lendTipo = a.tipo || 'ataque';
+  c.lendMov = a.mover === 'metade' ? it.speed / 2 : a.mover === 'inteiro' ? it.speed : Number(a.mover) || 0;
+  c.semAdO = !!a.semAdO;
+  c.action = !['ataque', 'alvo', 'area', 'magia', 'mover_ataque'].includes(c.lendTipo);
+  const p = posOf(it); if (p) { c.sx = p.x; c.sz = p.z; c.sy = p.y || 0; }
+  c.near = nearSet(it);
+  broadcast({ t: 'cfx', fx: 'lend_acao', cid: it.cid, name: it.name, model: it.model, acao: a.nome, custo, rest: it.lend.rest, semAdO: c.semAdO, mov: c.lendMov });
+  addLog({ cid: it.cid, who: it.name, slot: 'lend', id: 'lend_acao', spell: a.nome, nota: `custo ${custo} · restam ${it.lend.rest}${c.lendMov ? ` · anda até ${fmtM(c.lendMov)}${c.semAdO ? ' sem provocar oportunidade' : ''}` : ''}` });
+  return '';
+}
+function fimLend() {
+  if (!combat.lend) return;
+  const it = curItem(), asked = combat.gap ? combat.gap.asked : new Set();
+  combat.cur = combat.lend.salvo; combat.lend = null; combat.gap = null; combat.oa = {};
+  if (it) addLog({ cid: it.cid, who: it.name, slot: 'lend', id: 'lend_fim' });
+  broadcast({ t: 'cfx', fx: 'lend_fim' });
+  // outro monstro lendário ainda pode agir depois do mesmo turno; senão a vez passa
+  const ended = turnItem();
+  if (ended && ofertarLendaria(ended, asked)) return;
+  advance(1);
+}
+function recusarLendaria() {
+  if (!combat.gap || combat.lend) return;
+  if (combat.gap.timer) clearTimeout(combat.gap.timer);
+  combat.gap = null;
+  for (const s of gmSockets()) send(s, { t: 'lend_fim_oferta' });
+  advance(1);
+}
+
 function handleCombatGM(m) {
   const find = (cid) => combat.list.find((x) => x.cid === cid);
   switch (m.t) {
@@ -662,6 +770,7 @@ function handleCombatGM(m) {
       else if (!ents.some((e) => e.id === ref)) return true;
       const init = m.init === null || m.init === undefined || m.init === '' ? null : clamp(m.init, -10, 99);
       const it = { cid: nextCid++, kind, ref, name: name || 'Criatura', model, init, hidden: false, speed: SPEEDS[model] || 9, reac: false, flags: [] };
+      if (kind === 'monster' && LEND.modelos[model]) it.lend = novoLend(LEND.modelos[model].usos);
       if (combat.active) {
         // entra na posição da iniciativa sem mudar de quem é a vez
         let at = combat.list.findIndex((x) => (x.init ?? -99) < (init ?? -99));
@@ -687,6 +796,11 @@ function handleCombatGM(m) {
       if ('init' in m) it.init = m.init === null || m.init === '' ? null : clamp(m.init, -10, 99);
       if ('name' in m) it.name = String(m.name || '').slice(0, 30) || it.name;
       if ('hidden' in m) it.hidden = !!m.hidden;
+      if ('lend' in m && it.kind === 'monster') {   // o mestre liga, desliga ou muda o número de usos
+        if (!m.lend) it.lend = null;
+        else { const n = clamp(Number(m.lend) || 3, 1, 9); if (!it.lend) it.lend = novoLend(n); else { it.lend.max = n; it.lend.rest = Math.min(it.lend.rest, n); } }
+      }
+      if ('lendRest' in m && it.lend) it.lend.rest = clamp(Number(m.lendRest) || 0, 0, it.lend.max);
       if ('speed' in m) it.speed = clamp(m.speed, 0, 60);
       if ('fly' in m) {
         const v = clamp(m.fly, 0, 60);
@@ -704,7 +818,7 @@ function handleCombatGM(m) {
     }
     case 'c_sort': {
       // reordena sem tirar a vez de quem está agindo
-      const cur = curItem();
+      const cur = turnItem();
       combat.list.sort((a, b) => (b.init ?? -99) - (a.init ?? -99));
       if (cur) combat.turn = combat.list.indexOf(cur);
       return true;
@@ -716,8 +830,13 @@ function handleCombatGM(m) {
       beginTurn();
       broadcast({ t: 'cfx', fx: 'start' });
       return true;
-    case 'c_next': advance(1); return true;
+    case 'c_next':   // "próximo" do mestre: na ação lendária encerra; na pergunta, passa; senão encerra o turno
+      if (combat.lend) fimLend(); else if (combat.gap) recusarLendaria(); else proximoTurno();
+      return true;
     case 'c_prev': advance(-1); return true;
+    case 'lend_sim': aceitarLendaria(Number(m.cid)); return true;
+    case 'lend_nao': recusarLendaria(); return true;
+    case 'lend_fim': fimLend(); return true;
     case 'c_end':
       if (combat.active) broadcast({ t: 'cfx', fx: 'end' });
       endCombat(); return true;
@@ -782,6 +901,13 @@ function handleAct(it, m, ws) {
   const c = combat.cur, isTurn = curItem() === it;
   const target = combat.list.find((x) => x.cid === m.target);
   const deny = (msg) => send(ws, { t: 'deny', msg });
+  if (slot !== 'reaction' && combat.gap && !combat.lend) return deny('Espere: o mestre está decidindo uma ação lendária.');
+  if (id === 'lendaria' && !(c && c.lend && isTurn)) return deny('Isso só vale durante uma ação lendária.');
+  if (c && c.lend && isTurn && slot !== 'reaction') {
+    if (!c.lendAcao) return deny('Escolha primeiro qual ação lendária usar.');
+    const ok = id === 'lendaria' || (id === 'attack' && (c.lendTipo === 'ataque' || c.lendTipo === 'mover_ataque'));
+    if (!ok) return deny('Na ação lendária só vale o que ela permite.');
+  }
   // ataque básico (corpo a corpo) só em quem está a até 1,5 m
   if (MELEE[slot] && MELEE[slot].includes(id) && target) {
     const offer = id === 'opportunity' && combat.oa[it.cid] && combat.oa[it.cid].target === target.cid && combat.oa[it.cid].until > Date.now();
@@ -817,6 +943,7 @@ function handleAct(it, m, ws) {
   }
   if (id === 'revelacao') setRevelacao(playerById(it.ref), true, true);
   const entry = { cid: it.cid, who: it.name, slot, id, target: target ? target.name : '', tcid: target ? target.cid : 0, spell: m.spell ? String(m.spell).slice(0, 40) : '' };
+  if (c && c.lend && isTurn && slot !== 'reaction') { entry.lendaria = true; if (!entry.spell) entry.spell = c.lendNome; }
   if (id === 'luna') invocarLuna(playerById(it.ref), extra.x, extra.z);
   if (id === 'mordida' && target) {
     // Investida da Companheira: andou pelo menos 3 m em linha reta neste turno, na direção do alvo, e mordeu
@@ -864,6 +991,7 @@ function combatStep(it, ox, oz, nx, nz, oy = 0, ny = 0) {
   const d = Math.hypot(nx - ox, nz - oz, ny - oy);
   if (!combat.active || !it || d <= 0.01) return true;
   if (curItem() !== it) return false;
+  if (combat.gap && !combat.lend) return false;   // o mestre está decidindo uma ação lendária
   const c = combat.cur;
   const air = oy > 0.05 || ny > 0.05 || (c.sy || 0) > 0.05;
   const used = costFrom(c.sx, c.sy || 0, c.sz, nx, ny, nz), lim = budget(air);
@@ -1050,11 +1178,13 @@ wss.on('connection', (ws) => {
       case 'end_turn': {
         const cur = curItem();
         const mine = cur && (me ? cur.kind === 'player' && cur.ref === me.id : ws.role === 'comp' ? cur.kind === 'monster' && cur.ref === ws.comp : ws.role === 'gm' && cur.cid === m.as);
-        if (mine) { addLog({ cid: cur.cid, who: cur.name, slot: 'end', id: 'end' }); advance(1); sendCombat(); }
+        if (mine && combat.lend) { fimLend(); sendCombat(); break; }   // na ação lendária, "fim do turno" encerra a ação
+        if (mine && !combat.gap) { addLog({ cid: cur.cid, who: cur.name, slot: 'end', id: 'end' }); proximoTurno(); sendCombat(); }
         break;
       }
     }
     if (ws.role !== 'gm') return;
+    if (m.t === 'lend_usar') { const err = usarLendaria(String(m.id || '')); if (err) send(ws, { t: 'deny', msg: err }); sendCombat(); return; }
     if (handleCombatGM(m)) { sendCombat(); return; }
     switch (m.t) {
       case 'aoe_del': aoes = aoes.filter((a) => a.id !== m.id); sendAoes(); break;

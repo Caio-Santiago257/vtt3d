@@ -1016,6 +1016,30 @@ Cada um tem um script (`fontes/blender/kaira_v2_rig.py`, `guy_v2_rig.py`, `ghult
 
 O grimório da Kaira (`public/js/area.js`, GRIMORIO_FEITICEIRO) vai até o 4º círculo. No 3º, além de Bola de Fogo, Relâmpago, Medo, Padrão Hipnótico, Lentidão, Nuvem Fétida, Tempestade de Granizo e Toque Vampírico, entraram Contramágica (reação), Dissipar Magia, Velocidade, Voo e Piscar. O 4º círculo é novo: Tempestade de Gelo, Esfera Vitriólica, Confusão, Muralha de Fogo, Definhar, Banimento, Metamorfose, Enfeitiçar Monstro, Dominar Fera, Invisibilidade Maior, Pele de Pedra e Porta Dimensional. Os círculos aparecem pelo nível da ficha: 3º a partir do nível 5, 4º a partir do nível 7.
 
+## Ações lendárias (v42) — estilo "S-Break" de Trails
+
+**Quem é lendário**
+- Monstros listados em `public/assets/lendarias.json` já entram no combate como lendários. Hoje é o Dragão do Véu Corrompido: Dragão Negro Adulto do Livro dos Monstros 2024, com 3 usos e as ações Nuvem de Insetos, Presença Assustadora e Bote.
+- Qualquer outro monstro vira lendário pelo botão **⚜** na linha dele na lista de combate do mestre. Clicar de novo muda o número de usos (0 desliga). Esses monstros usam a lista genérica do mesmo arquivo: Ataque, Mover-se, Recuo Ágil (sem oportunidade), Conjurar Magia e Golpe em Área.
+- Na ordem de turno, todo monstro lendário leva um ⚜.
+
+**Fluxo**
+1. No fim do turno de qualquer criatura (que não seja o próprio monstro), se algum lendário ainda tem usos, a tela do mestre mostra **⚜ AÇÃO LENDÁRIA?** com uma barra de tempo (12 s, campo `tempo` do arquivo). Atalhos: **S** usa (quando é um monstro só) e **N** passa. Se o tempo acaba, a chance é perdida e a vez segue. Enquanto o mestre decide, ninguém anda nem age (reações continuam valendo), e os celulares mostram "⚜ AÇÃO LENDÁRIA? · o mestre está decidindo…".
+2. Ao aceitar, todas as telas mostram a faixa **INIMIGO · AÇÃO LENDÁRIA!**. O monstro vai para o topo da ordem, com brilho vermelho e o rótulo "LENDÁRIA", e a visão dele abre sozinha na tela do mestre.
+3. Na visão do monstro, o menu vira **⚜ AÇÃO LENDÁRIA**. Em **ESCOLHER AÇÃO** aparecem as ações com custo, efeito, se movem (provocando ou não ataque de oportunidade) e as de 1 vez por rodada. Escolhida a ação, todas as telas mostram o **corte dos olhos** do monstro numa faixa inclinada neon, com o nome da ação embaixo.
+4. A ação usa o que o VTT já tem:
+   - **ataque**: escolher o alvo; o ataque normal vai para o registro;
+   - **alvo**: um efeito numa criatura;
+   - **area**: a ferramenta de área, com a forma pronta (ex.: o cone de 9 m de Medo) ou escolhida na hora;
+   - **magia**: a lista de magias prontas;
+   - **mover**: anda até o limite da ação (metade ou todo o deslocamento, ou metros), e só as ações com `semAdO` não provocam ataque de oportunidade;
+   - **mover_ataque**: anda e ataca, como o Bote.
+5. Fora isso, o monstro não pode agir nem se mover. **CONCLUIR** encerra a ação; se outro lendário ainda pode agir, a pergunta vem de novo; senão a vez passa. Os usos voltam no início do turno do monstro.
+
+**Arquivos**
+- Efeitos: `public/js/lendaria.js` (faixa, corte e som sintetizado na hora) e o CSS no fim de `estilo.css`.
+- Faixas dos olhos: `public/assets/olhos/<modelo>.webp`. As do dragão, esqueleto e kobold são recortadas da arte em alta (`fontes/olhos_gerar.py`). A do Troll vem de um render do modelo 3D (`fontes/blender/olhos_troll.py`). Um monstro sem faixa usa o retrato ampliado na altura dos olhos.
+
 ## O que ainda não existe
 
 - As paredes só têm um visual (pedra). Os monstros são o dragão negro adulto e quatro esqueletos.

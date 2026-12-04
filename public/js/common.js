@@ -78,6 +78,7 @@ export const ACT_CLIPS = {
   attack: ['1H_Melee_Attack_Chop', 'Spellcast_Shoot'], offhand: ['1H_Melee_Attack_Chop', 'Spellcast_Shoot'], opportunity: ['1H_Melee_Attack_Chop', 'Spellcast_Shoot'],
   magic: ['Spellcast_Shoot'], spell: ['Spellcast_Shoot'],
   mordida: ['attack'], latido: ['bark'],   // Luna
+  lendaria: ['1H_Melee_Attack_Chop', 'Spellcast_Shoot'],   // ação lendária (efeito, área ou magia)
 };
 const CLIP_ALIAS = {
   Fly: 'fly', Fly_Idle: 'fly_idle', Idle_Air: 'fly_idle', Idle: 'idle', Walking_A: 'walk', Running_A: 'run', Hit_A: 'hit', Death_A: 'death', Spellcast_Shoot: 'cast', '1H_Melee_Attack_Chop': 'attack' };
@@ -477,7 +478,9 @@ export class Session {
       case 'players': this.turnUsed = m.tu || 0; this.syncPlayers(m.list); break;
       case 'combat': this.combat = m; this.on.combat && this.on.combat(m); break;
       case 'clog': this.animateAct(m); this.on.clog && this.on.clog(m); break;
-      case 'cfx': this.on.cfx && this.on.cfx(m.fx); break;
+      case 'cfx': this.on.cfx && this.on.cfx(m.fx, m); break;
+      case 'lend_oferta': this.on.lendOferta && this.on.lendOferta(m); break;
+      case 'lend_fim_oferta': this.on.lendFimOferta && this.on.lendFimOferta(m); break;
       case 'kicked': this.kicked = true; this.on.kicked && this.on.kicked(); break;
       case 'door':
         this.doorState[m.i] = m.closed;

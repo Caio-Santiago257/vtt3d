@@ -49,9 +49,11 @@ export const ACTIONS = {
 export const SLOT_NOME = { action: 'Ação', bonus: 'Ação bônus', reaction: 'Reação', end: 'Fim do turno' };
 export function logText(e) {
   if (e.slot === 'end') return `${e.who} encerrou o turno`;
+  if (e.slot === 'lend') return e.id === 'lend_inicio' ? `⚜ ${e.who} vai usar uma AÇÃO LENDÁRIA` : e.id === 'lend_fim' ? `⚜ ${e.who} concluiu a ação lendária`
+    : `⚜ ${e.who} ▸ ação lendária: ${e.spell}${e.nota ? ' · ' + e.nota : ''}`;
   const a = (ACTIONS[e.slot] || []).find((x) => x.id === e.id);
-  const nome = e.investida ? 'Investida da Companheira (Mordida)' : a ? a.nome : e.id;
-  return `${e.who} ▸ ${nome}${e.spell ? ': ' + e.spell : ''}${e.target ? ' ▸ ' + e.target : ''}${e.nota ? ' · ' + e.nota : ''}`;
+  const nome = e.investida ? 'Investida da Companheira (Mordida)' : e.id === 'lendaria' ? 'Ação lendária' : a ? a.nome : e.id;
+  return `${e.lendaria ? '⚜ ' : ''}${e.who} ▸ ${nome}${e.spell ? ': ' + e.spell : ''}${e.target ? ' ▸ ' + e.target : ''}${e.nota ? ' · ' + e.nota : ''}`;
 }
 
 // ---------------------------------------------------------------- retratos
@@ -169,11 +171,12 @@ export class TurnOrder {
       if (it.divider) { const d = document.createElement('div'); d.className = 'to-div'; d.textContent = 'próxima rodada'; this.list.appendChild(d); return; }
       const el = document.createElement('div');
       const mine = it.kind === 'player' && it.ref === myRef;
-      el.className = `to-slot ${it.unknown ? 'monster' : it.kind}${i === 0 ? ' cur' : ''}${mine ? ' me' : ''}${it.hidden ? ' oculto' : ''}`;
+      el.className = `to-slot ${it.unknown ? 'monster' : it.kind}${i === 0 ? ' cur' : ''}${mine ? ' me' : ''}${it.hidden ? ' oculto' : ''}${i === 0 && c.cur && c.cur.lend ? ' lend-agora' : ''}`;
       const face = document.createElement('div'); face.className = 'to-face' + (!it.unknown && hasArt(it.model) ? ' arte' : '');
       if (it.unknown) face.innerHTML = '<b class="to-q">?</b>';
       else { const img = document.createElement('img'); img.alt = ''; face.appendChild(img); setPortrait(img, it.model); }
       el.appendChild(face);
+      if (it.lendaria) { const L = document.createElement('b'); L.className = 'to-lend'; L.textContent = '⚜'; L.title = 'Lendário'; el.appendChild(L); }
       const name = document.createElement('span'); name.className = 'to-name';
       name.textContent = it.unknown ? '???' : mine ? 'VOCÊ' : it.name;
       el.appendChild(name);

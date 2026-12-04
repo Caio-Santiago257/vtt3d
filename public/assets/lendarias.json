@@ -1,0 +1,29 @@
+{
+  "_leia": "Ações lendárias. 'modelos': monstros que já entram no combate como lendários (id do modelo, como em MONSTERS). 'generico': a lista usada quando o mestre liga o lendário num monstro que não está aqui. tempo = segundos que o mestre tem para decidir no fim de cada turno. Tipos: ataque (escolhe o alvo e rola o ataque normal), alvo (efeito numa criatura), area (posiciona a forma; area livre = escolhe a forma na hora), magia (escolhe uma das magias prontas), mover (anda; 'mover' em metros ou 'metade'/'inteiro' do deslocamento), mover_ataque (anda e depois ataca). semAdO = o movimento não provoca ataque de oportunidade. umaPorRodada = não repete até o início do próximo turno do monstro.",
+  "tempo": 12,
+  "modelos": {
+    "Dragao_Negro": {
+      "usos": 3,
+      "olhos": "/assets/olhos/Dragao_Negro.webp",
+      "fonte": "Dragão Negro Adulto, Livro dos Monstros 2024 (3 usos; 4 no covil)",
+      "acoes": [
+        { "id": "insetos", "nome": "Nuvem de Insetos", "custo": 1, "tipo": "alvo", "alcance": 36, "umaPorRodada": true,
+          "efeito": "TR Des CD 17 · falha: 22 (4d10) veneno e desvantagem em TR para manter concentração até o fim do próximo turno do alvo",
+          "desc": "Uma criatura que o dragão veja a até 36 m faz TR de Destreza CD 17. Falha: 22 (4d10) de veneno e desvantagem nos testes para manter concentração até o fim do próximo turno dela. Não repete até o início do próximo turno do dragão." },
+        { "id": "medo", "nome": "Presença Assustadora", "custo": 1, "tipo": "area", "area": { "forma": "cone", "tam": 9, "alcance": 0, "cor": 9071280 }, "umaPorRodada": true,
+          "efeito": "conjura Medo: cone de 9 m · TR Sab CD 17 ou Amedrontado",
+          "desc": "O dragão conjura Medo: cone de 9 m, cada criatura faz TR de Sabedoria CD 17 ou fica Amedrontada (larga o que segura e foge). Não repete até o início do próximo turno do dragão." },
+        { "id": "bote", "nome": "Bote", "custo": 1, "tipo": "mover_ataque", "mover": "metade", "semAdO": false,
+          "efeito": "anda até metade do deslocamento e faz 1 Dilacerar: +11, 13 (2d6+6) cortante + 4 (1d8) ácido",
+          "desc": "O dragão anda até metade do deslocamento (pode provocar ataques de oportunidade) e faz um ataque de Dilacerar: +11 para acertar, alcance 3 m, 13 (2d6 + 6) cortante mais 4 (1d8) ácido." }
+      ]
+    }
+  },
+  "generico": [
+    { "id": "ataque", "nome": "Ataque", "custo": 1, "tipo": "ataque", "efeito": "um ataque com arma ou natural", "desc": "O monstro faz um ataque (rola o ataque normal dele)." },
+    { "id": "mover", "nome": "Mover-se", "custo": 1, "tipo": "mover", "mover": "metade", "semAdO": false, "efeito": "anda até metade do deslocamento (provoca oportunidade)", "desc": "O monstro anda até metade do deslocamento. Sair do alcance de alguém provoca ataque de oportunidade." },
+    { "id": "recuo", "nome": "Recuo Ágil", "custo": 1, "tipo": "mover", "mover": "metade", "semAdO": true, "efeito": "anda até metade do deslocamento sem provocar oportunidade", "desc": "O monstro anda até metade do deslocamento sem provocar ataques de oportunidade." },
+    { "id": "magia", "nome": "Conjurar Magia", "custo": 2, "tipo": "magia", "efeito": "conjura uma magia (escolhe a área ou o alvo)", "desc": "O monstro conjura uma magia: escolha a magia e posicione a área ou escolha o alvo." },
+    { "id": "area", "nome": "Golpe em Área", "custo": 2, "tipo": "area", "efeito": "um golpe, sopro ou onda em área (escolhe a forma)", "desc": "Um golpe em área (cauda, asas, sopro, onda): escolha a forma e posicione no mapa." }
+  ]
+}

@@ -724,3 +724,119 @@ body.modo-tatico .btns-luna, body.ficha-aberta .btns-luna { display: none; }
 .fp-pv-rapido button:active { transform: scale(.94); }
 .fp-pv-rapido-n { flex: 1; display: grid; place-items: center; text-align: center; background: rgba(0,0,0,.25); border-radius: 8px; padding: 2px 4px; }
 .fp-pv-rapido-n small { font-size: 10px; letter-spacing: .1em; opacity: .7; } .fp-pv-rapido-n b { font: 24px 'Anton', sans-serif; } .fp-pv-rapido-n em { font-size: 12px; color: #9fd8ff; font-style: normal; }
+
+/* ================================================================ ação lendária (estilo S-Break de Trails) */
+.lend-camada { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; }
+body.lend-tremor > canvas, body.lend-tremor #cena, body.lend-tremor .lend-camada { animation: lendTremor .5s linear; }
+@keyframes lendTremor { 10% { transform: translate(-6px, 3px); } 25% { transform: translate(5px, -4px); } 40% { transform: translate(-4px, -2px); } 55% { transform: translate(3px, 4px); } 75% { transform: translate(-2px, 1px); } }
+
+/* "INIMIGO · AÇÃO LENDÁRIA!" */
+.lend-break { position: absolute; inset: 0; display: grid; place-items: center; }
+.lend-break::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(40,0,10,.35), rgba(0,0,0,.6)); animation: lbFundo 2.9s ease forwards; }
+@keyframes lbFundo { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.lb-flash { position: absolute; inset: 0; background: #fff; mix-blend-mode: screen; animation: lbFlash .45s ease-out forwards; }
+@keyframes lbFlash { 0% { opacity: .9; background: #fff; } 40% { opacity: .5; background: #ff2a4a; } 100% { opacity: 0; } }
+.lb-faixa { position: relative; width: 100%; height: clamp(84px, 19vh, 170px); display: grid; place-items: center; overflow: hidden;
+  background: linear-gradient(180deg, #050003 0%, #3a0208 18%, #6e0a10 50%, #3a0208 82%, #050003 100%);
+  box-shadow: 0 -2px 0 #000, 0 2px 0 #000, 0 0 40px rgba(255,20,60,.55), inset 0 0 60px rgba(0,0,0,.8);
+  transform-origin: center; animation: lbFaixa .35s cubic-bezier(.2,1.4,.4,1) both; }
+.lb-faixa::before, .lb-faixa::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #ff3355 20%, #ffd0d8 50%, #ff3355 80%, transparent); box-shadow: 0 0 12px #ff2244; }
+.lb-faixa::before { top: 0; } .lb-faixa::after { bottom: 0; }
+@keyframes lbFaixa { 0% { transform: scaleY(0) scaleX(1.4); } 100% { transform: none; } }
+.lb-texto { position: relative; z-index: 2; display: flex; align-items: baseline; gap: .55em; padding: 0 .4em; font-family: 'Anton', sans-serif; font-style: italic; transform: skewX(-9deg);
+  animation: lbTexto .5s cubic-bezier(.15,1.25,.35,1) .08s both; white-space: nowrap; }
+.lb-pre { font-size: clamp(22px, 5vw, 56px); letter-spacing: .06em; }
+.lb-texto b { font-size: clamp(34px, 8vw, 96px); font-weight: 400; letter-spacing: .01em; }
+.lb-pre, .lb-texto b { background: linear-gradient(180deg, #ff9aa8 0%, #ff1d3d 45%, #a5000f 60%, #ff3b55 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1.5px #1a0003; filter: drop-shadow(0 0 10px rgba(255,30,70,.85)) drop-shadow(3px 4px 0 #000); }
+@keyframes lbTexto { 0% { transform: skewX(-9deg) translateX(55vw); opacity: 0; letter-spacing: .4em; } 60% { opacity: 1; } 100% { transform: skewX(-9deg); opacity: 1; } }
+.lb-raios { position: absolute; inset: 0; z-index: 1; }
+.lb-raios i { position: absolute; height: 2px; width: 40%; right: -40%; background: linear-gradient(90deg, transparent, rgba(255,120,140,.9)); animation: lbRaio .55s linear infinite; }
+.lb-raios i:nth-child(1) { top: 14%; animation-delay: .0s; } .lb-raios i:nth-child(2) { top: 31%; animation-delay: .22s; width: 25%; }
+.lb-raios i:nth-child(3) { top: 52%; animation-delay: .1s; } .lb-raios i:nth-child(4) { top: 68%; animation-delay: .35s; width: 30%; }
+.lb-raios i:nth-child(5) { top: 83%; animation-delay: .16s; } .lb-raios i:nth-child(6) { top: 42%; animation-delay: .44s; width: 18%; }
+@keyframes lbRaio { 0% { transform: translateX(0); } 100% { transform: translateX(-260vw); } }
+.lb-brilho { position: absolute; inset: -20% auto -20% -30%; width: 18%; z-index: 3; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-25deg); animation: lbBrilho 1.1s ease-in .45s both; mix-blend-mode: screen; }
+@keyframes lbBrilho { 0% { left: -30%; } 100% { left: 130%; } }
+.lb-quem { position: absolute; top: calc(50% + clamp(50px, 11vh, 98px)); font: 800 clamp(15px, 2.6vw, 24px) 'MPR', sans-serif; color: #ffd98a; letter-spacing: .12em; text-shadow: 0 0 10px #ff2244, 0 2px 0 #000; animation: lbQuem .5s ease .35s both; }
+@keyframes lbQuem { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; } }
+.lend-break.sai .lb-faixa { animation: lbSai .55s cubic-bezier(.6,0,.9,.4) forwards; }
+.lend-break.sai .lb-quem { transition: opacity .3s; opacity: 0; }
+@keyframes lbSai { 0% { transform: none; opacity: 1; } 100% { transform: scaleY(0) scaleX(1.3); opacity: 0; } }
+
+/* corte dos olhos */
+.lend-cutin { position: absolute; inset: 0; display: grid; place-items: center; }
+.lc-fundo { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(30,0,40,.75), rgba(0,0,0,.94)); animation: lcFundo 3.1s ease forwards; }
+@keyframes lcFundo { 0% { opacity: 0; } 10% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+.lc-faixa { position: absolute; left: -12vw; right: -12vw; top: 50%; height: clamp(120px, 34vh, 330px); margin-top: calc(clamp(120px, 34vh, 330px) / -2);
+  transform: rotate(-5deg); animation: lcFaixa .5s cubic-bezier(.2,1.3,.35,1) both; }
+@keyframes lcFaixa { 0% { transform: rotate(-5deg) scaleY(0); } 100% { transform: rotate(-5deg) scaleY(1); } }
+.lc-janela { position: absolute; inset: 0; overflow: hidden; background: #12000f;
+  clip-path: polygon(0 6%, 18% 3%, 40% 7%, 63% 2%, 100% 0, 100% 94%, 76% 97%, 52% 93%, 28% 98%, 0 100%); }
+.lc-janela img { position: absolute; left: 50%; top: 50%; width: 112%; height: 118%; object-fit: cover; object-position: center 45%; transform: translate(-46%, -50%) scale(1.08);
+  filter: saturate(1.25) contrast(1.15) brightness(1.05); animation: lcPan 3.1s cubic-bezier(.2,.6,.3,1) forwards; }
+.lend-cutin.retrato .lc-janela img { object-position: center 36%; image-rendering: auto; }
+@keyframes lcPan { 0% { transform: translate(-40%, -50%) scale(1.35); filter: saturate(1.25) contrast(1.15) brightness(2.2); } 12% { filter: saturate(1.25) contrast(1.15) brightness(1.05); } 100% { transform: translate(-54%, -50%) scale(1.06); } }
+.lc-luz { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,0,210,.55), transparent 22%, transparent 78%, rgba(255,0,210,.55)), linear-gradient(90deg, rgba(120,0,160,.5), transparent 25%, transparent 75%, rgba(120,0,160,.5)); mix-blend-mode: screen; }
+.lc-scan { position: absolute; top: -10%; bottom: -10%; width: 14%; left: -20%; background: linear-gradient(90deg, transparent, rgba(255,220,255,.5), transparent); transform: skewX(-20deg); mix-blend-mode: screen; animation: lcScan 1.2s ease-in .35s both; }
+@keyframes lcScan { 0% { left: -20%; } 100% { left: 120%; } }
+.lc-borda { position: absolute; left: 0; right: 0; height: 9%; z-index: 2; background: linear-gradient(90deg, transparent, #d400ff 10%, #ff5cf5 50%, #d400ff 90%, transparent); filter: blur(1px); box-shadow: 0 0 22px #e100ff, 0 0 50px #9a00ff;
+  animation: lcBorda .5s ease both; }
+.lc-borda.a { top: -4.5%; clip-path: polygon(0 60%, 25% 30%, 50% 55%, 75% 20%, 100% 40%, 100% 75%, 75% 60%, 50% 85%, 25% 65%, 0 90%); }
+.lc-borda.b { bottom: -4.5%; clip-path: polygon(0 20%, 30% 40%, 55% 15%, 80% 35%, 100% 10%, 100% 45%, 80% 70%, 55% 50%, 30% 80%, 0 60%); }
+@keyframes lcBorda { 0% { transform: scaleX(0); } 100% { transform: none; } }
+.lc-raios { position: absolute; inset: -30% 0; z-index: 1; }
+.lc-raios i { position: absolute; height: 2px; left: 100%; width: 30%; background: linear-gradient(90deg, transparent, #ff6cf3, transparent); box-shadow: 0 0 8px #d400ff; animation: lcRaio .9s linear infinite; }
+.lc-raios i:nth-child(1) { top: 4%; } .lc-raios i:nth-child(2) { top: 12%; animation-delay: .3s; width: 45%; } .lc-raios i:nth-child(3) { top: 88%; animation-delay: .15s; }
+.lc-raios i:nth-child(4) { top: 95%; animation-delay: .5s; width: 20%; } .lc-raios i:nth-child(5) { top: 8%; animation-delay: .65s; width: 15%; }
+@keyframes lcRaio { 0% { transform: translateX(0); } 100% { transform: translateX(-180vw); } }
+.lc-faiscas { position: absolute; right: 9%; top: 44%; width: 26vw; height: 8vh; transform: rotate(-5deg); }
+.lc-faiscas i { position: absolute; height: 2px; background: #ff4f8a; box-shadow: 0 0 6px #ff2a6a, 0 0 14px #ff2a6a; transform-origin: left; animation: lcFaisca .18s steps(2) infinite; }
+.lc-faiscas i:nth-child(1) { left: 0; top: 40%; width: 22%; transform: rotate(8deg); } .lc-faiscas i:nth-child(2) { left: 20%; top: 52%; width: 18%; transform: rotate(-14deg); animation-delay: .05s; }
+.lc-faiscas i:nth-child(3) { left: 36%; top: 30%; width: 26%; transform: rotate(10deg); animation-delay: .1s; } .lc-faiscas i:nth-child(4) { left: 60%; top: 58%; width: 20%; transform: rotate(-6deg); }
+.lc-faiscas i:nth-child(5) { left: 50%; top: 70%; width: 12%; transform: rotate(20deg); animation-delay: .07s; } .lc-faiscas i:nth-child(6) { left: 78%; top: 38%; width: 18%; transform: rotate(-18deg); animation-delay: .12s; }
+.lc-faiscas i:nth-child(7) { left: 12%; top: 66%; width: 14%; transform: rotate(4deg); animation-delay: .02s; }
+@keyframes lcFaisca { 0% { opacity: 1; } 50% { opacity: .15; } 100% { opacity: .9; } }
+.lc-placa { position: absolute; bottom: clamp(18px, 9vh, 90px); left: 50%; transform: translateX(-50%); min-width: min(70vw, 520px); padding: 8px 40px 9px; text-align: center;
+  background: linear-gradient(90deg, transparent, rgba(30,6,8,.92) 15%, rgba(60,10,14,.95) 50%, rgba(30,6,8,.92) 85%, transparent);
+  border-top: 1px solid rgba(255,205,150,.55); border-bottom: 1px solid rgba(255,205,150,.55); animation: lcPlaca .5s ease .3s both; }
+.lc-placa span { display: block; font: 600 clamp(18px, 3.6vw, 34px) Georgia, 'Times New Roman', serif; color: #fff3e6; letter-spacing: .03em; text-shadow: 0 0 8px rgba(255,120,80,.7), 0 2px 0 #000; }
+.lc-placa small { display: block; font: 500 clamp(11px, 1.6vw, 14px) 'MPR', sans-serif; color: #f6c6a0; margin-top: 2px; }
+.lc-placa small:empty { display: none; }
+@keyframes lcPlaca { 0% { opacity: 0; transform: translateX(-50%) translateY(14px); } 100% { opacity: 1; transform: translateX(-50%); } }
+.lend-cutin.oculto .lc-janela { background: radial-gradient(ellipse 9% 22% at 40% 50%, #ff2a6a, transparent 70%), radial-gradient(ellipse 9% 22% at 60% 50%, #ff2a6a, transparent 70%), #0b0008; }
+.lend-cutin.sai .lc-faixa { animation: lcSai .5s cubic-bezier(.6,0,.9,.4) forwards; }
+.lend-cutin.sai .lc-placa, .lend-cutin.sai .lc-faiscas { transition: opacity .3s; opacity: 0; }
+@keyframes lcSai { 0% { transform: rotate(-5deg); opacity: 1; } 100% { transform: rotate(-5deg) scaleY(0) scaleX(1.2); opacity: 0; } }
+
+/* ordem de turno: monstro lendário (⚜) e a vez de uma ação lendária */
+.to-slot .to-lend { position: absolute; top: -6px; left: -4px; font-size: 14px; color: #ffcf6e; text-shadow: 0 0 6px #ff2a6a, 0 1px 0 #000; z-index: 3; }
+.to-slot.lend-agora { background: linear-gradient(90deg, #6e0a10, #2a0010) !important; box-shadow: 0 0 0 2px #ff3355, 0 0 18px rgba(255,40,80,.8) !important; animation: lendSlot 1s ease-in-out infinite; }
+.to-slot.lend-agora .to-name::after { content: ' · LENDÁRIA'; color: #ffcf6e; font-size: .8em; }
+@keyframes lendSlot { 50% { box-shadow: 0 0 0 2px #ff7a90, 0 0 28px rgba(255,40,80,1); } }
+
+/* pergunta ao mestre no fim de cada turno */
+.lend-oferta { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); z-index: 8000; width: min(460px, 92vw); color: #fff; overflow: hidden;
+  background: linear-gradient(180deg, #2a0510, #12020a); border: 2px solid #ff3355; border-radius: 10px; box-shadow: 0 0 30px rgba(255,40,80,.6), 0 10px 40px rgba(0,0,0,.7);
+  animation: loEntra .35s cubic-bezier(.2,1.4,.4,1); font-family: 'MPR', sans-serif; }
+@keyframes loEntra { 0% { transform: translateX(-50%) scale(.6); opacity: 0; } 100% { transform: translateX(-50%); opacity: 1; } }
+.lend-oferta .lo-tit { font: italic 26px 'Anton', sans-serif; letter-spacing: .04em; padding: 10px 14px 2px; color: #ff4d66; text-shadow: 0 0 10px #ff2244; }
+.lend-oferta .lo-sub { padding: 0 14px 8px; font-size: 13px; color: #f3c6cf; }
+.lend-oferta .lo-mon { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid rgba(255,80,110,.25); }
+.lend-oferta .lo-mon img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #ffcf6e; object-fit: cover; }
+.lend-oferta .lo-mon div { flex: 1; } .lend-oferta .lo-mon b { display: block; font-weight: 800; } .lend-oferta .lo-mon small { color: #ffcf6e; }
+.lend-oferta button { font: 18px 'Anton', sans-serif; letter-spacing: .05em; border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+.lend-oferta .lo-usar { background: linear-gradient(180deg, #ff4d66, #b3001e); color: #fff; box-shadow: 0 0 12px rgba(255,40,80,.7); }
+.lend-oferta .lo-passar { display: block; width: calc(100% - 28px); margin: 8px 14px 12px; background: rgba(255,255,255,.1); color: #ddd; }
+.lend-oferta .lo-tempo { height: 5px; background: linear-gradient(90deg, #ffcf6e, #ff3355); transform-origin: left; }
+/* painel da ação lendária na visão do monstro */
+.cmd-lend { display: flex; flex-direction: column; gap: 6px; }
+.cmd-lend .lend-cab { background: linear-gradient(90deg, #6e0a10, #2a0010); border: 2px solid #ff3355; color: #ffcf6e; font: 16px 'Anton', sans-serif; letter-spacing: .06em; padding: 6px 12px; border-radius: 6px; text-shadow: 0 0 6px #ff2244; }
+.cmd-lend .lend-cab small { display: block; font: 500 12px 'MPR', sans-serif; color: #f3c6cf; letter-spacing: 0; }
+.tile.lend { border-color: #ff3355 !important; box-shadow: 0 0 14px rgba(255,40,80,.5); }
+.opt.lend-op small.custo { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: #ff3355; color: #fff; font-weight: 800; }
+.opt.lend-op .tag-sem { display: inline-block; margin: 3px 4px 0 0; padding: 1px 6px; border-radius: 8px; background: rgba(110,227,154,.2); color: #8ff0b4; font-size: 11px; }
+.opt.lend-op .tag-sem.ado { background: rgba(255,120,90,.18); color: #ffb39a; }
+.cb-row .lend-bt.on { background: #ff3355; color: #fff; }
+.lend-gm { margin-top: 8px; padding: 8px; border: 2px solid #ff3355; border-radius: 6px; background: linear-gradient(90deg, rgba(110,10,16,.6), rgba(42,0,16,.6)); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lend-gm b { color: #ffcf6e; font: 15px 'Anton', sans-serif; letter-spacing: .05em; width: 100%; } .lend-gm small { width: 100%; color: #f3c6cf; }

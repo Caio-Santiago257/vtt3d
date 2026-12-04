@@ -9,6 +9,7 @@ import { LightMap, NightPass, tickLuzes, LUZES, HORAS } from './luzes.js';
 import { CLASSES, HEROI_CLASSE } from './dnd-dados.js';
 import { slotsMax, usosMax, USO_NOME, mod, fmtMod, cdMagia, circMax, magiaClerigo, magiasDominio } from './regras.js';
 import { M2U, fmtM, logText, TurnOrder, banner, toast, chime, makeRangeRing, setPortrait, warmPortraits } from './combate-ui.js';
+import { sbreak, cutin } from './lendaria.js';
 import { LUNA, fxInvocar, tickFx } from './luna.js';
 
 const $ = (id) => document.getElementById(id);
@@ -119,7 +120,14 @@ const session = new Session({
     ping: (m) => mundo.onPing(m),
     traco: (m) => { if (m.ctx === 'cena') tracoCena(m); else mundo.onTraco(m); },
     clog(e) { toast(logText(e)); },
-    cfx(fx) { if (fx === 'start') banner('start', 'COMBATE!', 'Rodada 1'); if (fx === 'end') banner('end', 'FIM DO COMBATE', ''); },
+    cfx(fx, m) {
+      if (fx === 'start') banner('start', 'COMBATE!', 'Rodada 1'); if (fx === 'end') banner('end', 'FIM DO COMBATE', '');
+      // ação lendária: quando o mestre está na visão do monstro, quem mostra o efeito é a visão (por cima de tudo)
+      if (fx === 'lendaria' && !visao) sbreak({ name: m.name });
+      if (fx === 'lend_acao' && !visao) cutin({ model: m.model, acao: m.acao, nota: notaLend(m) });
+    },
+    lendOferta: (m) => ofertaLendaria(m),
+    lendFimOferta: (m) => { fecharOferta(); if (m.perdeu) toast('⚜ Tempo esgotado: a ação lendária não foi usada', 'neg'); },
     frozen(on) { $('congelar').classList.toggle('on', on); $('congelar').textContent = on ? 'Movimento pausado — clique para liberar' : 'Pausar movimento dos jogadores'; },
     ents() { if (selected && !session.ents.has(selected)) select(null); renderCombat(); },
     oa(m) {
@@ -589,7 +597,7 @@ function renderCombat() {
   $('cb-pick-help').textContent = c.active ? 'Para incluir alguém no meio do combate, ligue a seleção e clique nele; depois ajuste a iniciativa e use "Reordenar".' : 'Ligue e clique nos jogadores e monstros do mapa para incluir ou tirar do combate.';
   if (c.active) $('cb-round').textContent = `RODADA ${c.round}`;
   // lista: só reconstrói quando algo mudou, e nunca por cima do campo que o mestre está editando
-  const sig = JSON.stringify(c.list.map((x) => [x.cid, x.name, x.init, x.speed, x.fly, x.hidden, x.flags, x.reac])) + (c.cur && c.cur.cid);
+  const sig = JSON.stringify(c.list.map((x) => [x.cid, x.name, x.init, x.speed, x.fly, x.hidden, x.flags, x.reac, x.lend && [x.lend.rest, x.lend.max]])) + (c.cur && c.cur.cid);
   const editing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#cb-list');
   if (sig !== listSig && !editing) {
     listSig = sig;
@@ -607,6 +615,11 @@ function renderCombat() {
       l2.append('Desloc.', field('vel', String(it.speed).replace('.', ','), (v) => session.send({ t: 'c_set', cid: it.cid, speed: Number(String(v).replace(',', '.')) }), { title: 'Deslocamento em metros' }), 'm',
         ' ✈', field('vel', String(it.fly || 0).replace('.', ','), (v) => session.send({ t: 'c_set', cid: it.cid, fly: Number(String(v).replace(',', '.')) || 0 }), { title: 'Deslocamento de voo em metros (0 = não voa)' }), 'm',
         miniBt(it.hidden ? 'Oculto' : 'Visível', 'Esconder dos jogadores na ordem de turno', () => session.send({ t: 'c_set', cid: it.cid, hidden: !it.hidden }), it.hidden ? 'on' : ''),
+        ...(it.kind === 'monster' ? [miniBt(it.lend ? `⚜ ${it.lend.rest}/${it.lend.max}` : '⚜', it.lend ? 'Lendário: clique para mudar o número de ações lendárias (0 desliga)' : 'Tornar lendário (ações lendárias no fim de cada turno)', () => {
+          if (!it.lend) { session.send({ t: 'c_set', cid: it.cid, lend: 3 }); return; }
+          const v = prompt(`Ações lendárias de ${it.name} por rodada (0 desliga):`, String(it.lend.max));
+          if (v !== null) session.send({ t: 'c_set', cid: it.cid, lend: Number(v) || 0 });
+        }, 'lend-bt' + (it.lend ? ' on' : ''))] : []),
         miniBt('▲', 'Subir na ordem (empates)', () => session.send({ t: 'c_swap', cid: it.cid, dir: -1 })),
         miniBt('▼', 'Descer na ordem (empates)', () => session.send({ t: 'c_swap', cid: it.cid, dir: 1 })));
       if (it.flags && it.flags.length) { const f = document.createElement('span'); f.className = 'flags'; f.textContent = it.flags.join(', '); l2.append(f); }
@@ -630,7 +643,7 @@ function renderCur() {
   const it = c.list.find((x) => x.cid === c.cur.cid);
   if (!it) return;
   const used = curMoved(it);
-  const sig = [it.cid, it.name, c.cur.action, c.cur.bonus, it.reac, c.cur.budget, c.cur.dash, Math.round(used * 10)].join('|');
+  const sig = [it.cid, it.name, c.cur.action, c.cur.bonus, it.reac, c.cur.budget, c.cur.dash, Math.round(used * 10), c.cur.lend && c.cur.lend.acao].join('|');
   if (sig === curSig) return;
   curSig = sig;
   box.innerHTML = '';
@@ -656,6 +669,15 @@ function renderCur() {
     Object.assign(document.createElement('button'), { className: 'bt', textContent: '+ 1,5 m', onclick: () => session.send({ t: 'c_extra', m: 1.5 }) }),
     Object.assign(document.createElement('button'), { className: 'bt', textContent: 'Devolver mov.', title: 'Zera o movimento usado a partir de onde está', onclick: () => session.send({ t: 'c_restore', what: 'move' }) }));
   box.append(quem, movl, bar, chips, lb);
+  if (c.cur.lend) {   // ação lendária em andamento: o mestre joga pela visão do monstro (abre sozinha); aqui dá para concluir
+    const L = c.cur.lend, d = document.createElement('div'); d.className = 'lend-gm';
+    d.innerHTML = '<b>⚜ AÇÃO LENDÁRIA</b><small></small>';
+    d.querySelector('small').textContent = L.acao ? `${L.nome} · restam ${L.rest}/${L.max}` : `escolha a ação na visão do monstro · ${L.rest}/${L.max} usos`;
+    const v = Object.assign(document.createElement('button'), { className: 'bt', textContent: '👁 Visão do monstro', onclick: () => { if (!visao) enterView(it.ref); } });
+    const f = Object.assign(document.createElement('button'), { className: 'bt', textContent: 'Concluir ação lendária', onclick: () => session.send({ t: 'lend_fim' }) });
+    d.append(v, f); box.appendChild(d);
+    sm.textContent = 'Monstro lendário — ação lendária fora do turno';
+  }
 }
 // quanto quem está agindo já andou: jogador pelo que o servidor contou; monstro em linha reta desde o início do turno
 function curMoved(it) {
@@ -839,6 +861,44 @@ function exitView() {
   setTimeout(() => { fx.classList.add('some'); setTimeout(() => fx.remove(), 500); }, 1100);
 }
 addEventListener('message', (ev) => { if (ev.origin === location.origin && ev.data && ev.data.t === 'sair-visao') exitView(); });
+
+// ---- ação lendária: no fim de cada turno, alguns segundos para o mestre decidir
+const notaLend = (m) => [m.custo > 1 ? `custo ${m.custo}` : '', m.mov ? `anda até ${fmtM(m.mov)}${m.semAdO ? ' sem provocar oportunidade' : ''}` : ''].filter(Boolean).join(' · ');
+let oferta = null;
+function fecharOferta() { if (oferta) { clearInterval(oferta.tick); oferta.box.remove(); oferta = null; } }
+function ofertaLendaria(m) {
+  fecharOferta();
+  const box = document.createElement('div'); box.className = 'lend-oferta';
+  box.innerHTML = '<div class="lo-tit">⚜ AÇÃO LENDÁRIA?</div><div class="lo-sub"></div><div class="lo-lista"></div><button class="lo-passar">PASSAR (N)</button><div class="lo-tempo"></div>';
+  box.querySelector('.lo-sub').textContent = `Fim do turno de ${m.depois}. Usar uma ação lendária agora? O tempo está correndo.`;
+  for (const o of m.ofertas) {
+    const r = document.createElement('div'); r.className = 'lo-mon';
+    const img = document.createElement('img'); img.alt = ''; setPortrait(img, o.model);
+    const t = document.createElement('div'); t.append(Object.assign(document.createElement('b'), { textContent: o.name }), Object.assign(document.createElement('small'), { textContent: `${o.rest} de ${o.max} ações lendárias` }));
+    const b = Object.assign(document.createElement('button'), { className: 'lo-usar', textContent: m.ofertas.length === 1 ? 'USAR (S)' : 'USAR' });
+    b.onclick = () => usarOferta(o);
+    r.append(img, t, b); box.querySelector('.lo-lista').appendChild(r);
+  }
+  box.querySelector('.lo-passar').onclick = () => { session.send({ t: 'lend_nao' }); fecharOferta(); };
+  document.body.appendChild(box);
+  const barra = box.querySelector('.lo-tempo'), total = m.ate - Date.now();
+  oferta = { box, m, tick: setInterval(() => { const f = Math.max(0, (m.ate - Date.now()) / total); barra.style.transform = `scaleX(${f})`; if (f <= 0) fecharOferta(); }, 100) };
+  try { chime('turn'); } catch {}
+}
+function usarOferta(o) {
+  session.send({ t: 'lend_sim', cid: o.cid });
+  fecharOferta();
+  // o mestre joga a ação lendária pela visão do monstro
+  const it = C().list.find((x) => x.cid === o.cid);
+  if (!it) return;
+  if (visao && visao.id !== it.ref) { exitView(); setTimeout(() => enterView(it.ref), 1300); }
+  else if (!visao) setTimeout(() => enterView(it.ref), 1500);   // deixa a faixa "AÇÃO LENDÁRIA!" aparecer antes
+}
+addEventListener('keydown', (e) => {
+  if (!oferta || e.target.tagName === 'INPUT') return;
+  if (e.code === 'KeyS' && oferta.m.ofertas.length === 1) usarOferta(oferta.m.ofertas[0]);
+  if (e.code === 'KeyN') { session.send({ t: 'lend_nao' }); fecharOferta(); }
+});
 
 // ataque de oportunidade de um monstro, perguntado ao mestre
 function gmOpportunity(m) {
