@@ -416,7 +416,8 @@ for (const h of FICHA_HEROIS) {
 }
 const strList = (v, n, len = 40) => (Array.isArray(v) ? v.slice(0, n).map((x) => String(x).slice(0, len)) : []);
 // ficha da Luna: os números fixos ficam no cliente (public/js/luna.js); aqui só o que muda na mesa
-const LUNA = { pvMax: 51, usos: { instinto: 2, latido: 1 } };
+const LUNA = { pvMax: 51, nivel: 7, usos: { instinto: 2, latido: 1 } };
+const profDe = (nivel) => 2 + Math.floor((nivel - 1) / 4);   // bônus de proficiência pelo nível (D&D 2024)
 function normLuna(f) {
   f = f && typeof f === 'object' ? f : {};
   return {
@@ -825,15 +826,17 @@ function handleAct(it, m, ws) {
   if (id === 'latido' || id === 'instinto') {
     const f = fichas.Luna = fichas.Luna || normLuna({});
     f.usos[id] -= 1; f.salvoEm = Date.now(); saveFicha('Luna');
-    if (id === 'latido') {   // aliados a até 9 m: 15 PV temporários (fica o maior, sem somar) e vantagem na próxima rolagem
-      const quem = [];
+    if (id === 'latido') {
+      // só personagens dos jogadores, aliados, a até 9 m: 5 + proficiência da Luna em PV temporários (fica o maior,
+      // sem somar) e vantagem na próxima rolagem. Monstros e criaturas do mestre ficam de fora, mesmo no alcance.
+      const pvt = 5 + profDe(LUNA.nivel), quem = [];
       for (const x of combat.list) {
-        if (x === it || hostile(it, x) || reachDist(it, x) > 9 + REACH_TOL) continue;
+        if (x === it || x.kind !== 'player' || hostile(it, x) || reachDist(it, x) > 9 + REACH_TOL) continue;
         quem.push(x.name);
-        const h = x.kind === 'player' ? (playerById(x.ref) || {}).hero : modelOf(x);
-        if (h && fichas[h]) { fichas[h].pvTemp = Math.max(fichas[h].pvTemp || 0, 15); saveFicha(h); }
+        const h = (playerById(x.ref) || {}).hero;
+        if (h && fichas[h]) { fichas[h].pvTemp = Math.max(fichas[h].pvTemp || 0, pvt); saveFicha(h); }
       }
-      entry.nota = quem.length ? `+15 PV temporários e vantagem na próxima rolagem: ${quem.join(', ')}` : 'nenhum aliado a até 9 m';
+      entry.nota = quem.length ? `+${pvt} PV temporários e vantagem na próxima rolagem: ${quem.join(', ')}` : 'nenhum aliado (personagem de jogador) a até 9 m';
     } else entry.nota = `reduz o dano em 1d8 + 3 (restam ${f.usos.instinto})`;
     broadcast({ t: 'fichas', fichas });
   }

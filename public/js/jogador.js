@@ -525,6 +525,17 @@ function openSub(slot) {
       const tag = document.createElement('small'); tag.className = 'usos'; tag.textContent = n ? `${n} de ${u.max} ${n === 1 ? 'uso' : 'usos'}` : `SEM USOS · volta no ${u.volta}`; b.appendChild(tag);
       if (!n) bloqueio = `${a.nome} não tem usos agora: volta no ${u.volta}.`;
     }
+    if (luna && a.id === 'latido') {   // quem o latido vai alcançar agora (o servidor confere de novo)
+      const pvt = 5 + LUNA.prof, quem = [];
+      for (const x of session.combat.list) {
+        if (x.kind !== 'player') continue;   // só personagens dos jogadores: inimigos e criaturas do mestre ficam de fora
+        const p = session.combatantPos(x); if (!p) continue;
+        if (Math.max(Math.abs(p.x - pos.x), Math.abs(p.z - pos.z)) / M2U <= 9 + 0.8) quem.push(x.name);
+      }
+      const tag = document.createElement('small'); tag.className = 'usos';
+      tag.textContent = quem.length ? `Alcança agora: ${quem.join(', ')} (+${pvt} PV temp. cada)` : 'Nenhum aliado a até 9 m agora';
+      b.appendChild(tag);
+    }
     if (luna && a.id === 'mordida') { const inv = investidaInfo(); if (inv.ok) { const tg = document.createElement('span'); tg.className = 'tag-inv'; tg.textContent = '⚡ INVESTIDA'; b.querySelector('b').appendChild(tg); } }
     if (a.id === 'luna' && minhaLuna()) b.querySelector('small').textContent = 'A Luna já está no mapa: ela reaparece no ponto escolhido, a até 9 m';
     if (bloqueio) { b.classList.add('indisp'); b.onclick = () => toast(bloqueio, 'neg'); }

@@ -34,7 +34,7 @@ export const ACTIONS = {
     { id: 'hide', nome: 'Esconder', desc: 'Por habilidade de classe' },
     { id: 'class', nome: 'Habilidade', desc: 'Fúria, Inspiração, Segundo Fôlego…', alvo: 'opt' },
     { id: 'revelacao', nome: 'Revelação Celestial', desc: 'Asas de luz: voo igual ao deslocamento por 1 minuto', so: ['Kaira'] },
-    { id: 'latido', nome: 'Latido Heroico', desc: 'Aliados a até 9 m: +15 PV temporários e vantagem na próxima rolagem · 1 por dia', so: ['Luna'] },
+    { id: 'latido', nome: 'Latido Heroico', desc: 'Personagens aliados a até 9 m: 5 + proficiência (8) PV temporários e vantagem na próxima rolagem · 1 por dia', so: ['Luna'] },
     { id: 'luna', nome: 'Invocar Luna', desc: 'A Luna aparece num ponto a até 9 m de você (escolha no mapa)', so: ['Kaira'] },
     { id: 'other', nome: 'Outra', desc: 'Combine com o mestre', alvo: 'opt' },
   ],
