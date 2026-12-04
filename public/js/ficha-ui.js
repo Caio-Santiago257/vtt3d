@@ -189,8 +189,8 @@ export class FichaUI {
     if (cm < 9 && prox >= 0) body.appendChild(h('p', 'fp-nota', `O ${cm + 1}º círculo libera no nível ${prox + 1}.`));
 
     if (c.id === 'Sorcerer') {
-      body.appendChild(h('p', 'fp-nota', 'Feitiços da Kaira disponíveis no jogo (até o 3º círculo). Em combate aparecem só os do círculo que o nível permite e cada um gasta um espaço.'));
-      for (let k = 0; k <= Math.min(3, cm); k++) {
+      body.appendChild(h('p', 'fp-nota', 'Feitiços da Kaira disponíveis no jogo (até o 4º círculo). Em combate aparecem só os do círculo que o nível permite (3º círculo a partir do nível 5, 4º a partir do nível 7) e cada um gasta um espaço.'));
+      for (let k = 0; k <= Math.min(4, cm); k++) {
         const list = GRIMORIO_FEITICEIRO.filter((m) => m.circ === k); if (!list.length) continue;
         this.sec(body, CIRC_NOME[k].toUpperCase());
         const g = h('div', 'fp-magias'); body.appendChild(g);

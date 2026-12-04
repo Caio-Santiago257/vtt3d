@@ -1012,6 +1012,10 @@ Cada um tem um script (`fontes/blender/kaira_v2_rig.py`, `guy_v2_rig.py`, `ghult
 - A forma alada da Kaira (Revelação Celestial, `char_kaira_asas.glb`) continua sendo o modelo antigo com asas.
 - Rodar: `python3 fontes/blender/<herói>_v2_rig.py` (com `qa` no fim, gera uma folha de conferência em /tmp).
 
+## Feitiços da Kaira (v41)
+
+O grimório da Kaira (`public/js/area.js`, GRIMORIO_FEITICEIRO) vai até o 4º círculo. No 3º, além de Bola de Fogo, Relâmpago, Medo, Padrão Hipnótico, Lentidão, Nuvem Fétida, Tempestade de Granizo e Toque Vampírico, entraram Contramágica (reação), Dissipar Magia, Velocidade, Voo e Piscar. O 4º círculo é novo: Tempestade de Gelo, Esfera Vitriólica, Confusão, Muralha de Fogo, Definhar, Banimento, Metamorfose, Enfeitiçar Monstro, Dominar Fera, Invisibilidade Maior, Pele de Pedra e Porta Dimensional. Os círculos aparecem pelo nível da ficha: 3º a partir do nível 5, 4º a partir do nível 7.
+
 ## O que ainda não existe
 
 - As paredes só têm um visual (pedra). Os monstros são o dragão negro adulto e quatro esqueletos.

@@ -427,7 +427,7 @@ export class AreaTool {
   }
 }
 
-// ---- grimório de feiticeiro (até o 3º círculo) — dados do 5eTools (Livro do Jogador 2024, XPHB)
+// ---- grimório de feiticeiro (até o 4º círculo) — dados do 5eTools (Livro do Jogador 2024, XPHB)
 // Pés convertidos para metros como no livro em português (1,5 m a cada 5 pés). Nomes em português traduzidos aqui;
 // o nome original fica ao lado para conferir no livro. tempo: 'action' (ação Magia) ou 'bonus'.
 // Com forma: abre a ferramenta de área. Sem forma: magia de alvo (escolhe a criatura, como antes).
@@ -466,5 +466,22 @@ export const GRIMORIO_FEITICEIRO = [
   F(3, 'Nuvem Fétida', 'Stinking Cloud', { forma: 'esfera', tam: 6, alcance: 27, efeito: 'perde a ação · TR Con', cor: 0xd6e06a }),
   F(3, 'Tempestade de Granizo', 'Sleet Storm', { forma: 'cilindro', tam: 6, alcance: 45, efeito: 'Caído, perde concentração · TR Des', cor: 0xbfe3ff }),
   F(3, 'Toque Vampírico', 'Vampiric Touch', { alvo: 0, efeito: '3d6 necrótico, cura metade · ataque' }),
+  F(3, 'Contramágica', 'Counterspell', { tempo: 'reaction', alvo: 18, efeito: 'anula uma magia sendo conjurada · TR Con do conjurador' }),
+  F(3, 'Dissipar Magia', 'Dispel Magic', { alvo: 36, efeito: 'encerra magias de 3º círculo ou menos no alvo' }),
+  F(3, 'Velocidade', 'Haste', { alvo: 9, efeito: 'deslocamento dobrado, +2 CA, ação extra · concentração' }),
+  F(3, 'Voo', 'Fly', { alvo: 0, efeito: 'voo de 18 m por 10 min · concentração' }),
+  F(3, 'Piscar', 'Blink', { pessoal: true, efeito: 'some para o Plano Etéreo no fim do turno (d6 ≥ 4)' }),
+  F(4, 'Tempestade de Gelo', 'Ice Storm', { forma: 'cilindro', tam: 6, alcance: 90, efeito: '2d10 concussão + 4d6 frio · TR Des', cor: 0xbfe3ff }),
+  F(4, 'Esfera Vitriólica', 'Vitriolic Sphere', { forma: 'esfera', tam: 6, alcance: 45, efeito: '10d4 ácido (+5d4 no fim do próximo turno) · TR Des', cor: 0x9bff4a }),
+  F(4, 'Confusão', 'Confusion', { forma: 'esfera', tam: 3, alcance: 27, efeito: 'age ao acaso · TR Sab · concentração', cor: 0xd8a8ff }),
+  F(4, 'Muralha de Fogo', 'Wall of Fire', { alvo: 36, efeito: 'muralha de 18 m: 5d8 fogo · TR Des · concentração' }),
+  F(4, 'Definhar', 'Blight', { alvo: 9, efeito: '8d8 necrótico · TR Con' }),
+  F(4, 'Banimento', 'Banishment', { alvo: 18, efeito: 'manda o alvo para outro plano · TR Car · concentração' }),
+  F(4, 'Metamorfose', 'Polymorph', { alvo: 18, efeito: 'vira uma fera · TR Sab · concentração' }),
+  F(4, 'Enfeitiçar Monstro', 'Charm Monster', { alvo: 9, efeito: 'Encantado · TR Sab' }),
+  F(4, 'Dominar Fera', 'Dominate Beast', { alvo: 18, efeito: 'controla uma fera · TR Sab · concentração' }),
+  F(4, 'Invisibilidade Maior', 'Greater Invisibility', { alvo: 0, efeito: 'Invisível por 1 min, mesmo atacando · concentração' }),
+  F(4, 'Pele de Pedra', 'Stoneskin', { alvo: 0, efeito: 'resistência a concussão, cortante e perfurante · concentração' }),
+  F(4, 'Porta Dimensional', 'Dimension Door', { pessoal: true, efeito: 'teleporta até 150 m (pode levar 1 aliado)' }),
 ];
 export const GRIMORIOS = { Kaira: GRIMORIO_FEITICEIRO };
