@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toonSoft, addRimSpec } from './gfx.js';
 import { plantGroup } from './terreno.js';
 import { loadKit, instanceKit, kitWind } from './kit.js';
+import { criarNavio } from './navio.js';
 
 const G = 2;
 const texLoader = new THREE.TextureLoader();
@@ -223,6 +224,7 @@ export async function buildCenario(map, { topDown = false } = {}) {
   const H = decodeHeights(D.relevo);
   const group = new THREE.Group();
   const W = map.w * G, Hh = map.h * G;
+  const NAV = !!(D.navio && !topDown);   // navio: mar com ondas, balanço e conveses separados (navio.js)
 
   // ---- consultas de altura e água (usadas pelo jogo todo)
   const groundAt = (x, z) => {
@@ -260,7 +262,7 @@ export async function buildCenario(map, { topDown = false } = {}) {
     ...['tijolo_n.png', 'piso_n.png', 'rocha_n.png', 'ossuario_n.png'].map((f) => load(f, { srgb: false }))];
   const [splatA, splatB] = await Promise.all([splat('mistura_a.png'), splat('mistura_b.png'),
     ...['lama', 'musgo', 'caverna', 'piso', 'rocha'].map(loadRole), ...extra,
-    load('agua_n.png', { srgb: false }), ...(CEU ? [] : [load(FD.img || 'fundo.jpg')])]);
+    load('agua_n.png', { srgb: false }), ...(NAV ? [load('espuma.png', { srgb: false })] : []), ...(CEU ? [] : [load(FD.img || 'fundo.jpg')])]);
   T.fundo = CEU ? null : T[(FD.img || 'fundo.jpg').replace(/\.(jpg|png|webp)$/, '')];
   const ESC = TX.escalas || [7, 6, 6, 8], LIMO = TX.limo || [0.13, 0.22, 0.08], SOMBRA = TX.sombra ?? 0.35, MOLHADO = TX.molhado !== false;
 
@@ -313,9 +315,11 @@ diffuseColor.rgb *= col;`);
   const terrainMesh = new THREE.Mesh(geo, tmat);
   terrainMesh.name = 'cenario_terreno';
   group.add(terrainMesh);
+  if (NAV) terrainMesh.visible = false;   // navio: os pisos são do modelo; o relevo só serve para andar
 
   // ---- água: um quadrado por célula da grade onde o chão fica abaixo do nível; cor e transparência pela profundidade
-  {
+  T.agua_n.repeat.set(0.6, 0.6);
+  if (!NAV) {
     const P = [], C = [], I = [];
     const AC = (D.agua && D.agua.cor) || null, AF = (D.agua && D.agua.fundo) || null;
     const add = (x, z, wl, lab) => {
@@ -433,7 +437,7 @@ diffuseColor.rgb *= col;`);
       // TELHADO_*: telhados, andar de cima e cúpula (somem na visão de cima); gira_eixo: peças que giram
       if (/^TELHADO/.test(o.name) || ud.telhado) { telhados.push(o); if (topDown) o.visible = false; }
       if (ud.balanca) bobbers.push({ o, y0: o.position.y, rz: o.rotation.z, rx: o.rotation.x, a: ud.balanca, f: 0.7 + Math.random() * 0.3 });
-      if (ud.pendulo) pendulos.push({ o, rz: o.rotation.z, a: ud.pendulo });
+      if (ud.pendulo && !(NAV && ud.navio_balanca)) pendulos.push({ o, rz: o.rotation.z, a: ud.pendulo });
       if (ud.gira_eixo) spinners.push({ o, ax: new THREE.Vector3(ud.gira_eixo === 'x' ? 1 : 0, ud.gira_eixo === 'y' ? 1 : 0, ud.gira_eixo === 'z' ? 1 : 0), v: ud.gira_vel || 0.3 });
       if (!o.isMesh) return;
       o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
@@ -455,7 +459,8 @@ diffuseColor.rgb *= col;`);
     const AFc = (D.agua && D.agua.fundo) || FD.chao || [0.02, 0.05, 0.1];
     const far = new THREE.Mesh(new THREE.CircleGeometry((CEU.raio || 360) * 0.985, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(...AFc) }));
     far.rotation.x = -Math.PI / 2; far.position.set(W / 2, (D.agua.rio ?? 0) - 0.6, Hh / 2);
-    backdrop.add(sph, far); group.add(backdrop);
+    if (NAV) backdrop.add(sph); else backdrop.add(sph, far);   // no navio o mar com ondas vai até o céu (sem o disco de fundo)
+    group.add(backdrop);
     let pedida = 'dia';
     backdrop.userData.setHora = (h) => {
       const k = h === 'noite' ? 'noite' : h === 'tarde' ? 'tarde' : 'dia'; pedida = k;
@@ -474,6 +479,10 @@ diffuseColor.rgb *= col;`);
     backdrop.add(cyl, far);
     group.add(backdrop);
   }
+
+  // ---- navio: o mar, o balanço e os conveses (o céu entra no mundo de fora, que balança ao contrário)
+  const nav = NAV ? criarNavio(D, { group, gltfScene: gltf ? gltf.scene : null, T, base }) : null;
+  if (nav) nav.externo.add(backdrop);
 
   // ---- vida do mapa: gaivotas voando em volta, fumaça das chaminés, névoa da cascata
   let vida = null;
@@ -497,8 +506,9 @@ diffuseColor.rgb *= col;`);
     charAt, costAt: (x, z) => (DIFF.has(charAt(x, z)) ? 2 : 1), isDifficult: (x, z) => DIFF.has(charAt(x, z)), slowAt: (x, z) => SLOW[charAt(x, z)] || 1,
     // o mestre pode repintar o custo dos quadrados; o visual do cenário continua o mesmo
     set(c) { if (typeof c === 'string' && c.length === cells.length) cells = c; },
-    update(dt) {
-      tWater += dt; kitWind.value = tWater; T.agua_n.offset.set(-tWater * 0.006, tWater * 0.009);
+    update(dt, foco) {
+      tWater += dt; kitWind.value = tWater; T.agua_n.offset.set(-tWater * 0.006 + (nav ? tWater * (D.navio.velocidade || 0) * 0.6 / 7 : 0), tWater * 0.009);
+      if (nav) nav.update(dt, foco);
       for (const f of flowTex) f.t.offset.y = (f.t.offset.y - dt * f.v) % 1;
       for (const s of spinners) s.o.rotateOnAxis(s.ax, s.v * dt);
       ondaTempo.value = tWater;
@@ -523,9 +533,10 @@ diffuseColor.rgb *= col;`);
       if (g.noite) { const want = h === 'noite' ? g.noite : g.dia; if (g.m.map !== want) { g.m.map = want; g.m.needsUpdate = true; } }
     }
     if (vida) vida.setHora(h);
+    if (nav) nav.setNoite(h === 'noite' ? 1 : h === 'tarde' ? 0.3 : 0);
   };
   // telhados: o jogador os esconde na visão tática (olhando de cima)
   const setTelhados = (v) => { for (const o of telhados) o.visible = v && !topDown; };
   return { group, segments, doors: [], terrain, cenario: map.cenario, groundAt, standAt, waterAt, backdrop, bounds: { w: W, h: Hh },
-    setHora, setTelhados, temTelhados: telhados.length > 0, luar: CEU ? CEU.luar || 0 : 0, ceuAberto: !!CEU, npcSpec };
+    setHora, setTelhados, temTelhados: telhados.length > 0, luar: CEU ? CEU.luar || 0 : 0, ceuAberto: !!CEU, npcSpec, navio: nav, ceuRaio: CEU ? CEU.raio || 360 : 0 };
 }

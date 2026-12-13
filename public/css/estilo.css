@@ -840,3 +840,21 @@ body.lend-tremor > canvas, body.lend-tremor #cena, body.lend-tremor .lend-camada
 .cb-row .lend-bt.on { background: #ff3355; color: #fff; }
 .lend-gm { margin-top: 8px; padding: 8px; border: 2px solid #ff3355; border-radius: 6px; background: linear-gradient(90deg, rgba(110,10,16,.6), rgba(42,0,16,.6)); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lend-gm b { color: #ffcf6e; font: 15px 'Anton', sans-serif; letter-spacing: .05em; width: 100%; } .lend-gm small { width: 100%; color: #f3c6cf; }
+
+/* ---------------------------------------------------------------- canhão do navio (v43) */
+body.modo-canhao #interagir, body.modo-canhao #ordem, body.modo-canhao #btn-area, body.modo-canhao #dica, body.modo-canhao #joy, body.modo-canhao .flypad { display: none !important; }
+.canhao-painel { position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; width: min(520px, 96vw);
+  background: linear-gradient(180deg, rgba(30,18,10,.86), rgba(14,9,6,.9)); border: 2px solid #d9a441; box-shadow: 0 6px 24px rgba(0,0,0,.5); color: #f6ead2; padding: 6px 8px 7px; }
+.canhao-painel .cp-topo b { font: 15px 'Anton', sans-serif; letter-spacing: .05em; color: #ffd36a; margin-right: 8px; }
+.canhao-painel .cp-topo span { font-size: 11px; opacity: .85; white-space: nowrap; }
+.canhao-painel .cp-linha { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0 5px; font-size: 12px; }
+.canhao-painel .cp-estado { font-weight: 700; }
+.canhao-painel .cp-estado.vazio { color: #c9b8a0; } .canhao-painel .cp-estado.carregado { color: #ffb45a; } .canhao-painel .cp-estado.pronto { color: #7fe8a2; }
+.canhao-painel .cp-dist { color: #fff; text-align: right; } .canhao-painel .cp-dist.longo { color: #ffa060; } .canhao-painel .cp-dist.normal { color: #ffe39a; }
+.canhao-painel .cp-bts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+.canhao-painel .cp-bt { background: #3a2412; border: 2px solid #b07a2a; color: #fff; padding: 3px 4px; text-align: center; cursor: pointer; }
+.canhao-painel .cp-bt b { display: block; font: 14px 'Anton', sans-serif; letter-spacing: .05em; } .canhao-painel .cp-bt small { font-size: 10px; opacity: .8; }
+.canhao-painel .cp-bt.fogo { background: #6a1810; border-color: #ff6a3a; } .canhao-painel .cp-bt.fogo b { color: #ffd0a0; }
+.canhao-painel .cp-bt:disabled { opacity: .35; cursor: default; }
+.canhao-painel .cp-zoom { display: flex; gap: 4px; margin-top: 5px; } .canhao-painel .cp-zoom button { flex: 1; background: #22160c; border: 1px solid #7a5a2a; color: #f0dcb8; padding: 3px; font-size: 11.5px; }
+.canhao-painel .cp-zoom .cp-sair { flex: 1.3; border-color: #b07a2a; color: #fff; }

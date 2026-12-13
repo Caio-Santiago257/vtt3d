@@ -12,6 +12,7 @@ import { temFicha, grimorio, slotsLivres, efeitoEm, CIRC_NOME } from './regras.j
 import { ACTIONS, SLOT_NOME, M2U, fmtM, logText, TurnOrder, banner, toast, chime, unlockAudio, makeRangeRing, setPortrait, warmPortraits } from './combate-ui.js';
 import { FichaLuna, LUNA, fxInvocar, tickFx } from './luna.js';
 import { sbreak, cutin } from './lendaria.js';
+import { CanhaoTool, disparo, tickCanhao, textoDisparo } from './canhao.js';
 
 const $ = (id) => document.getElementById(id);
 const mobile = matchMedia('(pointer: coarse)').matches;
@@ -108,7 +109,8 @@ function comHora(b, hora) {
 }
 function atmosfera(b0) {
   const b = comHora(b0, horaAtual());
-  camera.far = 700; camera.updateProjectionMatrix();   // o fundo panorâmico de cada bioma fica a 300 unidades
+  // o fundo panorâmico de cada bioma fica a 300 unidades; o céu do navio fica bem mais longe (o alcance do canhão)
+  camera.far = Math.max(700, session && session.world && session.world.ceuRaio ? session.world.ceuRaio * 1.1 + 60 : 0); camera.updateProjectionMatrix();
   lastBiome = b0;
   paintSky(b.fog, b.zenith);
   const w = session && session.world; if (w && w.setHora) w.setHora(horaAtual());   // céu do mapa e janelas acesas
@@ -262,7 +264,22 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 let alvo = null; // porta ao alcance
-function interact() { if (alvo && session) session.send({ t: 'door', i: alvo.i }); }
+let interacao = null; // escada/escotilha (passagem) ou canhão ao alcance (mapas prontos como o navio)
+function interact() {
+  if (!session) return;
+  if (alvo) { session.send({ t: 'door', i: alvo.i }); return; }
+  if (!interacao) return;
+  if (interacao.tipo === 'passagem') session.send(POSSESS ? { t: 'passagem', i: interacao.i, id: POSSESS } : { t: 'passagem', i: interacao.i });
+  else if (interacao.tipo === 'canhao') canhaoTool.start(interacao.i);
+}
+// o ponto de interação mais perto: escadas e escotilhas (passagens entre conveses) e canhões
+function pontoPerto() {
+  const mp = session && session.map; if (!mp) return null;
+  let best = null, bd = Infinity;
+  (mp.passagens || []).forEach((p, i) => { const d = Math.hypot(pos.x - p.x, pos.z - p.z); if (d < p.r && d < bd) { bd = d; best = { tipo: 'passagem', i, texto: `${p.icone || '⇅'} ${p.nome}` }; } });
+  (mp.canhoes || []).forEach((c, i) => { const d = Math.hypot(pos.x - c.op[0], pos.z - c.op[1]); if (d < 2.3 && d < bd) { bd = d; best = { tipo: 'canhao', i, texto: '🎯 USAR CANHÃO' }; } });
+  return best;
+}
 $('interagir').addEventListener('click', interact);
 
 // ---------------------------------------------------------------- tela cheia
@@ -331,8 +348,9 @@ function entrar() {
         if (!mobile) $('dica').textContent = 'W A S D: andar · Arraste o mouse: olhar · E: interagir';
       },
       frozen(on) { aviso(on ? 'O mestre pausou o movimento' : ''); },
-      teleport(m) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; },
-      pteleport(m) { if (m.id === POSSESS) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; } },
+      teleport(m) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; if (m.ry !== undefined) { yaw = m.ry + Math.PI; face = m.ry; standY = session.world && session.world.standAt ? session.world.standAt(pos.x, pos.z, SIZE) : standY; } },
+      pteleport(m) { if (m.id === POSSESS) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; if (m.ry !== undefined) { yaw = m.ry + Math.PI; standY = session.world && session.world.standAt ? session.world.standAt(pos.x, pos.z, SIZE) : standY; } } },
+      canhoes() { canhaoTool.atualizaPainel(); },
       ents(changed) {
         updateLunaBtns();
         if (!POSSESS) return;
@@ -371,6 +389,8 @@ function entrar() {
           else cutin({ model: m.model, acao: m.acao, oculto, nota: [m.custo > 1 ? `custo ${m.custo}` : '', m.mov ? `anda até ${fmtM(m.mov)}${m.semAdO ? ' sem provocar oportunidade' : ''}` : ''].filter(Boolean).join(' · ') });
         }
         if (fx === 'lend_fim') { closeSub(); buildMenu(); }
+        // tiro de canhão (navio): todo mundo vê e ouve
+        if (fx === 'canhao') { disparo(scene, m, { mundo: session.world, ouvinte: camera.position }); toast(textoDisparo(m)); if (canhaoTool.busy && canhaoTool.i === m.i) canhaoTool.seguir(m); }
       },
       kicked() { aviso('O mestre removeu você da sessão. Recarregue a página para entrar de novo.'); joined = false; },
       status(ok) { if (joined) aviso(ok ? (session.frozen ? 'O mestre pausou o movimento' : '') : 'Reconectando…'); else if (!ok) { $('erro').hidden = false; $('erro').textContent = 'Não consegui conectar ao servidor. Tentando de novo…'; } },
@@ -760,6 +780,11 @@ function updateLunaBtns() {
 
 // ---- régua: vai para a visão de cima e mede arrastando o dedo
 let reguaSend = 0;
+// canhão do navio: visão de cima com o arco e os alcances (canhao.js)
+const canhaoTool = new CanhaoTool({
+  scene, camera, canvas, session: () => session, emCombate: () => inFight(), toast,
+  enviar: (m) => session && session.send(POSSESS ? { ...m, id: POSSESS } : m),
+});
 const regua = new ReguaTool({
   scene, camera, canvas,
   caster: () => ({ x: pos.x, z: pos.z, y: groundY(pos.x, pos.z), camYaw: yaw }),
@@ -970,6 +995,7 @@ $('btn-area').onclick = () => openArea(null);
 addEventListener('keydown', (e) => {
   if (areaTool.phase === 'tatico' && e.code === 'Enter') areaTool.finish(true);
   if (areaTool.phase === 'tatico' && e.code === 'Escape') areaTool.finish(false);
+  if (canhaoTool.busy && e.code === 'Escape') canhaoTool.finish();
   if (regua.phase === 'tatico' && e.code === 'Escape') regua.finish();
   if (joined && !POSSESS && e.code === 'KeyM' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && true) { verLocal(document.body.classList.contains('mesa-cobre') ? 'cena' : 'mundo'); }
   if (!document.body.classList.contains('mesa-cobre') && !areaTool.busy && !regua.busy && joined && !POSSESS && e.code === 'KeyR' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && !ficha.isOpen) openRegua();
@@ -1113,7 +1139,7 @@ function frame() {
     if (keys.has('ArrowLeft')) yaw += dt * 2;
     if (keys.has('ArrowRight')) yaw -= dt * 2;
     const cobre = document.body.classList.contains('mesa-cobre');
-    if (areaTool.busy || regua.busy || ficha.isOpen || fichaLuna.isOpen || cobre) { mx = my = 0; flyUp = flyDown = false; }   // posicionando a área: o personagem fica parado
+    if (areaTool.busy || regua.busy || canhaoTool.busy || ficha.isOpen || fichaLuna.isOpen || cobre) { mx = my = 0; flyUp = flyDown = false; }   // posicionando a área: o personagem fica parado
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     // voo: espaço / botão ▲ sobe; shift, C ou botão ▼ desce
@@ -1173,9 +1199,12 @@ function frame() {
       const fwd = SIZE > 1 ? SIZE * 1.3 : 0; // a cabeça do dragão fica bem à frente do centro
       camera.position.set(pos.x - Math.sin(yaw) * fwd, EYE + standY + posY + bob - sink, pos.z - Math.cos(yaw) * fwd); camera.rotation.set(pitch, yaw, 0); selfHolder.visible = false;
     }
-    const tact = areaTool.apply(dt) || regua.apply(dt);
+    const tact = canhaoTool.apply(dt) || areaTool.apply(dt) || regua.apply(dt);
     if (tact) selfHolder.visible = true;
     tacticalView(dt, tact);
+    // navio: o balanço some na visão tática (o mapa fica parado para medir e mirar)
+    if (session.world && session.world.navio && !canhaoTool.busy) session.world.navio.setBalanco(1 - tactK);
+    tickCanhao(dt);
     // o personagem vira na direção em que anda
     let dr = face - selfHolder.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     selfHolder.rotation.y += dr * Math.min(1, dt * 12);
@@ -1196,9 +1225,11 @@ function frame() {
     else torch.position.set(pos.x, EYE + standY + 0.3, pos.z);
 
     alvo = posY < 1 ? session.nearestDoor(pos) : null;
+    interacao = !alvo && posY < 1 && !COMP && !canhaoTool.busy && !areaTool.busy && !regua.busy ? pontoPerto() : null;
     const btn = $('interagir');
-    btn.hidden = !alvo;
+    btn.hidden = !alvo && !interacao;
     if (alvo) btn.textContent = alvo.closed ? 'Abrir porta' : 'Fechar porta';
+    else if (interacao) btn.textContent = interacao.texto;
 
     sendTimer -= dt;
     if (sendTimer <= 0) {

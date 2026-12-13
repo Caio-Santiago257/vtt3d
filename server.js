@@ -20,6 +20,8 @@ let ents = [];       // monstros e objetos colocados pelo mestre
 let doors = [];      // true = fechada
 let frozen = false;
 let nextId = 1;
+// ao trocar de mapa os números das peças recomeçam, mas nunca abaixo dos jogadores já conhecidos (senão dois teriam o mesmo número)
+const primeiroId = () => { try { return 1 + Math.max(0, ...[...known.values()].map((p) => p.id)); } catch { return 1; } };
 const players = new Map(); // ws -> jogador
 
 const MAP_FILE = path.join(DATA, 'map.json');
@@ -128,7 +130,7 @@ function loadSample() {
   setMap(normalizeUVTT(j, 'Masmorra de exemplo'));
   map.spawn = { x: 5 * G, z: 5 * G };
   const sample = JSON.parse(fs.readFileSync(path.join(__dirname, 'mapas', 'masmorra-exemplo.cena.json'), 'utf8'));
-  nextId = 1;
+  nextId = primeiroId();
   ents = sample.map((e) => ({ id: nextId++, scale: 1, ry: 0, ...e }));
 }
 
@@ -161,7 +163,7 @@ function blankMap(w, h, name) {
   for (const ext of ['png', 'jpg', 'webp']) fs.rmSync(path.join(DATA, 'map-image.' + ext), { force: true });
   map = { version: Date.now(), name: name || 'Mapa novo', w, h, walls: [], doors: [], lights: [], hasImage: false, floorMode: 'tiles',
     terrain: { biome: 'masmorra', cells: 'p'.repeat(w * h) }, spawn: { x: w * G / 2, z: h * G / 2 } };
-  ents = []; doors = []; nextId = 1;
+  ents = []; doors = []; nextId = primeiroId();
 }
 function listProntos() {
   const dir = path.join(__dirname, 'mapas', 'prontos');
@@ -174,10 +176,112 @@ function loadPronto(file) {
   const d = JSON.parse(fs.readFileSync(file, 'utf8'));
   for (const ext of ['png', 'jpg', 'webp']) fs.rmSync(path.join(DATA, 'map-image.' + ext), { force: true });
   map = { ...d.map, version: Date.now() };
-  nextId = 1; ents = (d.ents || []).map((e) => ({ id: nextId++, scale: 1, ry: 0, ...e }));
+  nextId = primeiroId(); ents = (d.ents || []).map((e) => ({ id: nextId++, scale: 1, ry: 0, ...e }));
   doors = map.doors.map((x) => !!x.closed);
 }
-function mapChanged() { saveScene(); relocatePlayers(); broadcast({ t: 'map', version: map.version, ents, doors }); }
+function mapChanged() { saveScene(); relocatePlayers(); resetCanhoes(); broadcast({ t: 'map', version: map.version, ents, doors }); }
+
+// ---------------------------------------------------------------- canhões e passagens (mapas prontos como o navio)
+// map.canhoes: { nome, op: [x, z] onde fica o artilheiro, boca: [x, y, z], ry (direção do tiro), arco (graus), alcance [normal, longo] (m) }
+// Canhão do Guia do Mestre 2024: carregar (ação Usar Objeto), mirar (outra ação Usar Objeto), disparar (ação de ataque):
+// +6 para acertar, alcance 180/720 m (600/2.400 pés), 44 (8d10) de dano contundente.
+// map.passagens: { x, z, r, nome, custo (m, em combate), para: { x, z, ry } } — escadas e escotilhas entre os conveses.
+let canhoes = [];
+function resetCanhoes() { canhoes = (map.canhoes || []).map(() => ({ carregado: false, mira: null, por: '' })); broadcast({ t: 'canhoes', list: canhoes }); }
+const sendCanhoes = () => broadcast({ t: 'canhoes', list: canhoes });
+// quem está agindo: o jogador, ou o monstro que o mestre controla pela visão dele
+function atorDe(ws, m) {
+  const me = players.get(ws);
+  if (me) return { x: me.x, z: me.z, nome: me.name, it: inCombat(me) ? itemOfPlayer(me) : null, player: me };
+  if (ws.role === 'gm' && m.id) {
+    const e = ents.find((q) => q.id === Number(m.id) && q.kind === 'monster'); if (!e) return null;
+    const it = itemOfEnt(e.id);
+    return { x: e.x, z: e.z, nome: it ? it.name : e.model, it, ent: e };
+  }
+  return null;
+}
+function usaAcao(a, deny, rotulo) {
+  if (!a.it || !combat.active) return true;
+  if (curItem() !== a.it) { deny('Em combate, só no seu turno.'); return false; }
+  if (combat.gap && !combat.lend) { deny('Espere: o mestre está decidindo uma ação lendária.'); return false; }
+  if (combat.cur.action) { deny(`${rotulo} gasta a sua ação, e ela já foi usada neste turno.`); return false; }
+  combat.cur.action = true; return true;
+}
+function canhaoMsg(ws, m) {
+  const deny = (msg) => send(ws, { t: 'deny', msg });
+  const i = m.i | 0, c = (map.canhoes || [])[i], st = canhoes[i];
+  if (!c || !st) return;
+  if (ws.role === 'comp') return deny('A Luna não sabe usar canhões.');
+  const a = atorDe(ws, m); if (!a) return;
+  if (a.player && frozen) return deny('O mestre congelou a mesa.');
+  if (Math.hypot(a.x - c.op[0], a.z - c.op[1]) > 3.4) return deny('Chegue perto do canhão para usá-lo.');
+  const fmt = (v) => fmtM(Math.round(v));
+  if (m.op === 'carregar') {
+    if (st.carregado) return deny('O canhão já está carregado.');
+    if (!usaAcao(a, deny, 'Carregar o canhão')) return;
+    st.carregado = true; st.mira = null; st.por = a.nome;
+    logCanhao(a, 'utilize', 'Canhão: carregar', '', 'pólvora, bucha e bala');
+  } else if (m.op === 'mirar') {
+    if (!st.carregado) return deny('Carregue o canhão antes de mirar.');
+    const x = Number(m.x), z = Number(m.z);
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+    const dx = x - c.boca[0], dz = z - c.boca[2], d = Math.hypot(dx, dz) / M2U;
+    let da = Math.atan2(dx, dz) - c.ry; da = Math.atan2(Math.sin(da), Math.cos(da));
+    if (d < 3) return deny('Perto demais para o canhão.');
+    if (d > c.alcance[1] + 1) return deny(`Longe demais: o alcance máximo é ${c.alcance[1]} m.`);
+    if (Math.abs(da) > (c.arco + 1) * Math.PI / 180) return deny('Fora do arco da portinhola: o canhão não vira tanto.');
+    if (!usaAcao(a, deny, 'Mirar o canhão')) return;
+    st.mira = { x, z }; st.por = a.nome;
+    logCanhao(a, 'utilize', 'Canhão: mirar', '', `a ${fmt(d)}${d > c.alcance[0] ? ' (alcance longo)' : ''}`);
+  } else if (m.op === 'disparar') {
+    if (!st.carregado) return deny('O canhão não está carregado.');
+    if (!st.mira) return deny('Mire antes de disparar.');
+    if (a.it && combat.active && curItem() === a.it && combat.cur.action) return deny('Disparar gasta a sua ação, e ela já foi usada neste turno.');
+    if (!usaAcao(a, deny, 'Disparar')) return;
+    const { x, z } = st.mira, d = Math.hypot(x - c.boca[0], z - c.boca[2]) / M2U, longo = d > c.alcance[0];
+    // quem está no ponto de impacto (até 1,5 m)
+    let alvo = null, best = 2.4;
+    for (const e of ents) if (e.kind === 'monster') { const q = Math.hypot(e.x - x, e.z - z); if (q < best) { best = q; alvo = e; } }
+    for (const p of known.values()) { const q = Math.hypot(p.x - x, p.z - z); if (q < best) { best = q; alvo = p; } }
+    const nomeAlvo = alvo ? (alvo.name || (combat.list.find((q) => q.kind === 'monster' && q.ref === alvo.id) || {}).name || alvo.model || '') : '';
+    const nota = `+${c.bonus} para acertar${longo ? ' com desvantagem (alcance longo)' : ''} · ${c.media} (${c.dano}) ${c.tipo} · a ${fmt(d)}`;
+    broadcast({ t: 'cfx', fx: 'canhao', i, de: c.boca, para: [x, alvo ? (alvo.y || 0) : 0, z], alvo: nomeAlvo, quem: a.nome, nota, longo });
+    logCanhao(a, 'attack', 'Bala de canhão', nomeAlvo, nota);
+    st.carregado = false; st.mira = null; st.por = a.nome;
+  } else return;
+  sendCanhoes(); if (a.it && combat.active) sendCombat();
+}
+function logCanhao(a, id, spell, target, nota) {
+  if (!a.it || !combat.active) return;
+  const entry = { cid: a.it.cid, who: a.it.name, slot: 'action', id, target: target || '', tcid: 0, spell, nota };
+  addLog(entry); broadcast({ t: 'clog', ...entry });
+}
+function passagemMsg(ws, m) {
+  const deny = (msg) => send(ws, { t: 'deny', msg });
+  const p = (map.passagens || [])[m.i | 0]; if (!p) return;
+  if (ws.role === 'comp') return deny('A Luna desce e sobe pelas escadas com você: use as escadas pela visão dela andando até lá.');
+  const a = atorDe(ws, m); if (!a) return;
+  if (a.player && frozen) return deny('O mestre congelou a mesa.');
+  if (Math.hypot(a.x - p.x, a.z - p.z) > p.r + 0.9) return deny('Chegue mais perto da escada.');
+  if (a.it && combat.active) {
+    if (curItem() !== a.it) return deny('Em combate, só no seu turno.');
+    if (combat.gap && !combat.lend) return deny('Espere: o mestre está decidindo uma ação lendária.');
+    const c = combat.cur, lim = budget(false);
+    if (c.used + p.custo > lim + 0.05) return deny(`Falta deslocamento: a escada custa ${fmtM(p.custo)} e restam ${fmtM(Math.max(0, lim - c.used))}.`);
+    c.gasto = (c.gasto || 0) + c.used + p.custo; c.used = 0; c.sx = p.para.x; c.sz = p.para.z; c.sy = 0;
+  }
+  const q = p.para;
+  if (a.player) {
+    a.player.x = q.x; a.player.z = q.z; a.player.y = 0; a.player.mv = 0;
+    for (const c of socketsOf(a.player)) send(c, { t: 'teleport', x: q.x, z: q.z, y: 0, ry: q.ry });
+    refreshNear();
+  } else if (a.ent) {
+    a.ent.x = q.x; a.ent.z = q.z; a.ent.y = 0; a.ent.mv = 0;
+    broadcast({ t: 'ent', ent: a.ent }); saveSoon();
+    send(ws, { t: 'pteleport', id: a.ent.id, x: q.x, z: q.z, y: 0, ry: q.ry });
+  }
+  if (a.it && combat.active) sendCombat();
+}
 
 function boot() {
   try {
@@ -193,6 +297,7 @@ function boot() {
   saveScene();
 }
 boot();
+canhoes = (map.canhoes || []).map(() => ({ carregado: false, mira: null, por: '' }));
 
 // ---------------------------------------------------------------- rede local
 function lanAddresses() {
@@ -299,7 +404,7 @@ const server = http.createServer(async (req, res) => {
       }
       const norm = normalizeUVTT(j, url.searchParams.get('name') || 'mapa importado');
       setMap(norm);
-      ents = []; nextId = 1;
+      ents = []; nextId = primeiroId();
       saveScene();
       relocatePlayers();
       broadcast({ t: 'map', version: map.version, ents, doors });
@@ -579,8 +684,9 @@ const turnItem = () => (combat.active ? combat.list[combat.turn] : null);
 // no chão vale o deslocamento a pé; no ar, o de voo. O que já andou conta para os dois (regra de trocar de deslocamento).
 const budget = (air = false) => {
   const c = combat.cur, it = curItem(); if (!c || !it) return 0;
-  if (c.lend) return c.lendMov + c.extra;   // ação lendária: só anda o que a ação deixa
-  return (air ? flyOf(it) : it.speed) * (1 + c.dash) + c.extra;
+  if (c.lend) return Math.max(0, c.lendMov + c.extra - (c.gasto || 0));   // ação lendária: só anda o que a ação deixa
+  // gasto: o que já foi andado antes de uma escada/escotilha (passagem entre conveses); o círculo recomeça do outro lado
+  return Math.max(0, (air ? flyOf(it) : it.speed) * (1 + c.dash) + c.extra - (c.gasto || 0));
 };
 const isTurnOf = (rec) => { const it = curItem(); return !!(it && it.kind === 'player' && it.ref === rec.id); };
 const inCombat = (rec) => combat.active && combat.list.some((x) => x.kind === 'player' && x.ref === rec.id);
@@ -1040,6 +1146,7 @@ wss.on('connection', (ws) => {
       send(ws, { t: 'fichas', fichas });
       send(ws, { t: 'mesa', ...mesa });
       send(ws, { t: 'rotas', list: rotas });
+      send(ws, { t: 'canhoes', list: canhoes });
       if (ws.role === 'gm') send(ws, { t: 'imagens', list: listImagens() });
       return;
     }
@@ -1175,6 +1282,8 @@ wss.on('connection', (ws) => {
         handleAct(it, m, ws);
         break;
       }
+      case 'canhao': canhaoMsg(ws, m); break;
+      case 'passagem': passagemMsg(ws, m); break;
       case 'end_turn': {
         const cur = curItem();
         const mine = cur && (me ? cur.kind === 'player' && cur.ref === me.id : ws.role === 'comp' ? cur.kind === 'monster' && cur.ref === ws.comp : ws.role === 'gm' && cur.cid === m.as);

@@ -479,6 +479,7 @@ export class Session {
       case 'combat': this.combat = m; this.on.combat && this.on.combat(m); break;
       case 'clog': this.animateAct(m); this.on.clog && this.on.clog(m); break;
       case 'cfx': this.on.cfx && this.on.cfx(m.fx, m); break;
+      case 'canhoes': this.canhoes = m.list || []; this.on.canhoes && this.on.canhoes(m); break;
       case 'lend_oferta': this.on.lendOferta && this.on.lendOferta(m); break;
       case 'lend_fim_oferta': this.on.lendFimOferta && this.on.lendFimOferta(m); break;
       case 'kicked': this.kicked = true; this.on.kicked && this.on.kicked(); break;
@@ -656,10 +657,13 @@ export class Session {
   update(dt, focus) {
     wind.value += dt;
     const k = 1 - Math.exp(-dt * 12);
+    // navio: quem está em outro convés (B, C ou o de cima) não aparece (os conveses ficam em lugares diferentes do mapa)
+    const nav = !this.topDown && this.world && this.world.navio ? this.world.navio : null;
     for (const e of this.ents.values()) {
       const alt = e.data.y || 0;
       if (e.hidden) { e.holder.visible = false; if (e.air) e.air.visible = false; continue; }
       const h = e.holder;
+      if (nav) h.visible = nav.nivelDe(h.position.x, h.position.z) === nav.nivel;
       if (e.data.mv && !this.topDown) {
         h.position.x += (e.data.x - h.position.x) * k; h.position.z += (e.data.z - h.position.z) * k;
         let dr = e.data.ry - h.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.rotation.y += dr * k;
@@ -676,6 +680,7 @@ export class Session {
       if (p.data.id === this.myId) continue;
       if (p.dragging) continue;
       const h = p.holder;
+      if (nav) h.visible = nav.nivelDe(h.position.x, h.position.z) === nav.nivel;
       h.position.x += (p.data.x - h.position.x) * k;
       h.position.z += (p.data.z - h.position.z) * k;
       const alt = p.data.y || 0, gy = this.baseAt(h.position.x, h.position.z, 1);
@@ -693,7 +698,7 @@ export class Session {
     this.updateAoes(dt);
     this.updateHeldLights();
     if (this.world) {
-      this.world.terrain.update(dt);
+      this.world.terrain.update(dt, focus || (this.cam ? this.cam.position : null));
       if (this.world.npcs) this.world.npcs.update(dt, this.agora(), this.cam ? this.cam.position : null);
       for (const d of this.world.doors) {
         const target = d.closed ? 0 : 1;

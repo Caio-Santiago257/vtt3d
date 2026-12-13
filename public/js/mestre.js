@@ -11,6 +11,7 @@ import { slotsMax, usosMax, USO_NOME, mod, fmtMod, cdMagia, circMax, magiaClerig
 import { M2U, fmtM, logText, TurnOrder, banner, toast, chime, makeRangeRing, setPortrait, warmPortraits } from './combate-ui.js';
 import { sbreak, cutin } from './lendaria.js';
 import { LUNA, fxInvocar, tickFx } from './luna.js';
+import { disparo, tickCanhao, textoDisparo } from './canhao.js';
 
 const $ = (id) => document.getElementById(id);
 const SIDE = 300;
@@ -125,6 +126,7 @@ const session = new Session({
       // ação lendária: quando o mestre está na visão do monstro, quem mostra o efeito é a visão (por cima de tudo)
       if (fx === 'lendaria' && !visao) sbreak({ name: m.name });
       if (fx === 'lend_acao' && !visao) cutin({ model: m.model, acao: m.acao, nota: notaLend(m) });
+      if (fx === 'canhao') { disparo(scene, m, { mundo: session.world }); toast(textoDisparo(m)); }
     },
     lendOferta: (m) => ofertaLendaria(m),
     lendFimOferta: (m) => { fecharOferta(); if (m.perdeu) toast('⚜ Tempo esgotado: a ação lendária não foi usada', 'neg'); },
@@ -782,6 +784,7 @@ function frame() {
   requestAnimationFrame(frame);
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
   session.update(dt, null);
+  tickCanhao(dt);
   tickFx(dt);
   tickLuzes(performance.now() / 1000);
   atualizaLuzGM(dt);

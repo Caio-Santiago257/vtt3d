@@ -47,6 +47,7 @@ export async function makeNPCs(spec, world, { makeCharacter, makeLabel, register
         it.x = e.x; it.z = e.z;
         const y = world.groundAt ? world.groundAt(e.x, e.z) : 0;
         it.root.position.set(e.x, y, e.z);
+        if (world.navio) it.root.visible = world.navio.nivelDe(e.x, e.z) === world.navio.nivel;   // navio: só o convés da câmera
         if (e.ry !== null) {
           if (!it.init) it.ry = e.ry;
           let d = e.ry - it.ry; d = Math.atan2(Math.sin(d), Math.cos(d));
