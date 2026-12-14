@@ -879,3 +879,11 @@ body.modo-canhao #interagir, body.modo-canhao #ordem, body.modo-canhao #btn-area
 .agua-tela { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .35s;
   background: radial-gradient(ellipse at 50% 40%, rgba(40,140,170,.28), rgba(4,40,66,.72) 75%), linear-gradient(180deg, rgba(120,210,235,.25), rgba(2,20,40,.55)); mix-blend-mode: normal; }
 body.submerso .agua-tela { opacity: 1; }
+
+/* ---- conveses do navio (v45): o mestre escolhe até onde vê */
+.conveses { position: fixed; z-index: 30; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center;
+  padding: 6px 10px; background: rgba(12,11,16,.88); border: 2px solid #ffe27a; }
+.conveses[hidden] { display: none; }
+.conveses span { font: 12px 'Anton', sans-serif; letter-spacing: .14em; color: #ffe27a; margin-right: 4px; }
+.conveses button { padding: 5px 10px; border: 1px solid #8c7a3a; background: #1c1912; color: #f3e6c0; font: 13px system-ui, sans-serif; cursor: pointer; }
+.conveses button.sel { background: #ffe27a; color: #1c1912; border-color: #fff3c4; }

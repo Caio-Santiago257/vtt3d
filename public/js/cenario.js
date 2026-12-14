@@ -227,22 +227,54 @@ export async function buildCenario(map, { topDown = false } = {}) {
   const NAV = !!(D.navio && !topDown);   // navio: mar com ondas, balanço e conveses separados (navio.js)
 
   // ---- consultas de altura e água (usadas pelo jogo todo)
-  const groundAt = (x, z) => {
+  // Vários pisos no mesmo ponto (v45, o navio de conveses empilhados): D.camadas traz, por célula, todos os pisos de
+  // baixo para cima. groundAt(x, z, yRef) = o piso mais alto que fica abaixo de yRef (+ um degrau); sem yRef, o de cima.
+  const CAM = (D.camadas || []).map(decodeHeights), MULTI = CAM.length > 0, DEGRAU = 0.75, VAZIO = -327;
+  const topo = (x, z) => {
     const fx = Math.min(n - 1.001, Math.max(0, (x - x0) / res)), fz = Math.min(n - 1.001, Math.max(0, (z - x0) / res));
     const i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j, k = j * n + i;
     return (H[k] * (1 - tx) + H[k + 1] * tx) * (1 - tz) + (H[k + n] * (1 - tx) + H[k + n + 1] * tx) * tz;
+  };
+  const pisoNo = (k, ref) => { let b = -Infinity; for (const L of CAM) { const h = L[k]; if (h > VAZIO && h <= ref && h > b) b = h; } return b; };
+  const groundAt = (x, z, yRef) => {
+    if (!MULTI || yRef === undefined || yRef === null || !isFinite(yRef)) return topo(x, z);
+    const fx = Math.min(n - 1.001, Math.max(0, (x - x0) / res)), fz = Math.min(n - 1.001, Math.max(0, (z - x0) / res));
+    const i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j, k = j * n + i, ref = yRef + DEGRAU;
+    const c = [pisoNo(k, ref), pisoNo(k + 1, ref), pisoNo(k + n, ref), pisoNo(k + n + 1, ref)];
+    let h0 = c[(tz < 0.5 ? 0 : 2) + (tx < 0.5 ? 0 : 1)];
+    if (!isFinite(h0)) h0 = Math.max(...c);
+    if (!isFinite(h0)) return topo(x, z);
+    for (let q = 0; q < 4; q++) if (!isFinite(c[q]) || Math.abs(c[q] - h0) > 0.9) c[q] = h0;   // beira de escotilha: não mistura pisos
+    return (c[0] * (1 - tx) + c[1] * tx) * (1 - tz) + (c[2] * (1 - tx) + c[3] * tx) * tz;
+  };
+  // teto em cima de quem está em y (o piso de cima mais perto); Infinity = céu aberto
+  const ceilingAt = (x, z, y) => {
+    if (!MULTI) return Infinity;
+    const fx = Math.min(n - 1, Math.max(0, Math.round((x - x0) / res))), fz = Math.min(n - 1, Math.max(0, Math.round((z - x0) / res)));
+    const k = fz * n + fx; let t = Infinity;
+    for (const L of CAM) { const h = L[k]; if (h > VAZIO && h > y + 1.2 && h < t) t = h; }
+    return t;
+  };
+  // dentro do casco do navio não há mar (os conveses de baixo ficam abaixo da linha d'água)
+  const NV = D.navio, casco = NV && NV.casco ? NV.casco : null;
+  const dentroCasco = (x, z) => {
+    if (!casco) return false;
+    const u = x - NV.pivo[0], v = Math.abs(z - NV.pivo[2]);
+    if (u < casco[0][0] || u > casco[casco.length - 1][0]) return false;
+    let a = casco[0]; for (const b of casco) { if (b[0] >= u) { const t = (u - a[0]) / Math.max(1e-6, b[0] - a[0]); return v < a[1] + (b[1] - a[1]) * t; } a = b; }
+    return false;
   };
   const rooms = D.agua.salas || [];
   const inLab = (x, z) => rooms.some(([a, b, c, d]) => x >= a && x <= c && z >= b && z <= d);
   // poças (mapas de mata): cada uma com o seu nível; fora delas não há água
   const pocas = D.agua.pocas || null;
   const pondAt = (x, z) => { for (const p of pocas) { const dx = x - p[0], dz = z - p[1]; if (dx * dx + dz * dz < p[2] * p[2]) return p[3]; } return -999; };
-  const waterAt = pocas ? pondAt : (x, z) => (inLab(x, z) ? D.agua.lab : D.agua.rio);
+  const waterAt = pocas ? pondAt : (x, z) => (inLab(x, z) || dentroCasco(x, z) ? (casco ? -999 : D.agua.lab) : D.agua.rio);
   // onde a criatura fica de pé: no chão, ou boiando com o peito para fora quando a água é funda (size = quadrados)
   // superfície da água com as ondas (no navio, o mar mexe; nos outros mapas é o nível parado)
   let waterTop = waterAt;
-  const standAt = (x, z, size = 1) => {
-    const g = groundAt(x, z), wl = waterAt(x, z), deep = 1.85 * size;
+  const standAt = (x, z, size = 1, yRef) => {
+    const g = groundAt(x, z, yRef), wl = waterAt(x, z), deep = 1.85 * size;
     return wl - g > deep ? wl - deep : g;
   };
 
@@ -498,14 +530,15 @@ diffuseColor.rgb *= col;`);
   if (D.npcs) { try { npcSpec = await (await fetch(base + D.npcs)).json(); } catch (e) { npcSpec = null; } }
 
   // ---- dados de jogo
-  const segments = D.colisao.map(([x1, z1, x2, z2, top]) => ({ x1, z1, x2, z2, top }));
+  // trechos de parede: top/bot = alturas absolutas (bot: só nos mapas de vários pisos)
+  const segments = D.colisao.map(([x1, z1, x2, z2, top, bot]) => ({ x1, z1, x2, z2, top, bot: bot === undefined ? -999 : bot }));
   let cells = (map.terrain && map.terrain.cells) || '';
   const W2 = map.w;
   const charAt = (x, z) => { const i = Math.floor(x / G), j = Math.floor(z / G); return i < 0 || j < 0 || i >= W2 || j >= map.h ? '' : cells[j * W2 + i]; };
   const DIFF = new Set(['a', 'l', 'b', 'm']), SLOW = { a: 0.55, l: 0.8, b: 0.75 };
   let tWater = 0;
   const terrain = {
-    obstacles: D.obstaculos.map(([x, z, r]) => ({ x, z, r })), biome: { id: D.bioma },
+    obstacles: D.obstaculos.map(([x, z, r, bot, top]) => ({ x, z, r, bot: bot === undefined ? -999 : bot, top: top === undefined ? 999 : top })), biome: { id: D.bioma },
     charAt, costAt: (x, z) => (DIFF.has(charAt(x, z)) ? 2 : 1), isDifficult: (x, z) => DIFF.has(charAt(x, z)), slowAt: (x, z) => SLOW[charAt(x, z)] || 1,
     // o mestre pode repintar o custo dos quadrados; o visual do cenário continua o mesmo
     set(c) { if (typeof c === 'string' && c.length === cells.length) cells = c; },
@@ -540,6 +573,6 @@ diffuseColor.rgb *= col;`);
   };
   // telhados: o jogador os esconde na visão tática (olhando de cima)
   const setTelhados = (v) => { for (const o of telhados) o.visible = v && !topDown; };
-  return { group, segments, doors: [], terrain, cenario: map.cenario, groundAt, standAt, waterAt, waterTop: (x, z) => waterTop(x, z), backdrop, bounds: { w: W, h: Hh },
+  return { group, segments, doors: [], terrain, cenario: map.cenario, groundAt, ceilingAt, andares: MULTI, conveses: NV && NV.conveses ? NV.conveses : null, standAt, waterAt, waterTop: (x, z) => waterTop(x, z), backdrop, bounds: { w: W, h: Hh },
     setHora, setTelhados, temTelhados: telhados.length > 0, luar: CEU ? CEU.luar || 0 : 0, ceuAberto: !!CEU, npcSpec, navio: nav, ceuRaio: CEU ? CEU.raio || 360 : 0 };
 }

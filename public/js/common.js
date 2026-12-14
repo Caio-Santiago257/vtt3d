@@ -609,7 +609,7 @@ export class Session {
     e.size = size;
     e.radius = (data.kind === 'monster' ? (size > 1 ? size * 0.85 : 0.6) : data.kind === 'luz' ? 0.2 : propRadius(data.model)) * data.scale;
     // monstro andando (visão do monstro) desliza até a posição; o resto vai direto
-    if (fresh || !data.mv || this.topDown) { e.holder.position.set(data.x, this.baseAt(data.x, data.z, data.kind === 'monster' ? sizeOf(data.model) : 1, e.char) + (this.topDown ? 0 : data.y || 0), data.z); e.holder.rotation.y = data.ry; }
+    if (fresh || !data.mv || this.topDown) { e.holder.position.set(data.x, this.baseAt(data.x, data.z, data.kind === 'monster' ? sizeOf(data.model) : 1, e.char, data.fy) + (this.topDown ? 0 : data.y || 0), data.z); e.holder.rotation.y = data.ry; }
     e.holder.scale.setScalar(data.scale);
     // fonte de luz apagada: some a chama e o brilho (a peça continua)
     if (data.kind === 'luz') e.holder.traverse((o) => { if (o.isSprite || (o.material && (o.material.blending === THREE.AdditiveBlending || o.material.isShaderMaterial))) o.visible = data.aceso !== false; });
@@ -682,12 +682,11 @@ export class Session {
       const alt = e.data.y || 0;
       if (e.hidden) { e.holder.visible = false; if (e.air) e.air.visible = false; continue; }
       const h = e.holder;
-      if (nav) h.visible = nav.nivelDe(h.position.x, h.position.z) === nav.nivel;
       if (e.data.mv && !this.topDown) {
         h.position.x += (e.data.x - h.position.x) * k; h.position.z += (e.data.z - h.position.z) * k;
         let dr = e.data.ry - h.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.rotation.y += dr * k;
       }
-      const ag = this.agua(h.position.x, h.position.z, e.char, e.size || 1), gy = ag.base;
+      const ag = this.agua(h.position.x, h.position.z, e.char, e.size || 1, e.data.fy), gy = ag.base;
       // mergulhando: não passa do fundo
       const altE = ag.nada ? Math.max(alt, ag.fundo + 0.3 - gy) : alt;
       if (e.data.kind === 'monster') h.position.y += (gy + (this.topDown ? 0 : altE) - h.position.y) * k;
@@ -701,11 +700,10 @@ export class Session {
       if (p.data.id === this.myId) continue;
       if (p.dragging) continue;
       const h = p.holder;
-      if (nav) h.visible = nav.nivelDe(h.position.x, h.position.z) === nav.nivel;
       h.position.x += (p.data.x - h.position.x) * k;
       h.position.z += (p.data.z - h.position.z) * k;
       const cP = p.form ? p.form.char || p.char : p.char;
-      const ag = this.agua(h.position.x, h.position.z, cP, 1), gy = ag.base;
+      const ag = this.agua(h.position.x, h.position.z, cP, 1, p.data.fy), gy = ag.base;
       const alt = ag.nada ? Math.max(p.data.y || 0, ag.fundo + 0.3 - gy) : p.data.y || 0;
       h.position.y += (gy + (this.topDown ? 0 : alt + (alt > 0.15 ? Math.sin(performance.now() / 400 + p.data.id) * 0.08 : 0)) - h.position.y) * k;
       updateAirMark(p, this.scene, h.position.x, h.position.z, alt, this.topDown, 1, gy);
@@ -754,25 +752,32 @@ export class Session {
   // ---- iluminação: todas as fontes de luz da cena, em unidades do mundo
   // (luzes do mapa importado, fontes que o mestre espalhou e a luz que cada personagem carrega)
   // self: { id, x, z, y, luz } para usar a posição local do próprio jogador, que é mais nova que a do servidor
-  allLights(self) {
+  // piso: só as luzes deste andar (mapas de vários pisos: o lampião do porão não ilumina o convés)
+  allLights(self, piso = null) {
     const out = [], w = this.world; if (!w) return out;
+    const mesmo = (y) => piso === null || piso === undefined || !w.andares || Math.abs(y - piso) < 2.5;
     (w.lights || []).forEach((l, i) => out.push({ key: 'm' + i, x: l.x, z: l.z, y: l.y, plena: l.range * 0.5, penumbra: l.range * 0.5, cor: l.color, fogo: 1 }));
     for (const e of this.ents.values()) {
       if (e.data.kind !== 'luz' || e.data.aceso === false) continue;
-      const L = LUZES[e.data.model]; if (!L) continue;
+      const L = LUZES[e.data.model]; if (!L || !mesmo(e.holder.position.y)) continue;
       out.push({ key: 'e' + e.data.id, x: e.data.x, z: e.data.z, y: e.holder.position.y + 2, plena: L.plena * LM2U, penumbra: L.penumbra * LM2U, cor: new THREE.Color(L.cor), fogo: L.fogo });
     }
     for (const p of this.players.values()) {
       const me = self && p.data.id === self.id, tipo = me ? self.luz : p.data.luz;
-      const L = LUZ_PESSOAL[tipo]; if (!L || (!me && p.data.off)) continue;
+      const L = LUZ_PESSOAL[tipo]; if (!L || (!me && p.data.off) || (!me && !mesmo(p.holder.position.y))) continue;
       const x = me ? self.x : p.holder.position.x, z = me ? self.z : p.holder.position.z;
       out.push({ key: 'p' + p.data.id, x, z, y: (me ? self.y : p.holder.position.y) + 1.6, plena: L.plena * LM2U, penumbra: L.penumbra * LM2U, cor: new THREE.Color(L.cor), fogo: L.fogo });
     }
     return out;
   }
   // segmentos que bloqueiam a luz: paredes mais altas que uma pessoa e portas fechadas
-  lightBlockers() {
+  lightBlockers(piso = null) {
     const w = this.world; if (!w) return [];
+    if (w.andares && piso !== null && piso !== undefined) {   // vários pisos: as paredes deste andar
+      const segs = w.segments.filter((s) => s.bot < piso + 1.0 && s.top > piso + 2.0);
+      for (const d of w.doors || []) if (d.angle < 0.6) segs.push(d);
+      return segs;
+    }
     // a altura do trecho é absoluta: compara com o chão (mapas com relevo); grades e muretas baixas não cortam a luz
     const alto = (s) => s.top - (w.groundAt ? w.groundAt((s.x1 + s.x2) / 2, (s.z1 + s.z2) / 2) : 0) > 2.4;
     const segs = w.segments.filter((s) => s.top === undefined || s.top > 900 || alto(s));
@@ -823,9 +828,9 @@ export class Session {
   areaBlockers(y0 = 0) {
     const w = this.world; if (!w) return null;
     const segs = [];
-    for (const s of w.segments) if (s.top === undefined || s.top > 900 || s.top > y0 + 1.6) segs.push(s);
+    for (const s of w.segments) if ((s.top === undefined || s.top > 900 || s.top > y0 + 1.6) && (s.bot === undefined || s.bot < y0 + 1.0)) segs.push(s);
     for (const d of w.doors || []) if (d.angle < 0.6) segs.push(d);
-    const circles = ((w.terrain && w.terrain.obstacles) || []).filter((o) => o.r > 0.15);
+    const circles = ((w.terrain && w.terrain.obstacles) || []).filter((o) => o.r > 0.15 && (o.bot === undefined || (o.bot < y0 + 1.0 && o.top > y0 + 0.5)));
     // objetos altos dão cobertura total (mesas, baús, camas e cadeiras são baixos: a área passa por cima)
     for (const e of this.ents.values()) if (e.data.kind !== 'monster' && COVER.has(e.data.model)) circles.push({ x: e.data.x, z: e.data.z, r: e.radius * 0.8 });
     return { segs, circles };
@@ -857,14 +862,15 @@ export class Session {
     }
     for (const m of this._hitRings) if (m.visible) m.material.opacity = 0.65 + 0.35 * Math.sin(t * 6);
   }
-  baseAt(x, z, size = 1, c = null) { return this.agua(x, z, c, size).base; }
+  // yRef: altura do piso de referência (vários pisos no mesmo ponto: o navio); sem ela, o piso de cima
+  baseAt(x, z, size = 1, c = null, yRef) { return this.agua(x, z, c, size, yRef).base; }
   // água num ponto, para uma criatura: nada = está nadando (água funda); base = altura da origem do modelo (no fundo,
   // ou boiando: quem tem clipe de nado fica com o pescoço na superfície; quem não tem boia em pé, como antes);
   // top = superfície (com as ondas, no navio); fundo = chão debaixo d'água
-  agua(x, z, c = null, size = 1) {
+  agua(x, z, c = null, size = 1, yRef) {
     const w = this.world;
     if (!w || !w.standAt) return { nada: false, base: 0, top: -Infinity, fundo: 0 };
-    const g = w.groundAt(x, z), wl = w.waterAt(x, z);
+    const g = w.groundAt(x, z, yRef), wl = w.waterAt(x, z);
     if (!(wl > -900) || wl <= g + 0.02) return { nada: false, base: g, top: -Infinity, fundo: g };
     const top = w.waterTop ? w.waterTop(x, z) : wl;
     if (c && c.nado) return top - g > c.nado.pescoco ? { nada: true, base: top - c.nado.boia, top, fundo: g } : { nada: false, base: g, top, fundo: g };
@@ -872,10 +878,12 @@ export class Session {
     return top - g > deep ? { nada: true, semClipe: true, base: top - deep, top, fundo: g } : { nada: false, base: g, top, fundo: g };
   }
 
-  collide(pos, radius = 0.45, skip = 0, y = 0) {
+  // pe: altura absoluta dos pés (mapas de vários pisos); sem ela, o chão de cima + y
+  collide(pos, radius = 0.45, skip = 0, y = 0, pe = null) {
     if (!this.world) return;
-    const abs = this.baseAt(pos.x, pos.z) + y;
+    const abs = pe !== null && pe !== undefined ? pe : this.baseAt(pos.x, pos.z) + y;
     const over = y > WALL_H - 0.2;   // voando acima das paredes
+    const naAltura = (bot, top) => abs + 1.6 > bot && abs < top - 0.15;   // a parede/objeto está na altura do corpo
     const push = (cx, cz, minD) => {
       const dx = pos.x - cx, dz = pos.z - cz;
       const d = Math.hypot(dx, dz);
@@ -889,18 +897,19 @@ export class Session {
       push(s.x1 + vx * t, s.z1 + vz * t, radius + half);
     };
     for (let it = 0; it < 3; it++) {
-      for (const s of this.world.segments) if (s.top !== undefined && (s.top > 900 || abs < s.top)) seg(s, WALL_HALF); // trechos com altura própria (mapas prontos)
+      for (const s of this.world.segments) if (s.top !== undefined && (s.top > 900 || abs < s.top) && (s.bot === undefined || naAltura(s.bot, s.top))) seg(s, WALL_HALF); // trechos com altura própria (mapas prontos)
       if (!over) {
         for (const s of this.world.segments) if (s.top === undefined) seg(s, WALL_HALF);
         for (const d of this.world.doors) if (d.angle < 0.6) seg(d, 0.15);
-        for (const o of this.world.terrain.obstacles) push(o.x, o.z, radius + o.r);
-        if (this.world.npcs) for (const n of this.world.npcs.list) push(n.x, n.z, radius + 0.35);   // não atravessa os NPCs
+        for (const o of this.world.terrain.obstacles) if (o.bot === undefined || naAltura(o.bot, o.top)) push(o.x, o.z, radius + o.r);
+        // v45: os NPCs (marujos, moradores) não bloqueiam ninguém
       }
+      // monstros e objetos do mestre bloqueiam: não se atravessa um inimigo, só se contorna (se houver espaço)
       for (const e of this.ents.values()) {
         if (e.data.id === skip || e.data.kind === 'luz') continue;   // fontes de luz não bloqueiam a passagem
-        const ey = e.data.y || 0, top = ey + (e.size > 1 ? e.size * 2 : 2.4) * (e.data.scale || 1);
-        if (y > top || ey > y + 2.4) continue; // passa por cima (ou por baixo) de quem não está na mesma altura
-        push(e.data.x, e.data.z, radius + e.radius * 0.8);
+        const ey = e.holder.position.y, top = ey + (e.size > 1 ? e.size * 2 : 2.4) * (e.data.scale || 1);
+        if (abs > top - 0.2 || ey > abs + 2.4) continue; // passa por cima (ou por baixo) de quem não está na mesma altura
+        push(e.holder.position.x, e.holder.position.z, radius + e.radius * 0.9);
       }
     }
   }

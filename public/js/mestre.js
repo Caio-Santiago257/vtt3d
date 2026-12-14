@@ -408,7 +408,7 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (settingSpawn) {
-    session.send({ t: 'spawn', x: p.x, z: p.z });
+    session.send({ t: 'spawn', x: p.x, z: p.z, fy: fyMestre(p.x, p.z) });
     settingSpawn = false; $('entrada-bt').classList.remove('sel');
     return;
   }
@@ -429,7 +429,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const got = pick(p);
   if (got && got.type === 'ent') { select(got.ref.data.id); drag = { type: 'ent', ref: got.ref, ox: got.ref.data.x - p.x, oz: got.ref.data.z - p.z }; return; }
   if (got && got.type === 'player') { got.ref.dragging = true; drag = { type: 'player', ref: got.ref }; return; }
-  if (armed) { const q = armed.kind === 'monster' ? snapBig(armed.model, p) : p; session.send({ t: 'ent_add', kind: armed.kind, model: armed.model, x: q.x, z: q.z, ry: 0, scale: 1 }); return; }
+  if (armed) { const q = armed.kind === 'monster' ? snapBig(armed.model, p) : p; session.send({ t: 'ent_add', kind: armed.kind, model: armed.model, x: q.x, z: q.z, fy: fyMestre(q.x, q.z), ry: 0, scale: 1 }); return; }
   const door = session.nearestDoor(p, 1.3);
   if (door) { session.send({ t: 'door', i: door.i }); return; }
   select(null);
@@ -467,7 +467,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (drag.type === 'ent') {
     const d = drag.ref.data;
     session.upsertEnt({ ...d, x: p.x + drag.ox, z: p.z + drag.oz });
-    if (performance.now() - lastSend > 60) { lastSend = performance.now(); session.send({ t: 'ent_update', id: d.id, x: d.x, z: d.z }); }
+    if (performance.now() - lastSend > 60) { lastSend = performance.now(); session.send({ t: 'ent_update', id: d.id, x: d.x, z: d.z, fy: fyMestre(d.x, d.z) }); }
   } else if (drag.type === 'player') {
     drag.ref.holder.position.set(p.x, 0, p.z);
   }
@@ -487,12 +487,12 @@ function endDrag() {
   if (drag.type === 'ent') {
     const d = drag.ref.data;
     if (d.kind === 'monster' && sizeOf(d.model) > 1) { const q = snapBig(d.model, d); session.upsertEnt({ ...d, x: q.x, z: q.z }); }
-    session.send({ t: 'ent_update', id: d.id, x: d.x, z: d.z });
+    session.send({ t: 'ent_update', id: d.id, x: d.x, z: d.z, fy: fyMestre(d.x, d.z) });
   }
   if (drag.type === 'player') {
     const pl = drag.ref, h = pl.holder.position;
     pl.data.x = h.x; pl.data.z = h.z;
-    session.send({ t: 'player_move', id: pl.data.id, x: h.x, z: h.z });
+    session.send({ t: 'player_move', id: pl.data.id, x: h.x, z: h.z, fy: fyMestre(h.x, h.z) });
     setTimeout(() => { pl.dragging = false; }, 300);
   }
   drag = null;
@@ -782,11 +782,44 @@ function updateAreaCards() {
     card.querySelector('.ac-barra i').style.width = (left * 100).toFixed(1) + '%';
   }
 }
+// ---- conveses (mapas de vários pisos, como o navio): o mestre escolhe até onde vê; o resto de cima é cortado
+// (plano de corte), e o que ele coloca ou arrasta vai para o piso daquele convés
+let corteMestre = null, convesMestre = null, mundoConves = null;
+const planoCorte = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+const pisoMestre = () => (convesMestre ? convesMestre.piso : null);
+function fyMestre(x, z) {
+  const w = session.world; if (!w || !w.andares) return undefined;
+  return corteMestre === null ? w.groundAt(x, z) : w.groundAt(x, z, corteMestre - 1.0);
+}
+function escolheConves(c) {
+  convesMestre = c && c.corte !== null ? c : null; corteMestre = convesMestre ? c.corte : null;
+  if (corteMestre === null) renderer.clippingPlanes = []; else { planoCorte.constant = corteMestre; renderer.clippingPlanes = [planoCorte]; }
+  for (const b of document.querySelectorAll('#conveses button')) b.classList.toggle('sel', b.dataset.id === (c ? c.id : 'T'));
+}
+function montaConveses() {
+  const w = session.world;
+  if (w === mundoConves) return;
+  mundoConves = w;
+  let box = $('conveses');
+  if (!box) { box = document.createElement('div'); box.id = 'conveses'; box.className = 'conveses'; document.body.appendChild(box); }
+  box.innerHTML = '';
+  const lista = w && w.conveses;
+  box.hidden = !lista;
+  escolheConves(null);
+  if (!lista) return;
+  const t = document.createElement('span'); t.textContent = 'CONVÉS'; box.appendChild(t);
+  for (const c of lista) {
+    const b = document.createElement('button'); b.textContent = c.nome; b.dataset.id = c.id;
+    b.onclick = () => escolheConves(c); box.appendChild(b);
+  }
+  escolheConves(lista[0]);
+}
 const clock = new THREE.Timer();
 function frame() {
   requestAnimationFrame(frame);
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
   session.update(dt, null);
+  montaConveses();
   tickCanhao(dt);
   tickSopro(dt);
   tickFx(dt);
@@ -1105,10 +1138,10 @@ function atualizaLuzGM(dt) {
   const w = session.world; if (!w) return;
   if (w.setHora && w._horaAplicada !== horaGM()) { w._horaAplicada = horaGM(); w.setHora(horaGM()); }   // janelas acesas à noite
   lightmapGM.setBounds(0, 0, w.bounds.w, w.bounds.h);
-  if ((segT -= dt) <= 0) { segT = 0.4; lightmapGM.setSegments(session.lightBlockers()); }
+  if ((segT -= dt) <= 0) { segT = 0.4; lightmapGM.setSegments(session.lightBlockers(pisoMestre())); }
   if ((luzT -= dt) > 0) return;
   luzT = 0.15;
   if (horaGM() !== 'noite') return;
   const q = (v) => Math.round(v * 4) / 4;
-  lightmapGM.setLights(session.allLights(null).map((l) => ({ ...l, x: q(l.x), z: q(l.z) })));
+  lightmapGM.setLights(session.allLights(null, pisoMestre()).map((l) => ({ ...l, x: q(l.x), z: q(l.z) })));
 }

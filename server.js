@@ -192,11 +192,11 @@ const sendCanhoes = () => broadcast({ t: 'canhoes', list: canhoes });
 // quem está agindo: o jogador, ou o monstro que o mestre controla pela visão dele
 function atorDe(ws, m) {
   const me = players.get(ws);
-  if (me) return { x: me.x, z: me.z, nome: me.name, it: inCombat(me) ? itemOfPlayer(me) : null, player: me };
+  if (me) return { x: me.x, z: me.z, fy: me.fy, nome: me.name, it: inCombat(me) ? itemOfPlayer(me) : null, player: me };
   if (ws.role === 'gm' && m.id) {
     const e = ents.find((q) => q.id === Number(m.id) && q.kind === 'monster'); if (!e) return null;
     const it = itemOfEnt(e.id);
-    return { x: e.x, z: e.z, nome: it ? it.name : e.model, it, ent: e };
+    return { x: e.x, z: e.z, fy: e.fy, nome: it ? it.name : e.model, it, ent: e };
   }
   return null;
 }
@@ -214,7 +214,7 @@ function canhaoMsg(ws, m) {
   if (ws.role === 'comp') return deny('A Luna não sabe usar canhões.');
   const a = atorDe(ws, m); if (!a) return;
   if (a.player && frozen) return deny('O mestre congelou a mesa.');
-  if (Math.hypot(a.x - c.op[0], a.z - c.op[1]) > 3.4) return deny('Chegue perto do canhão para usá-lo.');
+  if (Math.hypot(a.x - c.op[0], a.z - c.op[1]) > 3.4 || (c.y !== undefined && a.fy !== undefined && Math.abs(a.fy - c.y) > 1.6)) return deny('Chegue perto do canhão para usá-lo.');
   const fmt = (v) => fmtM(Math.round(v));
   if (m.op === 'carregar') {
     if (st.carregado) return deny('O canhão já está carregado.');
@@ -650,7 +650,8 @@ const socketsOf = (rec) => [...players].filter(([, p]) => p === rec).map(([c]) =
 function relocatePlayers() {
   for (const pl of known.values()) {
     pl.x = map.spawn.x + (Math.random() - 0.5) * 1.5; pl.z = map.spawn.z + (Math.random() - 0.5) * 1.5;
-    for (const c of socketsOf(pl)) send(c, { t: 'teleport', x: pl.x, z: pl.z });
+    pl.fy = map.spawn.fy; pl.y = 0;   // fy: piso (mapas de vários pisos, como o navio)
+    for (const c of socketsOf(pl)) send(c, { t: 'teleport', x: pl.x, z: pl.z, y: 0, fy: pl.fy === undefined ? null : pl.fy });
   }
 }
 
@@ -1218,7 +1219,7 @@ wss.on('connection', (ws) => {
         me = known.get(token);
         const jitter = () => (Math.random() - 0.5) * 1.5;
         if (!me) {
-          me = { id: nextId++, x: map.spawn.x + jitter(), z: map.spawn.z + jitter(), ry: 0, mv: 0 };
+          me = { id: nextId++, x: map.spawn.x + jitter(), z: map.spawn.z + jitter(), fy: map.spawn.fy, ry: 0, mv: 0 };
           known.set(token, me);
         }
         me.name = String(m.name || 'Aventureiro').slice(0, 20);
@@ -1248,7 +1249,7 @@ wss.on('connection', (ws) => {
         let ok = !frozen || d < 0.01;
         const it = inCombat(me) ? itemOfPlayer(me) : null;
         if (ok && it) ok = combatStep(it, me.x, me.z, nx, nz, oy, ny, m.nd ? 1 : 0);
-        if (ok) { me.x = nx; me.z = nz; me.y = ny; me.mv = m.mv ? 1 : 0; me.nd = m.nd ? 1 : 0; if (it && d > 0.01) checkOpportunity(it); }
+        if (ok) { me.x = nx; me.z = nz; me.y = ny; me.mv = m.mv ? 1 : 0; me.nd = m.nd ? 1 : 0; { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) me.fy = f; } if (it && d > 0.01) checkOpportunity(it); }
         else { me.mv = 0; send(ws, { t: 'teleport', x: me.x, z: me.z, y: oy }); }
         folegoMove(me, !!m.sub);
         break;
@@ -1361,7 +1362,7 @@ wss.on('connection', (ws) => {
         if (ok && it) ok = combatStep(it, e.x, e.z, nx, nz, 0, 0);
         if (!ok) { e.mv = 0; send(ws, { t: 'pteleport', id: e.id, x: e.x, z: e.z, y: 0 }); broadcast({ t: 'ent', ent: e }); break; }
         const moved = Math.hypot(nx - e.x, nz - e.z) > 0.01;
-        e.x = nx; e.z = nz; e.y = 0; e.mv = m.mv ? 1 : 0;
+        e.x = nx; e.z = nz; e.y = 0; e.mv = m.mv ? 1 : 0; { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) e.fy = f; }
         broadcast({ t: 'ent', ent: e }, ws); saveSoon();
         if (it && moved) checkOpportunity(it);
         break;
@@ -1393,6 +1394,7 @@ wss.on('connection', (ws) => {
           id: nextId++, kind: m.kind === 'prop' || m.kind === 'luz' ? m.kind : 'monster', model: String(m.model || '').replace(/[^\w]/g, ''),
           x: Number(m.x) || 0, z: Number(m.z) || 0, ry: Number(m.ry) || 0, scale: clamp(m.scale || 1, 0.3, 4),
         };
+        { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) e.fy = f; }   // piso (vários pisos: o convés que o mestre está vendo)
         ents.push(e); broadcast({ t: 'ent', ent: e }); saveSoon();
         break;
       }
@@ -1404,7 +1406,7 @@ wss.on('connection', (ws) => {
         e.ry = Number(m.ry) || 0;
         if (it && !combatStep(it, e.x, e.z, nx, nz, oy, ny, m.nd ? 1 : 0)) { e.mv = 0; send(ws, { t: 'pteleport', id: e.id, x: e.x, z: e.z, y: oy }); broadcast({ t: 'ent', ent: e }); break; }
         const moved = Math.hypot(nx - e.x, nz - e.z, ny - oy) > 0.01;
-        e.x = nx; e.z = nz; e.y = ny; e.mv = m.mv ? 1 : 0;
+        e.x = nx; e.z = nz; e.y = ny; e.mv = m.mv ? 1 : 0; { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) e.fy = f; }
         broadcast({ t: 'ent', ent: e }, ws); saveSoon();
         if (it && moved) checkOpportunity(it);
         break;
@@ -1414,6 +1416,7 @@ wss.on('connection', (ws) => {
         if (!e) break;
         if (m.x !== undefined) e.x = Number(m.x) || 0;
         if (m.z !== undefined) e.z = Number(m.z) || 0;
+        { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) e.fy = f; }
         if (m.ry !== undefined) e.ry = Number(m.ry) || 0;
         if (m.scale !== undefined) e.scale = clamp(m.scale, 0.3, 4);
         if (m.aceso !== undefined && e.kind === 'luz') e.aceso = !!m.aceso;
@@ -1458,13 +1461,17 @@ wss.on('connection', (ws) => {
         broadcast({ t: 'map', version: map.version, ents, doors });
         break;
       case 'spawn':
-        map.spawn = { x: Number(m.x) || 0, z: Number(m.z) || 0 }; saveSoon();
+        map.spawn = { x: Number(m.x) || 0, z: Number(m.z) || 0, fy: (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined) }; saveSoon();
         broadcast({ t: 'spawn', spawn: map.spawn });
         break;
       case 'player_move': {
         // o mestre pode arrastar qualquer jogador, mesmo em combate (não gasta deslocamento)
         const pl = playerById(m.id);
-        if (pl) { pl.x = Number(m.x) || 0; pl.z = Number(m.z) || 0; for (const c of socketsOf(pl)) send(c, { t: 'teleport', x: pl.x, z: pl.z, y: pl.y || 0 }); refreshNear(); }
+        if (pl) {
+          pl.x = Number(m.x) || 0; pl.z = Number(m.z) || 0;
+          { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) { pl.fy = f; pl.y = 0; } }   // o mestre escolheu o convés (vários pisos)
+          for (const c of socketsOf(pl)) send(c, { t: 'teleport', x: pl.x, z: pl.z, y: pl.y || 0, fy: pl.fy === undefined ? null : pl.fy }); refreshNear();
+        }
         break;
       }
       case 'player_set': {

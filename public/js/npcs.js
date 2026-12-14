@@ -15,10 +15,11 @@ export function estadoNPC(n, T) {
   if (p.tipo === 'ir') {
     const k = Math.min(1, Math.max(0, (t - p.t) / (p.d || 1)));
     const dx = p.x2 - p.x, dz = p.z2 - p.z;
-    return { x: p.x + dx * k, z: p.z + dz * k, ry: Math.atan2(dx, dz), anim: n.andar || 'walk', vel: Math.hypot(dx, dz) / (p.d || 1), anda: true };
+    const fy = p.y === undefined ? undefined : p.y + ((p.y2 === undefined ? p.y : p.y2) - p.y) * k;   // piso (navio: sobe e desce escadas)
+    return { x: p.x + dx * k, z: p.z + dz * k, fy, ry: Math.atan2(dx, dz), anim: n.andar || 'walk', vel: Math.hypot(dx, dz) / (p.d || 1), anda: true };
   }
   const o = p.olhar;
-  return { x: p.x, z: p.z, ry: o ? Math.atan2(o[0] - p.x, o[1] - p.z) : null, anim: p.anim || n.parado || 'idle', vel: 0, anda: false };
+  return { x: p.x, z: p.z, fy: p.y, ry: o ? Math.atan2(o[0] - p.x, o[1] - p.z) : null, anim: p.anim || n.parado || 'idle', vel: 0, anda: false };
 }
 
 // spec: conteúdo do npcs.json; world: o mapa (groundAt); makeCharacter/makeLabel/registerChar vêm do common.js
@@ -45,9 +46,8 @@ export async function makeNPCs(spec, world, { makeCharacter, makeLabel, register
       for (const it of list) {
         const e = estadoNPC(it.n, T);
         it.x = e.x; it.z = e.z;
-        const y = world.groundAt ? world.groundAt(e.x, e.z) : 0;
-        it.root.position.set(e.x, y, e.z);
-        if (world.navio) it.root.visible = world.navio.nivelDe(e.x, e.z) === world.navio.nivel;   // navio: só o convés da câmera
+        const y = world.groundAt ? world.groundAt(e.x, e.z, e.fy) : 0;
+        it.root.position.set(e.x, y, e.z); it.fy = y;
         if (e.ry !== null) {
           if (!it.init) it.ry = e.ry;
           let d = e.ry - it.ry; d = Math.atan2(Math.sin(d), Math.cos(d));

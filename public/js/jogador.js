@@ -144,12 +144,12 @@ function atualizaLuz(dt) {
   const hora = horaAtual();
   if (hora !== ultimaHora) { ultimaHora = hora; if (lastBiome) atmosfera(lastBiome); }
   lightmap.setBounds(0, 0, w.bounds.w, w.bounds.h);
-  if ((segTimer -= dt) <= 0) { segTimer = 0.3; lightmap.setSegments(session.lightBlockers()); }
+  if ((segTimer -= dt) <= 0) { segTimer = 0.3; lightmap.setSegments(session.lightBlockers(w.andares ? standY : null)); }
   if ((luzTimer -= dt) > 0) return;
   luzTimer = 0.1;
   const q = (v) => Math.round(v * 4) / 4;
   const self = { id: session.myId, x: q(pos.x), z: q(pos.z), y: posY, luz: minhaLuz() };
-  const all = session.allLights(self).map((l) => ({ ...l, x: q(l.x), z: q(l.z) }));
+  const all = session.allLights(self, w.andares ? standY : null).map((l) => ({ ...l, x: q(l.x), z: q(l.z) }));
   if (hora === 'noite') lightmap.setLights(all);
   // as fontes do mestre e as dos personagens também acendem luzes de verdade perto de quem olha (brilho nos modelos)
   session.dynPool = all.filter((l) => l.key[0] !== 'm').map((l) => ({ x: l.x, z: l.z, y: l.y, color: l.cor, range: (l.plena + l.penumbra) * 0.75, intensity: l.fogo ? 0.9 : 0.7 }));
@@ -278,7 +278,7 @@ function pontoPerto() {
   const mp = session && session.map; if (!mp) return null;
   let best = null, bd = Infinity;
   (mp.passagens || []).forEach((p, i) => { const d = Math.hypot(pos.x - p.x, pos.z - p.z); if (d < p.r && d < bd) { bd = d; best = { tipo: 'passagem', i, texto: `${p.icone || '⇅'} ${p.nome}` }; } });
-  (mp.canhoes || []).forEach((c, i) => { const d = Math.hypot(pos.x - c.op[0], pos.z - c.op[1]); if (d < 2.3 && d < bd) { bd = d; best = { tipo: 'canhao', i, texto: '🎯 USAR CANHÃO' }; } });
+  (mp.canhoes || []).forEach((c, i) => { const d = Math.hypot(pos.x - c.op[0], pos.z - c.op[1]); if (c.y !== undefined && Math.abs(c.y - standY) > 1.5) return; if (d < 2.3 && d < bd) { bd = d; best = { tipo: 'canhao', i, texto: '🎯 USAR CANHÃO' }; } });
   return best;
 }
 $('interagir').addEventListener('click', interact);
@@ -326,12 +326,12 @@ function entrar() {
     on: {
       init(m) {
         updateFsBtn();
-        if (m.me) { pos.set(m.me.x, 0, m.me.z); posY = m.me.y || 0; }
+        if (m.me) { pos.set(m.me.x, 0, m.me.z); posY = m.me.y || 0; pisoInicial(m.me.fy); }
         if (POSSESS) {
           const e = m.ents.find((x) => x.id === POSSESS);
           if (!e) { aviso('Este monstro não está mais no mapa.'); return; }
           if (joined) return; // reconexão: continua de onde está
-          pos.set(e.x, 0, e.z); posY = e.y || 0; yaw = e.ry + Math.PI; hero = e.model;
+          pos.set(e.x, 0, e.z); posY = e.y || 0; yaw = e.ry + Math.PI; hero = e.model; pisoInicial(e.fy);
           SIZE = sizeOf(e.model); EYE = SIZE > 1 ? 3.2 + SIZE * 0.35 : 1.8; SPEED = SIZE > 1 ? 6 : 4.2; BODY_R = SIZE > 1 ? SIZE * 0.8 : 0.45;
           if (e.model === 'Luna') { EYE = 1.05; SPEED = 5.2; }   // olhos baixos de cão; corre mais (12 m de deslocamento)
           if (lastBiome) atmosfera(lastBiome); // a luz depende do tamanho da criatura
@@ -349,8 +349,8 @@ function entrar() {
         if (!mobile) $('dica').textContent = 'W A S D: andar · Arraste o mouse: olhar · E: interagir';
       },
       frozen(on) { aviso(on ? 'O mestre pausou o movimento' : ''); },
-      teleport(m) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; if (m.ry !== undefined) { yaw = m.ry + Math.PI; face = m.ry; standY = session.world && session.world.standAt ? session.world.standAt(pos.x, pos.z, SIZE) : standY; } },
-      pteleport(m) { if (m.id === POSSESS) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; if (m.ry !== undefined) { yaw = m.ry + Math.PI; standY = session.world && session.world.standAt ? session.world.standAt(pos.x, pos.z, SIZE) : standY; } } },
+      teleport(m) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; if (m.fy !== undefined) pisoInicial(m.fy); if (m.ry !== undefined) { yaw = m.ry + Math.PI; face = m.ry; if (m.fy === undefined) pisoInicial(standY); } },
+      pteleport(m) { if (m.id === POSSESS) { pos.x = m.x; pos.z = m.z; if (m.y !== undefined) posY = m.y; if (m.fy !== undefined) pisoInicial(m.fy); if (m.ry !== undefined) { yaw = m.ry + Math.PI; if (m.fy === undefined) pisoInicial(standY); } } },
       canhoes() { canhaoTool.atualizaPainel(); },
       ents(changed) {
         updateLunaBtns();
@@ -359,7 +359,7 @@ function entrar() {
         if (!e) { if (joined) sair(); return; }
         e.hidden = true;
         // o mestre arrastou este monstro no mapa (os próprios passos não voltam do servidor)
-        if (changed && changed.id === POSSESS && joined) { pos.x = changed.x; pos.z = changed.z; posY = changed.y || 0; }
+        if (changed && changed.id === POSSESS && joined) { pos.x = changed.x; pos.z = changed.z; posY = changed.y || 0; if (changed.fy !== undefined) pisoInicial(changed.fy); }
       },
       oa: offerOpportunity,
       fx(m) { if (m.tipo === 'invocar') { fxInvocar(scene, m.x, groundY(m.x, m.z), m.z); if (!COMP && m.por) toast(`${m.por} invocou a Luna!`, 'vez'); } },
@@ -732,7 +732,8 @@ function declare(slot, a, target) {
 }
 
 // ---- área de magia: escolher a forma e o tamanho, ir para a visão tática, posicionar com o dedo e confirmar
-const groundY = (x, z) => (session && session.world && session.world.groundAt ? session.world.groundAt(x, z) : 0);
+// o chão no meu andar (mapas de vários pisos: o convés onde estou, não o de cima)
+const groundY = (x, z) => (session && session.world && session.world.groundAt ? session.world.groundAt(x, z, session.world.andares ? standY + 0.3 : undefined) : 0);
 const myKey = () => (POSSESS ? 'm' + POSSESS : 'p' + (session ? session.myId : 0));
 const areaTool = new AreaTool({
   scene, camera, canvas,
@@ -1056,7 +1057,12 @@ function tacticalView(dt, on) {
   if (scene.fog && baseFog !== null) scene.fog.density = baseFog * (1 - 0.92 * tactK);
   const wt = session && session.world; if (wt && wt.temTelhados) wt.setTelhados(tactK < 0.35);   // de cima, sem telhados
   const far = baseFar + 500 * tactK; if (Math.abs(camera.far - far) > 0.5) { camera.far = far; camera.updateProjectionMatrix(); }
+  // embaixo de um convés (navio): a visão de cima corta tudo acima do teto deste andar
+  const teto = wt && wt.andares && tactK > 0.25 ? wt.ceilingAt(pos.x, pos.z, standY + Math.max(0, posY)) : Infinity;
+  if (teto < 900) { corteTatico.constant = teto - ESP_CORTE; renderer.clippingPlanes = [corteTatico]; }
+  else if (renderer.clippingPlanes.length) renderer.clippingPlanes = [];
 }
+const corteTatico = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), ESP_CORTE = 0.45;
 
 // ---- alcance (mesma conta do servidor): quadrados de borda a borda, diagonal vale 1
 const MELEE = new Set(['attack', 'offhand', 'opportunity']);
@@ -1122,9 +1128,9 @@ function updateCombatHUD(dt, t) {
   }
   // o anel fica parado onde o turno começou, com o raio de todo o deslocamento: dentro dele, qualquer ponto vale
   ring.visible = mine;
-  if (mine) { ring.userData.set(c.cur.sx, c.cur.sz, budgetNow() * M2U, dt, t); ring.position.y = (session.world && session.world.standAt ? session.world.standAt(c.cur.sx, c.cur.sz, SIZE) : 0) + 0.14; }
+  if (mine) { ring.userData.set(c.cur.sx, c.cur.sz, budgetNow() * M2U, dt, t); ring.position.y = (session.world && session.world.standAt ? session.world.standAt(c.cur.sx, c.cur.sz, SIZE, standY + 0.3) : 0) + 0.14; }
   startMark.visible = mine;
-  if (mine) { startMark.position.set(c.cur.sx, (session.world && session.world.standAt ? session.world.standAt(c.cur.sx, c.cur.sz, SIZE) : 0) + 0.05, c.cur.sz); startMark.rotation.z = t * 0.6; }
+  if (mine) { startMark.position.set(c.cur.sx, (session.world && session.world.standAt ? session.world.standAt(c.cur.sx, c.cur.sz, SIZE, standY + 0.3) : 0) + 0.05, c.cur.sz); startMark.rotation.z = t * 0.6; }
   else ring.userData.r = 0;
   // marcador sobre quem está agindo
   const it = c.active && c.cur ? c.list.find((x) => x.cid === c.cur.cid) : null;
@@ -1153,11 +1159,12 @@ function thirdPerson(bob) {
   camP.set(camT.x - fx * D + Math.cos(yaw) * SH, camT.y - fy * D + 0.45, camT.z - fz * D - Math.sin(yaw) * SH);
   let tmin = 1;
   // criatura grande: a câmera fica acima das paredes (4 unidades), então não precisa recuar por causa delas
-  if (SIZE > 1) camP.y = Math.max(camP.y, 7);
+  if (SIZE > 1) camP.y = Math.max(camP.y, (session.world && session.world.andares ? standY : 0) + 7);
   // acima das paredes (câmera e personagem) não há o que atravessar
   const overWalls = camP.y > WALL_H + 0.6 && camT.y > WALL_H + 0.2;
+  const andares = !!(session.world && session.world.andares), pe = standY + Math.max(0, posY);
   if (session.world && !overWalls) {
-    for (const w of session.world.segments) tmin = Math.min(tmin, hitT(camT.x, camT.z, camP.x, camP.z, w.x1, w.z1, w.x2, w.z2));
+    for (const w of session.world.segments) if (!andares || w.bot === undefined || (w.bot < camT.y + 0.5 && w.top > pe + 0.6)) tmin = Math.min(tmin, hitT(camT.x, camT.z, camP.x, camP.z, w.x1, w.z1, w.x2, w.z2));
     for (const d of session.world.doors) if (d.angle < 0.6) tmin = Math.min(tmin, hitT(camT.x, camT.z, camP.x, camP.z, d.x1, d.z1, d.x2, d.z2));
   }
   if (tmin < 1) {
@@ -1169,7 +1176,12 @@ function thirdPerson(bob) {
     const top = session.agua(camP.x, camP.z).top;
     if (posY > -0.6) camP.y = Math.max(camP.y, top + 0.45);
     else camP.y = Math.min(camP.y, top - 0.35);
-  } else camP.y = Math.max(0.5, camP.y);
+  } else camP.y = Math.max(andares ? pe + 0.5 : 0.5, camP.y);
+  // embaixo de um convés: a câmera não atravessa o teto
+  if (andares) {
+    const teto = session.world.ceilingAt(camT.x, camT.z, pe);   // o teto em cima de quem joga (na escada, a câmera sai pelo vão)
+    if (teto < 900) camP.y = Math.min(camP.y, teto - 0.45);
+  }
   camera.position.copy(camP);
   camera.rotation.set(pitch, yaw, 0);
   selfHolder.visible = camP.distanceTo(camT) > 1.1 * (SIZE > 1 ? SIZE : 1);
@@ -1177,7 +1189,17 @@ function thirdPerson(bob) {
 
 // ---------------------------------------------------------------- laço principal
 const clock = new THREE.Timer();
-let sendTimer = 0, last = '', sink = 0, standY = 0;
+let sendTimer = 0, last = '', lastFy = null, sink = 0, standY = 0;
+// vários pisos (navio): o piso de referência é onde estão os pés; ao entrar ou ser levado pelo mestre, vem do servidor (fy)
+const refPiso = () => standY + Math.max(0, posY);
+let fyPendente, ultimoFy = null, mundoVisto = null;   // fyPendente: undefined = nada pendente; null = o piso de cima
+function pisoInicial(fy) {
+  if (fy !== undefined) ultimoFy = fy;
+  const w = session && session.world;
+  if (!w || !w.groundAt) { fyPendente = fy === undefined ? null : fy; return; }
+  fyPendente = undefined;
+  standY = w.andares && fy !== undefined && fy !== null ? w.groundAt(pos.x, pos.z, fy) : w.groundAt(pos.x, pos.z);
+}
 function frame() {
   requestAnimationFrame(frame);
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
@@ -1197,7 +1219,9 @@ function frame() {
     if (len > 1) { mx /= len; my /= len; }
     // voo: espaço / botão ▲ sobe; shift, C ou botão ▼ desce. Na água funda os mesmos controles mergulham e sobem.
     const canFly = flySpeed() > 0;
-    aguaAqui = session.agua(pos.x, pos.z, selfC(), SIZE);
+    if (session.world && session.world !== mundoVisto) { mundoVisto = session.world; pisoInicial(fyPendente !== undefined ? fyPendente : ultimoFy); }   // o mapa acabou de carregar
+    else if (fyPendente !== undefined && session.world && session.world.groundAt) pisoInicial(fyPendente);
+    aguaAqui = session.agua(pos.x, pos.z, selfC(), SIZE, refPiso());
     const swim = aguaAqui.nada;
     if (!canFly && posY > 0) posY = 0;
     if (!swim && posY < 0) posY = 0;   // saiu da água: fica de pé no chão
@@ -1223,7 +1247,7 @@ function frame() {
         pos.x += dx * SPEED * step;
         pos.z += dz * SPEED * step;
         posY = Math.max(minY, Math.min(maxY, posY + VS * step / (posY > 0.05 || VS > 0 || swim ? 1 : slow)));
-        session.collide(pos, BODY_R, POSSESS, posY);
+        session.collide(pos, BODY_R, POSSESS, posY, standY + posY);
         if (turn) {
           // círculo de movimento: o gasto é a distância do ponto onde o turno começou (não o caminho andado).
           // Passando da borda, o personagem desliza ao longo dela (a posição é puxada de volta para o círculo).
@@ -1247,8 +1271,10 @@ function frame() {
     }
     const bob = moving ? Math.sin(performance.now() / 110) * 0.035 : 0;
     // mapa com relevo: fica de pé na altura do chão (ou boiando na água funda); mapa plano: afunda um pouco na água
-    aguaAqui = session.agua(pos.x, pos.z, selfC(), SIZE);
-    standY += (aguaAqui.base - standY) * Math.min(1, dt * 10);
+    aguaAqui = session.agua(pos.x, pos.z, selfC(), SIZE, refPiso());
+    // no ar, mudar de piso embaixo não muda a altura de verdade (voando por cima do tombadilho, por exemplo)
+    if (posY > 0.05 && Math.abs(aguaAqui.base - standY) > 0.3) { posY -= aguaAqui.base - standY; standY = aguaAqui.base; if (posY < 0) posY = 0; }
+    else standY += (aguaAqui.base - standY) * Math.min(1, dt * 10);
     const wade = !aguaAqui.nada && session.world && !session.world.cenario && session.world.terrain.charAt(pos.x, pos.z) === 'a' ? 0.3 : 0;
     sink += (wade - sink) * Math.min(1, dt * 5);
     const third = view() === '3p';
@@ -1304,7 +1330,8 @@ function frame() {
       const nd = swim && posY <= 0.05 ? 1 : 0, sub = submerso ? 1 : 0;
       const s = `${pos.x.toFixed(2)},${pos.z.toFixed(2)},${posY.toFixed(2)},${ry.toFixed(2)},${moving ? 1 : 0},${nd},${sub}`;
       const mv = moving && len > 0.08 ? 1 : 0; // subir/descer parado não é "andar" (o modelo bate asas no lugar)
-      if (s !== last) { last = s; session.send(POSSESS ? { t: 'pmove', id: POSSESS, x: pos.x, z: pos.z, y: posY, ry, mv, nd } : { t: 'move', x: pos.x, z: pos.z, y: posY, ry, mv, nd, sub }); }
+      const fy = Math.round(standY * 100) / 100;
+      if (s !== last || fy !== lastFy) { last = s; lastFy = fy; session.send(POSSESS ? { t: 'pmove', id: POSSESS, x: pos.x, z: pos.z, y: posY, fy, ry, mv, nd } : { t: 'move', x: pos.x, z: pos.z, y: posY, fy, ry, mv, nd, sub }); }
     }
     if (POSSESS) { const e = session.ents.get(POSSESS); if (e) { e.hidden = true; e.holder.position.set(pos.x, posY, pos.z); } }
     session.update(dt, pos);

@@ -114,6 +114,7 @@ export function criarNavio(D, { group, gltfScene, T, base }) {
           if (perto > 0.5) {
           float dentro = step(uU0, u) * step(u, uU1);
           float d = abs(v) - hwAt(u);
+          if (dentro > 0.5 && d < -0.08) discard;   // v45: o porão e a bateria ficam abaixo da linha d'água, por dentro do casco
           float casco = dentro * (1.0 - smoothstep(0.0, 1.5 + 1.2 * smoothstep(uU1 - 14.0, uU1, u), d));
           float proa = smoothstep(uU1 + 3.0, uU1 - 6.0, u) * step(uU1 - 14.0, u) * (1.0 - smoothstep(0.0, 3.5, abs(d - 0.8)));
           float tras = max(0.0, uU0 - u);
@@ -160,11 +161,8 @@ export function criarNavio(D, { group, gltfScene, T, base }) {
       if (o.userData.navio_balanca) pendulos.push({ o, rx: o.rotation.x, rz: o.rotation.z, k: 1 });
     }
   }
-  const reg = NV.regioes || {};
-  const nivelDe = (x, z) => {
-    for (const k of Object.keys(reg)) { const [a, b, c, d] = reg[k]; if (x >= a && x <= c && z >= b && z <= d) return k; }
-    return 'A';
-  };
+  // v45: o navio é uma estrutura só (os conveses estão um em cima do outro); os níveis ficam todos visíveis
+  const nivelDe = () => 'A';
 
   // ---- balanço (rolagem em volta de x, arfagem em volta de z, subida); amortecido para mirar
   const BL = NV.balanco || { rolagem: 2, arfagem: 0.7, subida: 0.15 };
@@ -201,11 +199,7 @@ export function criarNavio(D, { group, gltfScene, T, base }) {
       // o que pende do teto (redes, lustre) fica de prumo: em relação ao navio balança ao contrário
       for (const p of pendulos) { p.o.rotation.x = p.rx - estado.rol; p.o.rotation.z = p.rz + estado.arf * 0.6; }
       // nível da câmera: mostra só o convés onde ela está (e o mar só no de cima)
-      const n = forca || (foco ? nivelDe(foco.x, foco.z) : 'A');
-      if (n !== atual) atual = n;
-      for (const key of Object.keys(niveis)) niveis[key].visible = key === atual;
-      const ext = atual === 'A';
-      if (ext !== extVisivel) { externo.visible = ext; extVisivel = ext; }
+      atual = 'A';
     },
   };
   return api;

@@ -1040,25 +1040,30 @@ O grimório da Kaira (`public/js/area.js`, GRIMORIO_FEITICEIRO) vai até o 4º c
 - Efeitos: `public/js/lendaria.js` (faixa, corte e som sintetizado na hora) e o CSS no fim de `estilo.css`.
 - Faixas dos olhos: `public/assets/olhos/<modelo>.webp`. As do dragão, esqueleto e kobold são recortadas da arte em alta (`fontes/olhos_gerar.py`). A do Troll vem de um render do modelo 3D (`fontes/blender/olhos_troll.py`). Um monstro sem faixa usa o retrato ampliado na altura dos olhos.
 
-## Mapa pronto: o navio (v43) — galeão Albatroz Rubro
+## Mapa pronto: o navio (v45) — galeão Albatroz Rubro
 
 Na aba **Cena**, em **Mapas prontos**, o botão **Navio: galeão Albatroz Rubro** carrega um galeão de três mastros navegando em mar aberto, com 9 marujos trabalhando. Ele vem sem monstros. Os jogadores entram na cintura do convés principal.
 
-**Os três conveses**
-- **A · convés principal** (o navio que se vê no mar): tombadilho na popa, com o timão, a bitácula, a claraboia, o mastro da mezena, dois caçadores de popa e as três lanternas. A cintura tem 8 canhões, o cabrestante, a escotilha grande com escada, o escaler nos picadeiros e as malaguetas com cavilhas. O castelo de proa tem o sino, a chaminé da cozinha, o molinete e o traquete. Há ainda o gurupés com a cevadeira e a figura de proa, as velas enfunadas, o cordame e a bandeira do albatroz.
-- **B · convés inferior**: a cabine do capitão, a maior, com janelas de popa para o mar, escrivaninha, mesa de cartas com a carta náutica, cama com cortinas, estante, armário, globo, armas, garrafeira, baú e lustre. Depois vêm o corredor dos oficiais, com 4 camarotes (imediato, navegador, médico e intendente), e a bateria, com 6 canhões, as mesas do rancho e as redes da tripulação. Na proa fica a cozinha, com o fogão de tijolo e o caldeirão.
-- **C · porão**: paiol de pólvora, prisão com grades, despensa, carga, beliches da tripulação, bomba de porão, barris de água, velas e cabos de reserva.
+**Um navio só, com andares de verdade (v45)**
+- O navio é uma única estrutura 3D: os conveses ficam um em cima do outro, dentro do mesmo casco, e se desce e sobe **andando pelas escadas**. Não há mais conveses separados no mapa nem passagens de "teletransporte".
+- O navio ficou maior: cerca de 52 m de casco (70 unidades) e 15 m de boca (20 unidades). O corredor dos oficiais tem 3,3 m de largura, as escadas grandes 2,7 m, a porta do tombadilho e a da cabine do capitão 2,4 m (portas duplas) e a passagem da cozinha para o refeitório 3,45 m.
+- As escadas são maciças (cada degrau é um bloco até o piso de baixo), então não se vê o mar por entre os degraus. Os vãos das escadas têm guarda-corpo.
+- Dentro do casco não há água: o mar não aparece no porão nem na bateria.
+- A câmera em 3ª pessoa fica abaixo do teto de cada convés, e a visão tática corta o que está acima de quem joga.
+- Tela do mestre: o seletor **CONVÉS** (Topo, Convés principal e cabines, Bateria, Porão) corta tudo o que está acima do convés escolhido. Monstros e objetos colocados ou arrastados pelo mestre ficam no convés que está à mostra.
 
-Os conveses B e C ficam em outro lugar do mapa, embaixo do mar, porque o relevo do jogo só tem uma altura por ponto. Na tela do mestre (vista de cima) eles aparecem ao lado do navio, como nos mapas de batalha de navio. Quando a câmera de alguém está num convés de baixo, o mar, o céu e os outros conveses somem. Criaturas e jogadores só aparecem para quem está no mesmo convés.
+**Os conveses**
+- **Tombadilho e castelo (em cima):** o timão, a bitácula, a claraboia, o mastro da mezena, dois caçadores de popa e as lanternas; na proa, o sino, a chaminé da cozinha, o molinete e o traquete. Sobe-se pelas escadas junto da amurada, dos dois lados.
+- **Convés principal:** a cintura tem 8 canhões, o cabrestante, a escada grande para a bateria, o escaler e as malaguetas. Sob o tombadilho ficam o corredor dos oficiais, com 4 camarotes, e no fim a cabine do capitão, com janelas de popa, escrivaninha, mesa de cartas, cama com cortinas, estante e lustre. Sob o castelo fica o paiol do contramestre.
+- **Bateria:** 8 canhões, as mesas do rancho e as redes da tripulação, a sala de armas na popa e a cozinha na proa (fogão de tijolo e caldeirão). A escada do porão fica perto da cozinha.
+- **Porão:** paiol de pólvora, prisão com grades, despensa, carga, beliches, bomba de porão, barris de água, velas e cabos de reserva.
 
-**Escadas, escotilhas e portas (passagens)**
-- Chegue perto da porta do tombadilho, da escotilha grande, da porta do castelo de proa ou das escadas de baixo. O botão de interagir (ou **E**) mostra para onde vai, por exemplo "⬇ Escotilha grande: descer à bateria do convés inferior".
-- São 8 passagens: A ↔ B pela porta do tombadilho (corredor dos oficiais e cabine do capitão), pela escotilha grande (bateria) e pela porta do castelo (cozinha); B ↔ C pela escotilha de proa (porão).
-- Em combate, só no próprio turno. Escada custa 3 m e escada de mão custa 4,5 m. O círculo de deslocamento recomeça do outro lado com o que sobrou.
-- Um monstro na visão do mestre também usa as passagens.
+**Colisão**
+- Os NPCs (marujos, moradores) não bloqueiam ninguém: dá para passar por eles.
+- Monstros e objetos do mestre bloqueiam: não se atravessa um inimigo. Só se passa se houver espaço livre para contorná-lo.
 
-**Canhões (16)**
-- São 8 na cintura, 2 caçadores de popa e 6 na bateria do convés inferior. Os da bateria atiram pelas portinholas do costado.
+**Canhões (18)**
+- São 8 na cintura, 2 caçadores de popa no tombadilho e 8 na bateria. Os da bateria atiram pelas portinholas do costado.
 - Perto de um canhão aparece **🎯 USAR CANHÃO**. A câmera vai para a visão de cima, inclinada, olhando o mar na direção da portinhola. Na tela aparecem o arco de tiro e os dois alcances: a faixa dourada até 180 m (normal) e a laranja até 720 m (longo, com desvantagem).
 - Os três passos seguem o Canhão do Guia do Mestre 2024:
   1. **CARREGAR**: ação Usar Objeto.
@@ -1072,7 +1077,7 @@ Os conveses B e C ficam em outro lugar do mapa, embaixo do mar, porque o relevo 
 **Mar e balanço**
 - O mar tem ondas de verdade, somadas no shader. Há espuma em volta do casco, a onda da proa e a esteira, e o padrão da água corre para trás porque o navio está navegando.
 - O navio joga suave: rolagem, arfagem e subida em senoides de períodos diferentes. Quem balança de fato é o mundo de fora (mar e céu), ao contrário. Assim a colisão, o deslocamento e a rede continuam exatos.
-- No convés de baixo, as redes e o lustre ficam de prumo e balançam em relação ao navio.
+- Nos conveses de baixo, as redes e o lustre ficam de prumo e balançam em relação ao navio.
 - Na visão tática e no canhão, o balanço some devagar, para medir e mirar com o mapa parado.
 - Velocidade, ondas e balanço ficam em `navio` dentro de `public/assets/maps/navio/dados.json`.
 
@@ -1082,19 +1087,20 @@ Os conveses B e C ficam em outro lugar do mapa, embaixo do mar, porque o relevo 
   - Nilo, o vigia, no castelo, com a mão na testa;
   - Bento, ajoelhado esfregando o convés;
   - Joca, alando os cabos;
-  - Zé, carregando caixotes entre a escotilha e as portas;
-  - Marta, a contramestra, que circula e sobe ao tombadilho.
-- No convés inferior: o Capitão Aurélio, na cabine (lê na mesa de cartas, olha pelas janelas, vai à estante), e Gaspar, o cozinheiro (mexe o caldeirão e corta na mesa).
+  - Zé, que desce a escada grande com um caixote até a bateria e volta;
+  - Marta, a contramestra, que circula e sobe ao tombadilho pela escada de bombordo;
+  - o Capitão Aurélio, na cabine sob o tombadilho (lê na mesa de cartas, olha pelas janelas, vai à estante).
+- Na bateria: Gaspar, o cozinheiro (mexe o caldeirão e corta na mesa).
 - No porão: Otto, o intendente, anotando a carga.
 - Os modelos e as animações novas (timão, vigiar, esfregar, puxar), o tricórnio e o lenço de marinheiro foram feitos do zero por script no Blender.
 
 **Arquivos e como gerar de novo**
-- Planta (casco, alturas, paredes, móveis, canhões, passagens, luzes): `fontes/mapas/navio_planta.py`.
+- Planta (casco, alturas dos conveses, escadas, vãos, paredes com altura, móveis, canhões, luzes): `fontes/mapas/navio_planta.py`.
 - `python3 fontes/mapas/navio_texturas.py`: texturas (convés, costado pintado, velas, bandeira, carta náutica, vista do mar das janelas…).
-- `python3 fontes/blender/navio_cenario.py`: o navio inteiro no Blender, gerando `navio.glb` (cerca de 107 mil triângulos) e `fontes/blender/navio.blend`.
-- `python3 fontes/mapas/navio_gerar.py`: relevo, colisão, `dados.json`, `vida.json` e o mapa pronto `mapas/prontos/navio.json`, com `map.canhoes` e `map.passagens`, que o servidor confere.
+- `python3 fontes/blender/navio_cenario.py`: o navio inteiro no Blender, gerando `navio.glb` (cerca de 130 mil triângulos: casco, conveses, forro, anteparas, portas, escadas maciças, móveis e mastreação) e `fontes/blender/navio.blend`.
+- `python3 fontes/mapas/navio_gerar.py`: os pisos (`camadas`: vários pisos por ponto), a colisão com altura, `dados.json`, `vida.json` e o mapa pronto `mapas/prontos/navio.json`, com `map.canhoes`, que o servidor confere.
 - `python3 fontes/blender/npcs_navio.py` (modelos dos marujos) e `python3 fontes/mapas/navio_npcs.py` (rotas, conferidas contra a colisão).
-- No jogo: `public/js/navio.js` (mar, balanço, conveses) e `public/js/canhao.js` (visão do canhão e o tiro). No servidor, as mensagens `canhao` e `passagem`.
+- No jogo: `groundAt(x, z, yRef)` e `ceilingAt` em `public/js/cenario.js` (o piso de cada andar), `public/js/navio.js` (mar e balanço) e `public/js/canhao.js` (visão do canhão e o tiro). Jogadores e criaturas levam `fy` (o piso em que estão) pelo servidor.
 
 ## Água: nadar, mergulhar e prender a respiração (v44)
 
@@ -1168,12 +1174,12 @@ Em todas as telas, inclusive na do mestre, a tartaruga toca o `cast`. Da boca de
 
 - As paredes só têm um visual (pedra). Os monstros são o dragão negro adulto e quatro esqueletos.
 - Na água, só Guy, Kaira (sem asas) e Ghult'ok têm animação de nado; os outros boiam em pé. A Luna não prende a respiração no app (o mestre controla). O fôlego é contado por herói, não por criatura: monstros que não respiram debaixo d'água ficam por conta do mestre.
-- No mapa do navio, o mar aberto é a faixa do convés principal (a parte de cima do mapa, até z = 65 unidades na vista do mestre); o resto do mapa são os conveses de baixo.
 - O ataque de oportunidade só avisa: o movimento de quem saiu não é interrompido, e o resultado continua na mesa.
 - Mapas com corredores de 1 ou 2 quadrados não comportam uma criatura 3 × 3. A colisão do dragão é um círculo, então ele passa raspando onde caberia de lado.
 - A vegetação é automática: ainda não dá para colocar ou tirar uma árvore específica.
 - Olhar girando o celular (giroscópio).
-- Andares de verdade, um em cima do outro. No navio, os conveses ficam em lugares separados do mapa, ligados por escadas (passagens).
+- Andares de verdade só existem no navio. Nos outros mapas o relevo tem uma altura por ponto.
+- Na tela do mestre, com um convés cortado, ainda dá para clicar sem querer numa criatura que está num convés de cima.
 - Senha para a tela do mestre: qualquer pessoa na rede que abrir `/mestre` controla a cena.
 - Condições e rolagem de dados no app. Os pontos de vida da ficha não aparecem nos tokens do mapa.
 - Ficha para os outros heróis (Cavaleiro, Mago…): só Guy, Kaira e Ghult'ok têm classe definida.
