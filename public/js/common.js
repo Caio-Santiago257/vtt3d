@@ -517,6 +517,9 @@ export class Session {
       case 'mesa': this.mesa = m; this.on.mesa && this.on.mesa(m); break;
       case 'rotas': this.rotas = m.list || []; this.on.rotas && this.on.rotas(this.rotas); break;
       case 'ping': this.on.ping && this.on.ping(m); break;
+      case 'navio_pv': this.navio = m; this.on.navioPV && this.on.navioPV(m); break;           // só o mestre recebe
+      case 'navio_ataque': this.on.navioAtaque && this.on.navioAtaque(m); break;
+      case 'navio_dano': case 'navio_reparo': this.on.navio && this.on.navio(m); break;
       case 'traco': this.on.traco && this.on.traco(m); break;
       case 'imagens': this.imagens = m.list || []; this.on.imagens && this.on.imagens(this.imagens); break;
       case 'fx': this.on.fx && this.on.fx(m); break;
@@ -812,7 +815,10 @@ export class Session {
     for (const [id, a] of this.aoes) if (!ids.has(id)) a.dying = true;
     for (const d of list) {
       const old = this.aoes.get(d.id);
-      if (old) { old.data = d; old.dying = false; continue; }
+      if (old) {
+        if (d.fx === 'aura' && (old.data.cx !== d.cx || old.data.cz !== d.cz)) { old.mesh.position.x += d.cx - old.data.cx; old.mesh.position.z += d.cz - old.data.cz; }   // a aura anda com a criatura
+        old.data = d; old.dying = false; continue;
+      }
       const parts = visibleParts(d, this.areaBlockers(d.y || 0));   // paredes e objetos cortam a área
       const mesh = buildAreaMesh(d, { top: this.topDown, y: (d.y || 0) + 0.02, parts });
       mesh.userData.setAlpha(0); this.scene.add(mesh);
@@ -870,20 +876,21 @@ export class Session {
   agua(x, z, c = null, size = 1, yRef) {
     const w = this.world;
     if (!w || !w.standAt) return { nada: false, base: 0, top: -Infinity, fundo: 0 };
-    const g = w.groundAt(x, z, yRef), wl = w.waterAt(x, z);
+    const g = w.groundAt(x, z, yRef), wl = w.waterAt(x, z, yRef);
     if (!(wl > -900) || wl <= g + 0.02) return { nada: false, base: g, top: -Infinity, fundo: g };
-    const top = w.waterTop ? w.waterTop(x, z) : wl;
-    if (c && c.nado) return top - g > c.nado.pescoco ? { nada: true, base: top - c.nado.boia, top, fundo: g } : { nada: false, base: g, top, fundo: g };
+    const top = w.waterTop ? w.waterTop(x, z, yRef) : wl;
+    const teto = w.fundoCasco ? w.fundoCasco(x, z) : null;   // embaixo do navio: o fundo do casco
+    if (c && c.nado) return top - g > c.nado.pescoco ? { nada: true, base: top - c.nado.boia, top, fundo: g, teto } : { nada: false, base: g, top, fundo: g };
     const deep = 1.85 * size;
-    return top - g > deep ? { nada: true, semClipe: true, base: top - deep, top, fundo: g } : { nada: false, base: g, top, fundo: g };
+    return top - g > deep ? { nada: true, semClipe: true, base: top - deep, top, fundo: g, teto } : { nada: false, base: g, top, fundo: g };
   }
 
   // pe: altura absoluta dos pés (mapas de vários pisos); sem ela, o chão de cima + y
-  collide(pos, radius = 0.45, skip = 0, y = 0, pe = null) {
+  collide(pos, radius = 0.45, skip = 0, y = 0, pe = null, alt = 1.6) {
     if (!this.world) return;
     const abs = pe !== null && pe !== undefined ? pe : this.baseAt(pos.x, pos.z) + y;
     const over = y > WALL_H - 0.2;   // voando acima das paredes
-    const naAltura = (bot, top) => abs + 1.6 > bot && abs < top - 0.15;   // a parede/objeto está na altura do corpo
+    const naAltura = (bot, top) => abs + alt > bot && abs < top - 0.15;   // a parede/objeto está na altura do corpo
     const push = (cx, cz, minD) => {
       const dx = pos.x - cx, dz = pos.z - cz;
       const d = Math.hypot(dx, dz);

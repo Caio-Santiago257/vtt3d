@@ -95,7 +95,7 @@ def main():
     hq = np.clip(np.round(topo * 100), -32000, 32000)
     sx, sz = P.W(P.SPAWN['u'], P.SPAWN['v'])
     spawn = dict(x=sx, z=sz, fy=P.SPAWN['y'])
-    casco = [[round(u, 2), round(P.hw_agua(u), 3)] for u in np.linspace(P.U_POPA, P.U_PROA, 71)]
+    casco = [[round(u, 2), round(P.hw_agua(u), 3), round(P.quilha(u), 3)] for u in np.linspace(P.U_POPA, P.U_PROA, 71)]   # u, meia boca na linha d'água, fundo (quilha)
     tex_dir = os.path.join(OUT, 'tex')
     tex_glb = sorted(f for f in os.listdir(tex_dir) if f not in ('agua_n.png', 'espuma.png')) if os.path.isdir(tex_dir) else []
     conveses = [dict(id='T', nome='Topo (tudo)', piso=P.QD, corte=None),

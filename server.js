@@ -181,6 +181,27 @@ function loadPronto(file) {
 }
 function mapChanged() { saveScene(); relocatePlayers(); resetCanhoes(); broadcast({ t: 'map', version: map.version, ents, doors }); }
 
+// ---------------------------------------------------------------- pontos de vida do navio (v46)
+// O navio é um alvo: a tartaruga-dragão (ou outro monstro) pode atacá-lo. O mestre lança o dano; os jogadores veem
+// quanto o navio perdeu e, quando ele passa de um nível de avaria, um aviso — nunca o total nem o máximo.
+const NAVIO_FILE = path.join(DATA, 'navio.json'), NAVIO_MAX = 300;
+let navioPV = NAVIO_MAX;
+try { navioPV = Math.max(0, Math.min(NAVIO_MAX, Number(JSON.parse(fs.readFileSync(NAVIO_FILE, 'utf8')).pv))); if (!Number.isFinite(navioPV)) navioPV = NAVIO_MAX; } catch { navioPV = NAVIO_MAX; }
+const temNavio = () => map.cenario === 'navio';
+const nivelNavio = (pv) => (pv <= 0 ? 4 : pv <= NAVIO_MAX * 0.25 ? 3 : pv <= NAVIO_MAX * 0.5 ? 2 : pv <= NAVIO_MAX * 0.75 ? 1 : 0);
+function salvarNavio() { try { fs.writeFileSync(NAVIO_FILE, JSON.stringify({ pv: navioPV })); } catch (e) { console.error('navio.json:', e.message); } }
+const sendNavioGM = () => broadcastGM({ t: 'navio_pv', pv: navioPV, max: NAVIO_MAX, nivel: nivelNavio(navioPV), ativo: temNavio() });
+function danoNavio(dano, por) {
+  dano = Math.round(Number(dano) || 0); if (!temNavio() || !dano) return;
+  const antes = nivelNavio(navioPV);
+  navioPV = Math.max(0, Math.min(NAVIO_MAX, navioPV - dano)); salvarNavio();
+  const nivel = nivelNavio(navioPV);
+  if (dano > 0) broadcast({ t: 'navio_dano', dano, nivel, novoNivel: nivel > antes, por: String(por || '').slice(0, 40) });
+  else broadcast({ t: 'navio_reparo', cura: -dano, nivel });
+  if (combat.active) addLog({ cid: 0, who: por || 'Mestre', slot: 'navio', id: dano > 0 ? 'navio_dano' : 'navio_reparo', nota: dano > 0 ? `o navio perde ${dano} PV (${navioPV}/${NAVIO_MAX})` : `o navio recupera ${-dano} PV (${navioPV}/${NAVIO_MAX})` });
+  sendNavioGM();
+}
+
 // ---------------------------------------------------------------- canhões e passagens (mapas prontos como o navio)
 // map.canhoes: { nome, op: [x, z] onde fica o artilheiro, boca: [x, y, z], ry (direção do tiro), arco (graus), alcance [normal, longo] (m) }
 // Canhão do Guia do Mestre 2024: carregar (ação Usar Objeto), mirar (outra ação Usar Objeto), disparar (ação de ataque):
@@ -442,6 +463,7 @@ const server = http.createServer(async (req, res) => {
       const file = path.join(__dirname, 'mapas', 'prontos', id + '.json');
       if (!id || !fs.existsSync(file)) return sendJSON(res, { error: 'Mapa pronto não encontrado.' }, 404);
       loadPronto(file); mapChanged();
+      if (id === 'navio') { navioPV = NAVIO_MAX; salvarNavio(); } sendNavioGM();
       // mapas pensados para uma hora do dia (o Poço da Lua é à noite) já abrem nela; o mestre pode trocar depois
       if (['manha', 'tarde', 'noite'].includes(map.hora) && mesa.hora !== map.hora) { mesa.hora = map.hora; saveMesa(); broadcast({ t: 'mesa', ...mesa }); }
       return sendJSON(res, { ok: true, name: map.name });
@@ -637,6 +659,17 @@ setInterval(() => {
   if (mudou) sendFolego();
 }, 1000);
 const sendAoes = () => broadcast({ t: 'aoes', list: aoes });
+// a aura (emanação com fx 'aura') anda junto com a criatura
+function seguirAura(e) {
+  if (!e) return;
+  let mudou = false;
+  for (const a of aoes) {
+    if (a.fx !== 'aura' || a.dono !== 'm' + e.id) continue;
+    if (Math.hypot(a.cx - e.x, a.cz - e.z) < 0.25) continue;
+    a.cx = a.ox = a.vx = e.x; a.cz = a.oz = a.vz = e.z; mudou = true;
+  }
+  if (mudou) sendAoes();
+}
 setInterval(() => {
   const now = Date.now(), n = aoes.length;
   aoes = aoes.filter((a) => a.fixa || now < a.at + a.ttl);
@@ -785,7 +818,7 @@ function combatView(gm) {
   const cur = it && c.cur ? { cid: it.cid, n: c.n, used: c.cur.used, budget: budget(), fbudget: budget(true), nbudget: budget(false, swimOf(it) > 0 ? 2 : 1), nmul: swimOf(it) > 0 ? 1 : 2, dash: c.cur.dash, action: c.cur.action, bonus: c.cur.bonus, sx: c.cur.sx, sz: c.cur.sz, sy: c.cur.sy || 0 } : null;
   if (cur && c.cur.lend) {
     const L = it.lend || { rest: 0, max: 0, usadas: [] };
-    cur.lend = { acao: c.cur.lendAcao || '', nome: c.cur.lendNome || '', tipo: c.cur.lendTipo || '', mov: c.cur.lendMov, semAdO: !!c.cur.semAdO, rest: L.rest, max: L.max, usadas: [...L.usadas], acoes: gm ? acoesDe(it) : undefined };
+    cur.lend = { acao: c.cur.lendAcao || '', nome: c.cur.lendNome || '', tipo: c.cur.lendTipo || '', mov: c.cur.lendMov, semAdO: c.cur.semAdONado ? 'nado' : !!c.cur.semAdO, rest: L.rest, max: L.max, usadas: [...L.usadas], acoes: gm ? acoesDe(it) : undefined };
   }
   const gap = c.gap && !c.lend ? { ate: c.gap.ate, n: c.gap.cids.length } : null;
   return { t: 'combat', active: c.active, round: c.round, cur, gap, list, log: gm ? c.log.slice(-40) : undefined };
@@ -796,6 +829,7 @@ function beginTurn() {
   const it = curItem(); if (!it) return;
   it.flags = []; it.reac = false;
   if (it.lend) { it.lend.rest = it.lend.max; it.lend.usadas = []; }   // ações lendárias voltam no início do turno dele
+  if (it.kind === 'monster') { const k = 'm' + it.ref, n = aoes.length; aoes = aoes.filter((a) => a.ateTurno !== k); if (aoes.length !== n) sendAoes(); }   // a Aura Fervente acaba
   const p = posOf(it) || { x: 0, z: 0 };
   combat.n++;
   combat.cur = { used: 0, extra: 0, dash: 0, action: false, bonus: false, sx: p.x, sz: p.z, sy: p.y || 0 };
@@ -820,6 +854,7 @@ function checkOpportunity(mover) {
     if (now.has(cid)) continue;
     const r = combat.list.find((x) => x.cid === cid);
     if (!r || r.reac || mover.flags.includes(FLAGS.disengage) || c.semAdO) continue;
+    if (c.semAdONado && mover.kind === 'monster' && (ents.find((e) => e.id === mover.ref) || {}).nd) continue;   // nadando
     combat.oa[r.cid] = { target: mover.cid, until: Date.now() + 30000 };
     const msg = { t: 'oa', cid: r.cid, rname: r.name, target: mover.cid, name: mover.name, model: mover.model };
     if (r.kind === 'player') { const pl = playerById(r.ref); if (pl) for (const s of socketsOf(pl)) send(s, msg); }
@@ -919,13 +954,16 @@ function usarLendaria(id) {
   if (a.umaPorRodada && it.lend.usadas.includes(a.id)) return `${a.nome} só volta no início do próximo turno de ${it.name}.`;
   it.lend.rest -= custo; it.lend.usadas.push(a.id);
   c.lendAcao = a.id; c.lendNome = a.nome; c.lendTipo = a.tipo || 'ataque';
-  c.lendMov = a.mover === 'metade' ? it.speed / 2 : a.mover === 'inteiro' ? it.speed : Number(a.mover) || 0;
-  c.semAdO = !!a.semAdO;
+  // nadando, conta o deslocamento de natação (a tartaruga-dragão nada 15 m)
+  const entL = ents.find((x) => x.id === it.ref), nadando = !!(entL && entL.nd), vel = nadando && swimOf(it) ? swimOf(it) : it.speed;
+  c.lendMov = a.mover === 'metade' ? vel / 2 : a.mover === 'inteiro' ? vel : Number(a.mover) || 0;
+  c.semAdO = a.semAdO === 'nado' ? false : !!a.semAdO;
+  c.semAdONado = a.semAdO === 'nado';   // 'nado': não provoca oportunidade enquanto estiver nadando
   c.action = !['ataque', 'alvo', 'area', 'magia', 'mover_ataque'].includes(c.lendTipo);
   const p = posOf(it); if (p) { c.sx = p.x; c.sz = p.z; c.sy = p.y || 0; }
   c.near = nearSet(it);
-  broadcast({ t: 'cfx', fx: 'lend_acao', cid: it.cid, name: it.name, model: it.model, acao: a.nome, custo, rest: it.lend.rest, semAdO: c.semAdO, mov: c.lendMov });
-  addLog({ cid: it.cid, who: it.name, slot: 'lend', id: 'lend_acao', spell: a.nome, nota: `custo ${custo} · restam ${it.lend.rest}${c.lendMov ? ` · anda até ${fmtM(c.lendMov)}${c.semAdO ? ' sem provocar oportunidade' : ''}` : ''}` });
+  broadcast({ t: 'cfx', fx: 'lend_acao', cid: it.cid, name: it.name, model: it.model, acao: a.nome, custo, rest: it.lend.rest, semAdO: c.semAdONado ? 'nado' : c.semAdO, mov: c.lendMov });
+  addLog({ cid: it.cid, who: it.name, slot: 'lend', id: 'lend_acao', spell: a.nome, nota: `custo ${custo} · restam ${it.lend.rest}${c.lendMov ? ` · anda até ${fmtM(c.lendMov)}${c.semAdO ? ' sem provocar oportunidade' : c.semAdONado ? ' (nadando, sem provocar oportunidade)' : ''}` : ''}` });
   return '';
 }
 function fimLend() {
@@ -1089,6 +1127,8 @@ function handleAct(it, m, ws) {
   const c = combat.cur, isTurn = curItem() === it;
   const target = combat.list.find((x) => x.cid === m.target);
   const deny = (msg) => send(ws, { t: 'deny', msg });
+  const noNavio = m.target === 'navio';
+  if (noNavio && (!temNavio() || ladoHeroi(it))) return deny('Só os monstros atacam o navio.');
   if (slot !== 'reaction' && combat.gap && !combat.lend) return deny('Espere: o mestre está decidindo uma ação lendária.');
   if (id === 'lendaria' && !(c && c.lend && isTurn)) return deny('Isso só vale durante uma ação lendária.');
   if (c && c.lend && isTurn && slot !== 'reaction') {
@@ -1130,7 +1170,8 @@ function handleAct(it, m, ws) {
     if (FLAGS[id] && !it.flags.includes(FLAGS[id])) it.flags.push(FLAGS[id]);
   }
   if (id === 'revelacao') setRevelacao(playerById(it.ref), true, true);
-  const entry = { cid: it.cid, who: it.name, slot, id, target: target ? target.name : '', tcid: target ? target.cid : 0, spell: m.spell ? String(m.spell).slice(0, 40) : '' };
+  const entry = { cid: it.cid, who: it.name, slot, id, target: noNavio ? 'o navio' : target ? target.name : '', tcid: target ? target.cid : 0, spell: m.spell ? String(m.spell).slice(0, 40) : '' };
+  if (noNavio) broadcastGM({ t: 'navio_ataque', who: it.name, acao: entry.spell || id });
   if (c && c.lend && isTurn && slot !== 'reaction') { entry.lendaria = true; if (!entry.spell) entry.spell = c.lendNome; }
   if (id === 'luna') invocarLuna(playerById(it.ref), extra.x, extra.z);
   if (id === 'mordida' && target) {
@@ -1233,6 +1274,7 @@ wss.on('connection', (ws) => {
       send(ws, { t: 'folego', f: folego });
       send(ws, { t: 'mesa', ...mesa });
       send(ws, { t: 'rotas', list: rotas });
+      if (ws.role === 'gm') send(ws, { t: 'navio_pv', pv: navioPV, max: NAVIO_MAX, nivel: nivelNavio(navioPV), ativo: temNavio() });
       send(ws, { t: 'canhoes', list: canhoes });
       if (ws.role === 'gm') send(ws, { t: 'imagens', list: listImagens() });
       return;
@@ -1270,9 +1312,11 @@ wss.on('connection', (ws) => {
           tam: num(a.tam, 0.5, 150, 1.5), larg: num(a.larg, 0.5, 30, 1.5), alcance: num(a.alcance, 0, 500), dir: num(a.dir, -10, 10),
           ox: num(a.ox, -W, W), oz: num(a.oz, -W, W), vx: num(a.vx, -W, W, num(a.ox, -W, W)), vz: num(a.vz, -W, W, num(a.oz, -W, W)), cx: num(a.cx, -W, W), cz: num(a.cz, -W, W), y: num(a.y, -100, 200),
           half: num(a.half, 0.5, 8, 1), dono: String(a.dono || '').slice(0, 12), cor: num(a.cor, 0, 0xffffff, 0xb58cff),
-          fx: ['vapor'].includes(a.fx) ? a.fx : '',   // efeito especial (sopro de vapor da tartaruga-dragão)
+          fx: ['vapor', 'aura'].includes(a.fx) ? a.fx : '',   // efeito especial (sopro de vapor e aura fervente da tartaruga-dragão)
           at: Date.now(), ttl: AOE_MS, fixa: false,
         };
+        // Aura Fervente: fica até o início do próximo turno de quem a criou e acompanha a criatura
+        if (area.fx === 'aura') { area.fixa = true; area.ateTurno = area.dono; aoes = aoes.filter((x) => !(x.fx === 'aura' && x.dono === area.dono)); }
         aoes.push(area); if (aoes.length > 12) aoes.shift();
         sendAoes();
         break;
@@ -1365,6 +1409,7 @@ wss.on('connection', (ws) => {
         e.x = nx; e.z = nz; e.y = 0; e.mv = m.mv ? 1 : 0; { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) e.fy = f; }
         broadcast({ t: 'ent', ent: e }, ws); saveSoon();
         if (it && moved) checkOpportunity(it);
+        seguirAura(e);
         break;
       }
       case 'act': {
@@ -1388,6 +1433,8 @@ wss.on('connection', (ws) => {
     if (handleCombatGM(m)) { sendCombat(); return; }
     switch (m.t) {
       case 'aoe_del': aoes = aoes.filter((a) => a.id !== m.id); sendAoes(); break;
+      case 'navio_dano': danoNavio(Math.max(-NAVIO_MAX, Math.min(NAVIO_MAX, Number(m.dano) || 0)), m.por || 'Mestre'); break;
+      case 'navio_reset': navioPV = NAVIO_MAX; salvarNavio(); broadcast({ t: 'navio_reparo', cura: 0, nivel: 0, total: true }); sendNavioGM(); break;
       case 'aoe_fixar': { const a = aoes.find((x) => x.id === m.id); if (a) { a.fixa = !!m.on; if (!a.fixa) a.at = Date.now(); sendAoes(); } break; }
       case 'ent_add': {
         const e = {
@@ -1406,9 +1453,10 @@ wss.on('connection', (ws) => {
         e.ry = Number(m.ry) || 0;
         if (it && !combatStep(it, e.x, e.z, nx, nz, oy, ny, m.nd ? 1 : 0)) { e.mv = 0; send(ws, { t: 'pteleport', id: e.id, x: e.x, z: e.z, y: oy }); broadcast({ t: 'ent', ent: e }); break; }
         const moved = Math.hypot(nx - e.x, nz - e.z, ny - oy) > 0.01;
-        e.x = nx; e.z = nz; e.y = ny; e.mv = m.mv ? 1 : 0; { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) e.fy = f; }
+        e.x = nx; e.z = nz; e.y = ny; e.mv = m.mv ? 1 : 0; e.nd = m.nd ? 1 : 0; { const f = (Number.isFinite(Number(m.fy)) ? clamp(Number(m.fy), -200, 400) : undefined); if (f !== undefined) e.fy = f; }
         broadcast({ t: 'ent', ent: e }, ws); saveSoon();
         if (it && moved) checkOpportunity(it);
+        seguirAura(e);
         break;
       }
       case 'ent_update': {

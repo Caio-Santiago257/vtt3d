@@ -217,6 +217,10 @@ def paredes():
     S.append((UF, -5.0, UF, 5.0, FC, FC + 1.15))
     for s in (1, -1): S.append((UF, s * 7.6, UF, s * meiaA(UF), FC, FC + 1.15))
     _antepara(S, A_U1, meiaA, 0, FC, FC + 1.35)
+    # ---- o costado por fora, na linha d'água (v46): quem nada bate no casco; passa por baixo só abaixo da quilha
+    pts = _poly(hw_agua, U_POPA, U_PROA, 1.0)
+    for s in (1, -1):
+        for (a, b), (c, d) in zip(pts, pts[1:]): S.append((a, s * b, c, s * d, min(quilha(a), quilha(c)) - 0.3, DK))
     return S
 
 # ---------------------------------------------------------------- móveis e objetos (o Blender modela; o gerador tira a colisão)

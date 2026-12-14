@@ -13,6 +13,8 @@ import { sbreak, cutin } from './lendaria.js';
 import { LUNA, fxInvocar, tickFx } from './luna.js';
 import { disparo, tickCanhao, textoDisparo } from './canhao.js';
 import { soproDaArea, tickSopro } from './sopro.js';
+import { tickAura } from './aura.js';
+import { avisoNavio, cartaoDanoNavio } from './navio-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const SIDE = 300;
@@ -91,7 +93,10 @@ const session = new Session({
     },
     spawn(s) { spawnMark.position.set(s.x, 4.2, s.z); },
     aoes() { renderAreaCards(); },
-    aoeNew(a) { onNewArea(a); if (soproDaArea(session, scene, a)) toast('Sopro de Vapor! (TR Con CD 19 · 56 (16d6) fogo, metade no sucesso)'); },
+    aoeNew(a) { onNewArea(a); if (soproDaArea(session, scene, a)) toast('Sopro de Vapor! (TR Con CD 19 · 56 (16d6) fogo, metade no sucesso)'); if (a.fx === 'aura') toast('Aura Fervente! Até o início do próximo turno dela: quem começar o turno a até 6 m faz TR Con CD 24 ou sofre 40 (9d8) fogo.'); },
+    navio(m) { avisoNavio(m); },
+    navioPV(m) { painelNavio(m); },
+    navioAtaque(m) { if (!(visao && visao.frame && visao.frame.classList.contains('on'))) cartaoDanoNavio({ titulo: `⚓ ${m.who} atacou o navio`, onOk: (v) => session.send({ t: 'navio_dano', dano: v, por: m.who }) }); },
     // fôlego dos heróis debaixo d'água: o mestre vê todos os avisos
     folegoAviso(m) { toast(`🫧 ${m.hero}: ${m.msg}`); },
     terrain(t) { cells = t.cells.split(''); $('clima').value = t.biome; },
@@ -812,7 +817,21 @@ function montaConveses() {
     const b = document.createElement('button'); b.textContent = c.nome; b.dataset.id = c.id;
     b.onclick = () => escolheConves(c); box.appendChild(b);
   }
+  // pontos de vida do navio (só o mestre vê o total)
+  const pv = document.createElement('span'); pv.id = 'navio-pv'; pv.className = 'navio-pv'; box.appendChild(pv);
+  const bd = document.createElement('button'); bd.textContent = '− Dano'; bd.title = 'Lançar dano no navio';
+  bd.onclick = () => cartaoDanoNavio({ titulo: '⚓ Dano no navio', onOk: (v) => session.send({ t: 'navio_dano', dano: v, por: 'Mestre' }) });
+  const br = document.createElement('button'); br.textContent = 'Reparar'; br.title = 'O navio volta a 300 PV';
+  br.onclick = () => { if (confirm('Reparar o navio por completo (300 PV)?')) session.send({ t: 'navio_reset' }); };
+  box.append(bd, br);
+  painelNavio(session.navio);
   escolheConves(lista[0]);
+}
+function painelNavio(m) {
+  const el = $('navio-pv'); if (!el || !m) return;
+  el.textContent = `⚓ ${m.pv}/${m.max}`;
+  el.className = 'navio-pv n' + (m.nivel || 0);
+  el.title = ['Navio inteiro', 'Avariado (75%)', 'Muito avariado (50%)', 'Nível crítico (25%)', 'Afundando'][m.nivel || 0];
 }
 const clock = new THREE.Timer();
 function frame() {
@@ -822,6 +841,7 @@ function frame() {
   montaConveses();
   tickCanhao(dt);
   tickSopro(dt);
+  tickAura(dt, session, scene);
   tickFx(dt);
   tickLuzes(performance.now() / 1000);
   atualizaLuzGM(dt);

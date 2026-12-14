@@ -14,6 +14,8 @@ import { FichaLuna, LUNA, fxInvocar, tickFx } from './luna.js';
 import { sbreak, cutin } from './lendaria.js';
 import { CanhaoTool, disparo, tickCanhao, textoDisparo } from './canhao.js';
 import { soproDaArea, tickSopro } from './sopro.js';
+import { tickAura } from './aura.js';
+import { avisoNavio, cartaoDanoNavio } from './navio-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const mobile = matchMedia('(pointer: coarse)').matches;
@@ -365,6 +367,9 @@ function entrar() {
       fx(m) { if (m.tipo === 'invocar') { fxInvocar(scene, m.x, groundY(m.x, m.z), m.z); if (!COMP && m.por) toast(`${m.por} invocou a Luna!`, 'vez'); } },
       deny(msg) { toast(msg, 'neg'); },
       aoeNew(a) { soproDaArea(session, scene, a, { key: myKey(), char: selfC() }, () => camera.position); },
+      // navio (v46): avisos de dano para todos; na visão do monstro, o mestre lança o dano do ataque
+      navio(m) { avisoNavio(m); },
+      navioAtaque(m) { if (POSSESS) cartaoDanoNavio({ titulo: `⚓ ${m.who} atacou o navio`, onOk: (v) => session.send({ t: 'navio_dano', dano: v, por: m.who }) }); },
       folego() { atualizaFolego(); },
       folegoAviso(m) { const d = myData(); if (!POSSESS && d && d.hero === m.hero) toast(m.msg, m.nivel === 'perigo' ? 'neg' : m.nivel === 'alerta' ? 'vez' : ''); },
       atmos: atmosfera,
@@ -390,7 +395,7 @@ function entrar() {
         if (fx === 'lendaria' || fx === 'lend_acao') {
           const it = C().list.find((x) => x.cid === m.cid), oculto = !POSSESS && !it;   // monstro escondido da ordem: não revela quem é
           if (fx === 'lendaria') { closeSub(); sbreak({ name: m.name, oculto }); }
-          else cutin({ model: m.model, acao: m.acao, oculto, nota: [m.custo > 1 ? `custo ${m.custo}` : '', m.mov ? `anda até ${fmtM(m.mov)}${m.semAdO ? ' sem provocar oportunidade' : ''}` : ''].filter(Boolean).join(' · ') });
+          else cutin({ model: m.model, acao: m.acao, oculto, nota: [m.custo > 1 ? `custo ${m.custo}` : '', m.mov ? `anda até ${fmtM(m.mov)}${m.semAdO === 'nado' ? ' (nadando, sem provocar oportunidade)' : m.semAdO ? ' sem provocar oportunidade' : ''}` : ''].filter(Boolean).join(' · ') });
         }
         if (fx === 'lend_fim') { closeSub(); buildMenu(); }
         // tiro de canhão (navio): todo mundo vê e ouve
@@ -425,6 +430,7 @@ function updateFlyPad(canFly, swim = false) {
   }
   const on = canFly || swim;
   if ($('voo').hidden === on) $('voo').hidden = !on;
+  document.body.classList.toggle('pad-voo', on);   // o controle de voo/nado à direita: os botões da Luna vão para o lado
   document.body.classList.toggle('em-combate', !!(session && session.combat.active));
   if (!on) return;
   const fundo = posY < -0.05;
@@ -585,7 +591,7 @@ function menuLendaria(c) {
     } else if (acao.tipo === 'area') {
       const t = tile('t-acao lend', 'A', acao.nome.toUpperCase(), acao.area ? 'Posicione a área no mapa' : 'Escolha a forma e posicione', () => {
         castSpell = acao.nome;
-        if (acao.area) { areaFrom = { slot: 'action', a: { id: 'lendaria', nome: acao.nome } }; beginArea({ nome: acao.nome, ...acao.area }); }
+        if (acao.area) { areaFrom = { slot: 'action', a: { id: 'lendaria', nome: acao.nome } }; castFx = acao.area.fx || ''; beginArea({ nome: acao.nome, ...acao.area }); }
         else openArea({ slot: 'action', a: { id: 'lendaria', nome: acao.nome } });
       });
       if (usou) t.classList.add('usada'); box.appendChild(t);
@@ -595,7 +601,7 @@ function menuLendaria(c) {
     }
     if (L.mov) {
       const w = document.createElement('div'); w.className = 'cmd-wait';
-      w.innerHTML = 'MOVA-SE · <b></b>'; w.querySelector('b').textContent = `até ${fmtM(L.mov)}${L.semAdO ? ' · não provoca ataque de oportunidade' : ' · provoca ataque de oportunidade'}`;
+      w.innerHTML = 'MOVA-SE · <b></b>'; w.querySelector('b').textContent = `até ${fmtM(L.mov)}${L.semAdO === 'nado' ? ' · nadando, não provoca ataque de oportunidade' : L.semAdO ? ' · não provoca ataque de oportunidade' : ' · provoca ataque de oportunidade'}`;
       box.appendChild(w);
     }
   }
@@ -614,7 +620,7 @@ function listaLendaria(L) {
     b.querySelector('b').textContent = a.nome;
     const cu = document.createElement('small'); cu.className = 'custo'; cu.textContent = custo === 1 ? '1 uso' : `${custo} usos`; b.querySelector('b').appendChild(cu);
     b.querySelector('.d').textContent = a.efeito || a.desc || '';
-    if (a.mover) { const t = document.createElement('span'); t.className = 'tag-sem' + (a.semAdO ? '' : ' ado'); t.textContent = a.semAdO ? 'move sem provocar oportunidade' : 'move (provoca oportunidade)'; b.appendChild(t); }
+    if (a.mover) { const t = document.createElement('span'); t.className = 'tag-sem' + (a.semAdO ? '' : ' ado'); t.textContent = a.semAdO === 'nado' ? 'nadando, move sem provocar oportunidade' : a.semAdO ? 'move sem provocar oportunidade' : 'move (provoca oportunidade)'; b.appendChild(t); }
     if (a.umaPorRodada) { const t = document.createElement('span'); t.className = 'tag-sem ado'; t.textContent = gasta ? 'JÁ USADA · volta no turno dele' : '1 vez por rodada'; b.appendChild(t); }
     b.title = a.desc || '';
     if (gasta || falta) { b.classList.add('indisp'); b.onclick = () => toast(gasta ? `${a.nome} só volta no início do próximo turno do monstro.` : `${a.nome} custa ${custo}; restam ${L.rest}.`, 'neg'); }
@@ -711,6 +717,13 @@ function openTargets(slot, a) {
     } else b.onclick = () => declare(slot, a, it.cid);
     grid.appendChild(b);
   }
+  // o navio também é alvo (só monstros, no mapa do navio): o mestre lança o dano depois
+  if (POSSESS && session.world && session.world.cenario === 'navio' && ['attack', 'lendaria', 'magic'].includes(a.id) && inimigoEu()) {
+    const b = document.createElement('button'); b.className = 'opt alvo navio-alvo';
+    b.innerHTML = '<span class="ic-navio">⚓</span><span class="alvo-txt"><b>O navio</b><small>o casco · o mestre confere o alcance</small></span>';
+    b.onclick = () => declare(slot, a, 'navio');
+    grid.appendChild(b);
+  }
   if (a.alvo === 'opt') {
     const b = document.createElement('button'); b.className = 'opt';
     b.innerHTML = '<b>Sem alvo</b><small>Área, objeto ou outro</small>';
@@ -749,7 +762,8 @@ const areaTool = new AreaTool({
     $('tatico').hidden = true;
     if (summonFrom !== null) { confirmSummon(a, hit); return; }
     const by = POSSESS ? (session.ents.get(POSSESS) ? (meItem() || {}).name || 'Monstro' : 'Monstro') : undefined;
-    session.send({ t: 'aoe', area: { ...a, y: groundY(a.ox, a.oz), fx: castFx }, por: by }); castFx = '';
+    const yA = Math.max(groundY(a.ox, a.oz), session.world && session.world.waterTop ? session.world.waterTop(a.ox, a.oz) : -999);   // no mar, a área fica na superfície
+    session.send({ t: 'aoe', area: { ...a, y: yA, fx: castFx }, por: by }); castFx = '';
     if (areaFrom) declare(areaFrom.slot, areaFrom.a, 0); else { if (castSlot) ficha.gastar(castSlot); castSpell = ''; castSlot = 0; }
     toast(`${a.nome || SHAPES[a.forma].nome}: área enviada ao mestre` + (hit.length ? ` · ${hit.length} na área` : ''));
     areaFrom = null;
@@ -763,6 +777,7 @@ let castFx = '';      // efeito especial da área (sopro de vapor)
 let summonFrom = null;   // null = não está invocando; false = fora de combate; {slot, a} = ação bônus
 const minhaLuna = () => { if (!session || POSSESS) return null; for (const e of session.ents.values()) if (e.data.model === 'Luna' && e.data.dono === session.myId) return e; return null; };
 const minhaLunaCid = () => { const e = minhaLuna(), it = e && session.combat.list.find((x) => x.kind === 'monster' && x.ref === e.data.id); return it ? it.cid : -1; };
+const inimigoEu = () => { const e = POSSESS && session.ents.get(POSSESS); return !!(e && !e.data.dono); };   // monstro do mestre (a Luna não ataca o navio)
 const inimigo = (it) => it.kind === 'monster' && !(session.ents.get(it.ref) && session.ents.get(it.ref).data.dono);
 function beginSummon(from) {
   closeSub(); summonFrom = from || false;
@@ -1112,12 +1127,14 @@ function updateCombatHUD(dt, t) {
     $('mov-de').textContent = `de ${fmtM(total)} · ${Math.floor(left / 1.5 + 1e-6)} quadr.`;
     $('mov-bar').style.width = (total > 0 ? (left / total) * 100 : 0) + '%';
     $('mov').classList.toggle('zero', left < 0.05);
-    const dif = session.world && session.world.terrain.isDifficult(pos.x, pos.z);
+    // nadando: quem tem deslocamento de natação (a tartaruga-dragão) não paga dobrado; os outros pagam
+    const nad = nadandoAgora(), nmul = c.cur.nmul || 2;
+    const dif = !nad && session.world && session.world.terrain.isDifficult(pos.x, pos.z);
     const tag = $('mov-tag');
     const air = inAir();
-    tag.hidden = !(air || dif || c.cur.dash);
-    tag.textContent = air ? 'VOANDO' : dif ? 'TERRENO DIFÍCIL ×2' : 'DISPARADA';
-    tag.classList.toggle('dif', !air && !!dif);
+    tag.hidden = !(air || dif || nad || c.cur.dash);
+    tag.textContent = air ? 'VOANDO' : nad ? (nmul > 1 ? 'NADANDO ×2' : 'NADANDO') : dif ? 'TERRENO DIFÍCIL ×2' : 'DISPARADA';
+    tag.classList.toggle('dif', !air && (!!dif || (nad && nmul > 1)));
     tag.classList.toggle('voo', air);
   }
   // Luna: aviso da Investida (andou 3 m ou mais em linha reta e a ação ainda está livre)
@@ -1191,7 +1208,11 @@ function thirdPerson(bob) {
 const clock = new THREE.Timer();
 let sendTimer = 0, last = '', lastFy = null, sink = 0, standY = 0;
 // vários pisos (navio): o piso de referência é onde estão os pés; ao entrar ou ser levado pelo mestre, vem do servidor (fy)
-const refPiso = () => standY + Math.max(0, posY);
+// altura do corpo para a colisão com paredes e casco (o modelo de nado sabe; senão, uma pessoa)
+const alturaCorpo = () => { const c = selfC(); return c && c.nado && c.nado.altura ? c.nado.altura : SIZE > 1 ? 1.6 * SIZE : 1.6; };
+// tem deslocamento de natação (a tartaruga-dragão): a água não atrasa
+const nadadorNato = () => { if (!POSSESS) return false; const e = session.ents.get(POSSESS); const m = e && MONSTERS.find((x) => x.id === e.data.model); return !!(m && m.anfibio); };
+const refPiso = () => standY + posY;   // os pés (posY < 0 só nadando submerso: embaixo do casco do navio há mar)
 let fyPendente, ultimoFy = null, mundoVisto = null;   // fyPendente: undefined = nada pendente; null = o piso de cima
 function pisoInicial(fy) {
   if (fy !== undefined) ultimoFy = fy;
@@ -1225,7 +1246,10 @@ function frame() {
     const swim = aguaAqui.nada;
     if (!canFly && posY > 0) posY = 0;
     if (!swim && posY < 0) posY = 0;   // saiu da água: fica de pé no chão
-    const minY = swim ? Math.min(0, aguaAqui.fundo + 0.3 - aguaAqui.base) : 0, maxY = canFly ? MAX_ALT : 0;
+    const minY = swim ? Math.min(0, aguaAqui.fundo + 0.3 - aguaAqui.base) : 0;
+    // embaixo do casco do navio: o teto é o fundo do casco (não dá para subir à tona ali)
+    const maxY = swim && aguaAqui.teto !== null && aguaAqui.teto !== undefined ? Math.max(minY, Math.min(0, aguaAqui.teto - alturaCorpo() - aguaAqui.base)) : canFly ? MAX_ALT : 0;
+    if (posY > maxY) posY = maxY;
     if (posY < minY) posY = minY;
     const vy = (canFly || swim) && !areaTool.busy && !regua.busy ? ((keys.has('Space') || flyUp ? 1 : 0) - (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyC') || flyDown ? 1 : 0)) : 0;
     const climbs = (vy > 0 && posY < maxY) || (vy < 0 && posY > minY);
@@ -1241,13 +1265,13 @@ function frame() {
       if (len > 0.08) face = Math.atan2(dx, dz);
       const VS = SPEED * (swim && posY <= 0.05 ? 0.45 : 0.75) * (climbs ? vy : 0);   // mergulhar é mais lento que voar
       // em passos curtos, para não atravessar parede quando o aparelho engasga
-      const slow = session.world ? session.world.terrain.slowAt(pos.x, pos.z) : 1; // água e lama atrasam
+      const slow = swim && nadadorNato() ? 1 : session.world ? session.world.terrain.slowAt(pos.x, pos.z) : 1; // água e lama atrasam (quem tem deslocamento de natação não)
       for (let left = dt * slow; left > 0; left -= 0.04) {
         const step = Math.min(left, 0.04), px = pos.x, pz = pos.z, py = posY;
         pos.x += dx * SPEED * step;
         pos.z += dz * SPEED * step;
         posY = Math.max(minY, Math.min(maxY, posY + VS * step / (posY > 0.05 || VS > 0 || swim ? 1 : slow)));
-        session.collide(pos, BODY_R, POSSESS, posY, standY + posY);
+        session.collide(pos, BODY_R, POSSESS, posY, standY + posY, swim ? alturaCorpo() : 1.6);   // nadando: o corpo inteiro bate no casco
         if (turn) {
           // círculo de movimento: o gasto é a distância do ponto onde o turno começou (não o caminho andado).
           // Passando da borda, o personagem desliza ao longo dela (a posição é puxada de volta para o círculo).
@@ -1292,6 +1316,7 @@ function frame() {
     if (session.world && session.world.navio && !canhaoTool.busy) session.world.navio.setBalanco(1 - tactK);
     tickCanhao(dt);
     tickSopro(dt);
+    tickAura(dt, session, scene, { key: myKey(), char: selfC() });
     // o personagem vira na direção em que anda
     let dr = face - selfHolder.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     selfHolder.rotation.y += dr * Math.min(1, dt * 12);
@@ -1330,7 +1355,7 @@ function frame() {
       const nd = swim && posY <= 0.05 ? 1 : 0, sub = submerso ? 1 : 0;
       const s = `${pos.x.toFixed(2)},${pos.z.toFixed(2)},${posY.toFixed(2)},${ry.toFixed(2)},${moving ? 1 : 0},${nd},${sub}`;
       const mv = moving && len > 0.08 ? 1 : 0; // subir/descer parado não é "andar" (o modelo bate asas no lugar)
-      const fy = Math.round(standY * 100) / 100;
+      const fy = Math.round((standY + Math.min(0, posY)) * 100) / 100;   // mergulhado: os pés (para os outros saberem que é o mar por baixo do navio)
       if (s !== last || fy !== lastFy) { last = s; lastFy = fy; session.send(POSSESS ? { t: 'pmove', id: POSSESS, x: pos.x, z: pos.z, y: posY, fy, ry, mv, nd } : { t: 'move', x: pos.x, z: pos.z, y: posY, fy, ry, mv, nd, sub }); }
     }
     if (POSSESS) { const e = session.ents.get(POSSESS); if (e) { e.hidden = true; e.holder.position.set(pos.x, posY, pos.z); } }

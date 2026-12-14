@@ -7,23 +7,143 @@
       "olhos": "/assets/olhos/Dragao_Negro.webp",
       "fonte": "Dragão Negro Adulto, Livro dos Monstros 2024 (3 usos; 4 no covil)",
       "acoes": [
-        { "id": "insetos", "nome": "Nuvem de Insetos", "custo": 1, "tipo": "alvo", "alcance": 36, "umaPorRodada": true,
+        {
+          "id": "insetos",
+          "nome": "Nuvem de Insetos",
+          "custo": 1,
+          "tipo": "alvo",
+          "alcance": 36,
+          "umaPorRodada": true,
           "efeito": "TR Des CD 17 · falha: 22 (4d10) veneno e desvantagem em TR para manter concentração até o fim do próximo turno do alvo",
-          "desc": "Uma criatura que o dragão veja a até 36 m faz TR de Destreza CD 17. Falha: 22 (4d10) de veneno e desvantagem nos testes para manter concentração até o fim do próximo turno dela. Não repete até o início do próximo turno do dragão." },
-        { "id": "medo", "nome": "Presença Assustadora", "custo": 1, "tipo": "area", "area": { "forma": "cone", "tam": 9, "alcance": 0, "cor": 9071280 }, "umaPorRodada": true,
+          "desc": "Uma criatura que o dragão veja a até 36 m faz TR de Destreza CD 17. Falha: 22 (4d10) de veneno e desvantagem nos testes para manter concentração até o fim do próximo turno dela. Não repete até o início do próximo turno do dragão."
+        },
+        {
+          "id": "medo",
+          "nome": "Presença Assustadora",
+          "custo": 1,
+          "tipo": "area",
+          "area": {
+            "forma": "cone",
+            "tam": 9,
+            "alcance": 0,
+            "cor": 9071280
+          },
+          "umaPorRodada": true,
           "efeito": "conjura Medo: cone de 9 m · TR Sab CD 17 ou Amedrontado",
-          "desc": "O dragão conjura Medo: cone de 9 m, cada criatura faz TR de Sabedoria CD 17 ou fica Amedrontada (larga o que segura e foge). Não repete até o início do próximo turno do dragão." },
-        { "id": "bote", "nome": "Bote", "custo": 1, "tipo": "mover_ataque", "mover": "metade", "semAdO": false,
+          "desc": "O dragão conjura Medo: cone de 9 m, cada criatura faz TR de Sabedoria CD 17 ou fica Amedrontada (larga o que segura e foge). Não repete até o início do próximo turno do dragão."
+        },
+        {
+          "id": "bote",
+          "nome": "Bote",
+          "custo": 1,
+          "tipo": "mover_ataque",
+          "mover": "metade",
+          "semAdO": false,
           "efeito": "anda até metade do deslocamento e faz 1 Dilacerar: +11, 13 (2d6+6) cortante + 4 (1d8) ácido",
-          "desc": "O dragão anda até metade do deslocamento (pode provocar ataques de oportunidade) e faz um ataque de Dilacerar: +11 para acertar, alcance 3 m, 13 (2d6 + 6) cortante mais 4 (1d8) ácido." }
+          "desc": "O dragão anda até metade do deslocamento (pode provocar ataques de oportunidade) e faz um ataque de Dilacerar: +11 para acertar, alcance 3 m, 13 (2d6 + 6) cortante mais 4 (1d8) ácido."
+        }
+      ]
+    },
+    "Tartaruga_Dragao": {
+      "usos": 3,
+      "olhos": "/assets/olhos/Tartaruga_Dragao.webp",
+      "fonte": "Tartaruga-Dragão: ações lendárias da mesa (Ataque, Mover, Aura Fervente) e o Sopro de Vapor",
+      "acoes": [
+        {
+          "id": "ataque",
+          "nome": "Ataque",
+          "custo": 1,
+          "tipo": "ataque",
+          "efeito": "um ataque de Garra ou de Cauda",
+          "desc": "A tartaruga-dragão faz um ataque de Garra ou de Cauda (escolha o alvo e role o ataque normal dela). O navio também pode ser o alvo."
+        },
+        {
+          "id": "mover",
+          "nome": "Mover",
+          "custo": 1,
+          "tipo": "mover",
+          "mover": "inteiro",
+          "semAdO": "nado",
+          "efeito": "anda até o deslocamento inteiro · nadando, não provoca ataque de oportunidade",
+          "desc": "A tartaruga-dragão se move até o deslocamento dela. Se estiver nadando, esse movimento não provoca ataques de oportunidade."
+        },
+        {
+          "id": "sopro",
+          "nome": "Sopro de Vapor",
+          "custo": 2,
+          "tipo": "area",
+          "area": {
+            "forma": "cone",
+            "tam": 18,
+            "alcance": 0,
+            "fx": "vapor",
+            "cor": 10475238
+          },
+          "efeito": "cone de 18 m · TR Con CD 19 · falha: 56 (16d6) fogo, sucesso: metade · debaixo d'água não dá resistência",
+          "desc": "A tartaruga-dragão solta o Sopro de Vapor num cone de 18 m. Cada criatura no cone faz TR de Constituição CD 19: falha, 56 (16d6) de fogo; sucesso, metade. Estar debaixo d'água não dá resistência a esse dano. Use quando a arma de sopro estiver recarregada (recarga 5–6)."
+        },
+        {
+          "id": "aura",
+          "nome": "Aura Fervente",
+          "custo": 3,
+          "tipo": "area",
+          "area": {
+            "forma": "emanacao",
+            "tam": 6,
+            "alcance": 0,
+            "fx": "aura",
+            "cor": 16739882
+          },
+          "efeito": "emanação de 6 m até o início do próximo turno dela · quem começa o turno ali: TR Con CD 24 ou 40 (9d8) fogo · debaixo d'água não dá resistência",
+          "desc": "A tartaruga-dragão irradia um calor intenso. Até o início do próximo turno dela, toda criatura que começar o turno a até 6 m dela faz TR de Constituição CD 24 ou sofre 40 (9d8) de fogo. Estar debaixo d'água não dá resistência a esse dano. A área acompanha a tartaruga e some sozinha no início do turno dela."
+        }
       ]
     }
   },
   "generico": [
-    { "id": "ataque", "nome": "Ataque", "custo": 1, "tipo": "ataque", "efeito": "um ataque com arma ou natural", "desc": "O monstro faz um ataque (rola o ataque normal dele)." },
-    { "id": "mover", "nome": "Mover-se", "custo": 1, "tipo": "mover", "mover": "metade", "semAdO": false, "efeito": "anda até metade do deslocamento (provoca oportunidade)", "desc": "O monstro anda até metade do deslocamento. Sair do alcance de alguém provoca ataque de oportunidade." },
-    { "id": "recuo", "nome": "Recuo Ágil", "custo": 1, "tipo": "mover", "mover": "metade", "semAdO": true, "efeito": "anda até metade do deslocamento sem provocar oportunidade", "desc": "O monstro anda até metade do deslocamento sem provocar ataques de oportunidade." },
-    { "id": "magia", "nome": "Conjurar Magia", "custo": 2, "tipo": "magia", "efeito": "conjura uma magia (escolhe a área ou o alvo)", "desc": "O monstro conjura uma magia: escolha a magia e posicione a área ou escolha o alvo." },
-    { "id": "area", "nome": "Golpe em Área", "custo": 2, "tipo": "area", "efeito": "um golpe, sopro ou onda em área (escolhe a forma)", "desc": "Um golpe em área (cauda, asas, sopro, onda): escolha a forma e posicione no mapa." }
+    {
+      "id": "ataque",
+      "nome": "Ataque",
+      "custo": 1,
+      "tipo": "ataque",
+      "efeito": "um ataque com arma ou natural",
+      "desc": "O monstro faz um ataque (rola o ataque normal dele)."
+    },
+    {
+      "id": "mover",
+      "nome": "Mover-se",
+      "custo": 1,
+      "tipo": "mover",
+      "mover": "metade",
+      "semAdO": false,
+      "efeito": "anda até metade do deslocamento (provoca oportunidade)",
+      "desc": "O monstro anda até metade do deslocamento. Sair do alcance de alguém provoca ataque de oportunidade."
+    },
+    {
+      "id": "recuo",
+      "nome": "Recuo Ágil",
+      "custo": 1,
+      "tipo": "mover",
+      "mover": "metade",
+      "semAdO": true,
+      "efeito": "anda até metade do deslocamento sem provocar oportunidade",
+      "desc": "O monstro anda até metade do deslocamento sem provocar ataques de oportunidade."
+    },
+    {
+      "id": "magia",
+      "nome": "Conjurar Magia",
+      "custo": 2,
+      "tipo": "magia",
+      "efeito": "conjura uma magia (escolhe a área ou o alvo)",
+      "desc": "O monstro conjura uma magia: escolha a magia e posicione a área ou escolha o alvo."
+    },
+    {
+      "id": "area",
+      "nome": "Golpe em Área",
+      "custo": 2,
+      "tipo": "area",
+      "efeito": "um golpe, sopro ou onda em área (escolhe a forma)",
+      "desc": "Um golpe em área (cauda, asas, sopro, onda): escolha a forma e posicione no mapa."
+    }
   ]
 }

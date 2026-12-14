@@ -887,3 +887,35 @@ body.submerso .agua-tela { opacity: 1; }
 .conveses span { font: 12px 'Anton', sans-serif; letter-spacing: .14em; color: #ffe27a; margin-right: 4px; }
 .conveses button { padding: 5px 10px; border: 1px solid #8c7a3a; background: #1c1912; color: #f3e6c0; font: 13px system-ui, sans-serif; cursor: pointer; }
 .conveses button.sel { background: #ffe27a; color: #1c1912; border-color: #fff3c4; }
+
+/* ---------- v46: botão de interagir (porta, canhão) na coluna da esquerda, longe dos botões da Luna ---------- */
+.btns-esq #interagir, body.combate .btns-esq #interagir { position: static; top: auto; right: auto; bottom: auto; padding: 9px 14px; border-radius: 0; border: 2px solid #ffb347;
+  background: rgba(70,36,4,.9); color: #ffe2b0; font: 14px 'Anton', sans-serif; letter-spacing: .06em; transform: skewX(-12deg); box-shadow: 0 0 12px rgba(255,170,60,.45); }
+.btns-esq #interagir[hidden] { display: none; }
+
+/* ---------- v46: navio (pontos de vida, avisos, alvo) ---------- */
+.navio-aviso { position: fixed; z-index: 2147481000; left: 50%; top: 22%; transform: translate(-50%, -12px) skewX(-8deg); opacity: 0; transition: opacity .35s, transform .35s;
+  padding: 10px 26px 12px; background: linear-gradient(90deg, rgba(10,24,40,.0), rgba(10,24,40,.92) 12%, rgba(10,24,40,.92) 88%, rgba(10,24,40,0)); text-align: center; pointer-events: none; min-width: min(560px, 92vw); }
+.navio-aviso.on { opacity: 1; transform: translate(-50%, 0) skewX(-8deg); }
+.navio-aviso b { display: block; font: clamp(18px, 4.6vw, 30px) 'Anton', sans-serif; letter-spacing: .05em; color: #ffe27a; text-shadow: 0 2px 0 #000, 0 0 14px rgba(255,200,80,.5); }
+.navio-aviso small { display: block; margin-top: 4px; font: 700 clamp(13px, 3.2vw, 17px) 'MPR', sans-serif; color: #fff; }
+.navio-aviso.n2 small { color: #ffc26e; }
+.navio-aviso.n3 b, .navio-aviso.n4 b { color: #ff6a5a; text-shadow: 0 2px 0 #000, 0 0 18px rgba(255,60,40,.7); }
+.navio-aviso.n3 small, .navio-aviso.n4 small { color: #ffb0a6; animation: navioPisca .6s ease-in-out infinite alternate; }
+@keyframes navioPisca { to { opacity: .55; } }
+.navio-cartao { position: fixed; z-index: 2147481500; left: 50%; top: 30%; transform: translateX(-50%); background: #14181f; border: 2px solid #ffe27a; padding: 14px 16px; min-width: 270px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.6); font-family: system-ui, sans-serif; color: #f3e6c0; display: flex; flex-direction: column; gap: 10px; }
+.navio-cartao b { font: 18px 'Anton', sans-serif; letter-spacing: .04em; color: #ffe27a; }
+.navio-cartao label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+.navio-cartao input { width: 90px; padding: 6px 8px; font-size: 18px; background: #0b0d11; color: #fff; border: 1px solid #8c7a3a; }
+.navio-cartao .bts { display: flex; gap: 8px; }
+.navio-cartao .bts button { flex: 1; padding: 8px; border: 1px solid #8c7a3a; background: #1c1912; color: #f3e6c0; font: 13px 'Anton', sans-serif; letter-spacing: .06em; cursor: pointer; }
+.navio-cartao .bts .ok { background: #ffe27a; color: #1c1912; }
+.conveses .navio-pv { margin-left: 10px; font: 14px 'Anton', sans-serif; letter-spacing: .06em; color: #bfe8ff; }
+.conveses .navio-pv.n2 { color: #ffc26e; } .conveses .navio-pv.n3, .conveses .navio-pv.n4 { color: #ff6a5a; }
+.opt.navio-alvo .ic-navio { width: 44px; height: 44px; display: grid; place-items: center; font-size: 28px; background: #0e2a40; border: 2px solid #7fc8ff; border-radius: 50%; flex: none; }
+/* v46: com o controle de voo/nado na tela (à direita), os botões da Luna vão para o lado dele, sem se sobrepor */
+body.pad-voo .btns-luna { right: calc(max(14px, env(safe-area-inset-right)) + 96px); }
+/* v46: a barra dos conveses fica sobre o mapa (à direita da barra lateral), sem cobrir os cartões das áreas */
+body.mestre .conveses { left: 312px; transform: none; flex-wrap: wrap; max-width: calc(100vw - 312px - 360px); }
+.conveses button { white-space: nowrap; }

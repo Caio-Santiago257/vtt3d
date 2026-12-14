@@ -1064,7 +1064,7 @@ Na aba **Cena**, em **Mapas prontos**, o botão **Navio: galeão Albatroz Rubro*
 
 **Canhões (18)**
 - São 8 na cintura, 2 caçadores de popa no tombadilho e 8 na bateria. Os da bateria atiram pelas portinholas do costado.
-- Perto de um canhão aparece **🎯 USAR CANHÃO**. A câmera vai para a visão de cima, inclinada, olhando o mar na direção da portinhola. Na tela aparecem o arco de tiro e os dois alcances: a faixa dourada até 180 m (normal) e a laranja até 720 m (longo, com desvantagem).
+- Perto de um canhão aparece **🎯 USAR CANHÃO**, na coluna de botões da esquerda, acima de FICHA. Desde a v46 ele fica longe dos botões da Luna, e o botão de abrir porta também fica ali. Com o controle de voo ou de nado na tela, os botões da Luna vão para o lado dele. A câmera vai para a visão de cima, inclinada, olhando o mar na direção da portinhola. Na tela aparecem o arco de tiro e os dois alcances: a faixa dourada até 180 m (normal) e a laranja até 720 m (longo, com desvantagem).
 - Os três passos seguem o Canhão do Guia do Mestre 2024:
   1. **CARREGAR**: ação Usar Objeto.
   2. **MIRAR**: toque no mar para escolher o ponto (ele fica preso ao arco e ao alcance), depois MIRAR. Também gasta a ação Usar Objeto.
@@ -1141,7 +1141,7 @@ Está em **Inimigos**: **Tartaruga-dragão**, Imensa (4 × 4 quadrados), com cer
 - CA 20, 356 PV, anda 6 m, nada 15 m, anfíbia.
 - Multiataque: três Mordidas, e uma delas pode virar Cauda.
 - **Sopro de Vapor** (recarga 5–6): cone de 18 m, TR de Constituição CD 19. Falha: 56 (16d6) de fogo; sucesso: metade. Estar debaixo d'água não dá resistência.
-- Ela não tem ações lendárias no livro de 2024.
+- Ações lendárias da mesa (3 usos por rodada): veja **Tartaruga-dragão no combate (v46)**, logo abaixo.
 
 **Animações**
 - `swim`: duas remadas de tartaruga marinha por ciclo, com as nadadeiras da frente "voando" na água. Na descida, a borda de ataque fica para baixo e a nadadeira varre para trás; na subida, ela gira e volta. As pontas chicoteiam atrasadas, o casco sobe a cada remada, as traseiras fazem de leme e a cauda ondula.
@@ -1162,13 +1162,53 @@ Em todas as telas, inclusive na do mestre, a tartaruga toca o `cast`. Da boca de
 - `python3 fontes/blender/tartaruga_1_reduzir.py`: importa o GLB recebido (`fontes/recebidos/tartaruga_dragao_recebido.glb`), reduz e salva `tartaruga_reduzida.blend`.
 - `python3 fontes/blender/tartaruga_2_rig.py`: esqueleto, pesos, os 8 clipes e o GLB do jogo.
   - O esqueleto tem casco rígido num osso só, pelve, pescoço em 2 ossos, cabeça, mandíbula, nadadeiras em 3 segmentos de cada lado, traseiras em 3, cauda em 8 e `socket_mouth`, o ponto de onde sai o vapor.
-- `python3 fontes/blender/retrato_tartaruga.py`: o retrato da ordem de combate, renderizado do modelo.
+- O retrato da ordem de combate e a faixa dos olhos (corte da ação lendária) vêm da arte enviada pelo Caio (`fontes/recebidos/retrato_tartaruga_dragao.png`). O retrato antigo, renderizado do modelo por `python3 fontes/blender/retrato_tartaruga.py`, ficou guardado em `fontes/retratos_antigos/tartaruga_dragao_v44.webp`.
 - Nadar dos heróis: `fontes/blender/heroi_v2.py` (`pose_swim`, `pose_swim_idle`). Os três scripts `*_v2_rig.py` gravam os clipes novos.
 - No jogo:
   - `public/js/sopro.js`: o vapor;
   - `Session.agua()` em `common.js`: nadar, boiar e o fundo;
   - a superfície com as ondas: `superficie()` em `navio.js` e `waterTop` em `cenario.js`.
 - No servidor: o fôlego (`folego`), o custo de nado em `costFrom` e o `fx` das áreas.
+
+## Tartaruga-dragão no combate (v46)
+
+**Retrato.** A ordem de combate usa a arte nova da tartaruga. O corte dos olhos da ação lendária também (`public/assets/olhos/Tartaruga_Dragao.webp`).
+
+**Ações lendárias** (3 usos por rodada; ela já entra no combate como lendária). No fim do turno de outra criatura, o mestre aceita a oferta e, na visão do monstro, toca em **⚜ ESCOLHER AÇÃO**:
+
+| Ação | Custo | O que faz |
+|---|---|---|
+| Ataque | 1 | um ataque de Garra ou de Cauda (o navio também pode ser o alvo) |
+| Mover | 1 | anda até o deslocamento inteiro (nadando, 15 m). Nadando, não provoca ataque de oportunidade |
+| Sopro de Vapor | 2 | o mesmo cone de 18 m do sopro, com a animação e o vapor. Use quando o sopro estiver recarregado |
+| Aura Fervente | 3 | emanação de 6 m até o início do próximo turno dela. Quem começar o turno ali faz TR Con CD 24 ou sofre 40 (9d8) de fogo; estar debaixo d'água não dá resistência |
+
+A **Aura Fervente** tem efeito próprio. Ao ligar, a tartaruga toca o `cast` e sai dela um anel quente que corre até a borda. Depois fica um disco de água fervendo, com ondas correndo para fora, borda acesa, ar tremendo na borda e brasas e vapor subindo. A área anda junto com a tartaruga e some sozinha no início do turno dela. Os testes de resistência continuam na mesa.
+
+**Nado sem penalidade.** Quem tem deslocamento de natação (a tartaruga, 15 m) nada sem pagar dobrado e sem ser atrasado pela água. O medidor mostra **NADANDO**. Os heróis, sem deslocamento de natação, continuam pagando dobrado (**NADANDO ×2**).
+
+**Mar fundo e o casco do navio.**
+- O mar em volta do navio tem 22,5 m de profundidade.
+- O casco é sólido até a quilha (cerca de 3,5 m abaixo da linha d'água). Na superfície, quem nada bate no costado.
+- Por baixo do navio a passagem é livre: mergulhando abaixo da quilha (uns 7 m, para a tartaruga, que é alta), ela atravessa por baixo de um lado para o outro. Embaixo do casco o teto é o fundo do navio, e não dá para subir à tona ali.
+
+**O navio como alvo (300 PV)**
+- Na visão de um monstro do mestre, no mapa do navio, **Atacar** (e Magia, e o ataque lendário) mostra o alvo **⚓ O navio**. O mestre confere o alcance.
+- Depois do ataque aparece um cartão para o mestre digitar o dano (**APLICAR**) ou **ERROU / NADA**.
+- Os jogadores veem uma faixa: **"⚓ O NAVIO SOFREU 37 DE DANO"**. Nunca veem o total nem o máximo.
+- Quando o navio passa de um nível, a faixa traz um aviso:
+
+  | PV | Aviso |
+  |---|---|
+  | 75% | o casco range: o navio está avariado |
+  | 50% | água entrando no porão: muito avariado |
+  | 25% | NÍVEL CRÍTICO: o navio pode afundar (repete a cada golpe a partir daqui) |
+  | 0 | O NAVIO ESTÁ AFUNDANDO |
+
+- Na tela do mestre, a barra **CONVÉS** mostra **⚓ PV/300**, com os botões **− Dano** (qualquer dano, de qualquer fonte) e **Reparar** (volta a 300).
+- O navio volta a 300 PV quando o mapa do navio é carregado de novo. O valor fica salvo em `data/navio.json`.
+
+**Arquivos:** `public/assets/lendarias.json` (ações), `public/js/aura.js` (efeito da aura), `public/js/navio-ui.js` (avisos e cartão do dano) e, no servidor, `danoNavio`, `seguirAura` e o fim da aura em `beginTurn`.
 
 ## O que ainda não existe
 
