@@ -1096,9 +1096,79 @@ Os conveses B e C ficam em outro lugar do mapa, embaixo do mar, porque o relevo 
 - `python3 fontes/blender/npcs_navio.py` (modelos dos marujos) e `python3 fontes/mapas/navio_npcs.py` (rotas, conferidas contra a colisão).
 - No jogo: `public/js/navio.js` (mar, balanço, conveses) e `public/js/canhao.js` (visão do canhão e o tiro). No servidor, as mensagens `canhao` e `passagem`.
 
+## Água: nadar, mergulhar e prender a respiração (v44)
+
+Vale em qualquer mapa com água funda: o mar do navio, o rio, as poças.
+
+**Nadar e boiar**
+- Quando a água passa da altura do pescoço, o herói **nada**. Ele boia com a cabeça fora d'água e sobe e desce com as ondas (no navio, com as ondas de verdade). Ninguém afunda sem parar.
+- Guy, Kaira e Ghult'ok ganharam dois clipes novos:
+  - `swim`: nado de peito. Os braços abrem e voltam ao peito, os joelhos dobram, e a pernada de sapo sai junto com os braços indo à frente. Depois vem o deslize. O corpo sobe a cada braçada, e a capa, a saia e o cabelo ondulam na água.
+  - `swim_idle`: boiando no lugar, com o corpo quase em pé. Os braços fazem um oito para sustentar, as pernas pedalam alternadas e a cabeça olha em volta.
+- No mar do navio a água ficou um pouco transparente olhando de cima: dá para ver o corpo de quem nada (e o casco) embaixo da superfície. De longe e em ângulo rasante ela continua opaca.
+- Quem não tem clipe de nado (Luna, Kaira com asas, outros monstros) boia em pé, como antes.
+
+**Mergulhar**
+- Na água funda aparecem os mesmos botões do voo, com o rótulo **NADANDO**:
+  - ▼ (ou **Shift**/**C**) mergulha;
+  - ▲ (ou **Espaço**) volta à tona.
+- O painel mostra a profundidade (**MERGULHO 3 m**). Ninguém passa do fundo.
+- Com a câmera debaixo d'água, a tela fica azul. Em 3ª pessoa, a câmera não atravessa a superfície: fica acima de quem nada e embaixo de quem mergulha.
+- **Custo no combate** (D&D 2024): nadar e mergulhar contam a distância em 3D. Quem não tem deslocamento de natação paga o dobro, como terreno difícil. Monstro com deslocamento de natação usa o dele: a tartaruga-dragão nada 15 m.
+
+**Fôlego (regra de Asfixia do D&D 2024)**
+- Com a cabeça debaixo d'água, o herói prende a respiração. A barra 🫧 no alto da tela mostra quanto resta.
+- Duração: 1 + modificador de Constituição minutos, no mínimo 30 s. O servidor lê a CON da ficha: CON 14 dá 3 minutos.
+- O fôlego corre assim:
+  - fora de combate, pelo relógio de verdade;
+  - em combate, 6 s (uma rodada) no fim de cada turno do herói.
+- **Sem fôlego**: ganha 1 nível de Exaustão no fim de cada turno (fora de combate, a cada 6 s). Cada nível dá −2 nos testes de d20 e −1,5 m de deslocamento, e o servidor já desconta o deslocamento. Exaustão 6 = morre afogado.
+- **Ao voltar à tona**: respira de novo, o fôlego enche e somem os níveis de Exaustão que vieram da asfixia.
+- **Regra da mesa: dano tira fôlego.** Cada vez que o herói perde PV na ficha com a cabeça debaixo d'água, perde 6 s de fôlego (uma rodada). Para mudar, inicie o servidor com `FOLEGO_DANO=12 npm start` (o número é em segundos).
+- O jogador vê os avisos na própria tela. O mestre vê os de todos (🫧). Em combate, eles também entram no registro.
+
+## Tartaruga-dragão (v44)
+
+Está em **Inimigos**: **Tartaruga-dragão**, Imensa (4 × 4 quadrados), com cerca de 10 m. O modelo veio do Tripo com 4,9 milhões de triângulos. Foi reduzido para 40 mil e ganhou esqueleto e animações por script.
+
+**Os números** (Livro dos Monstros 2024; a rolagem continua na mesa)
+- CA 20, 356 PV, anda 6 m, nada 15 m, anfíbia.
+- Multiataque: três Mordidas, e uma delas pode virar Cauda.
+- **Sopro de Vapor** (recarga 5–6): cone de 18 m, TR de Constituição CD 19. Falha: 56 (16d6) de fogo; sucesso: metade. Estar debaixo d'água não dá resistência.
+- Ela não tem ações lendárias no livro de 2024.
+
+**Animações**
+- `swim`: duas remadas de tartaruga marinha por ciclo, com as nadadeiras da frente "voando" na água. Na descida, a borda de ataque fica para baixo e a nadadeira varre para trás; na subida, ela gira e volta. As pontas chicoteiam atrasadas, o casco sobe a cada remada, as traseiras fazem de leme e a cauda ondula.
+- `swim_idle`: boiando com o casco fora d'água. Sobe e desce, balança, faz um oito curto com as nadadeiras, olha em volta e solta um bufo.
+- `idle` e `walk` (em terra): respira com o casco e rasteja empurrando com as duas nadadeiras da frente juntas.
+- `cast`, o Sopro de Vapor (2,8 s): recolhe o pescoço, incha e empina, firma as nadadeiras. Depois dispara a cabeça para a frente, escancara a boca e solta o vapor por mais de 1 s, varrendo o cone com o corpo tremendo.
+- `attack`: mordida, com bote e tranco. `hit`: dano.
+- `death`: debate-se, perde a força, vira de barriga para cima e afunda.
+
+**Usar o sopro**
+1. Na visão do monstro, abra **AÇÃO ▸ Magia** (ou **ÁREA DE MAGIA**, fora de combate).
+2. Escolha **ARMA DE SOPRO ▸ Sopro de Vapor**. O cone de 18 m já vem pronto.
+3. Aponte e confirme.
+
+Em todas as telas, inclusive na do mestre, a tartaruga toca o `cast`. Da boca dela sai um jato de vapor escaldante que enche o cone, com som de chiado e um ronco grave. Depois fica uma névoa quente que sobe e se desfaz.
+
+**Arquivos**
+- `python3 fontes/blender/tartaruga_1_reduzir.py`: importa o GLB recebido (`fontes/recebidos/tartaruga_dragao_recebido.glb`), reduz e salva `tartaruga_reduzida.blend`.
+- `python3 fontes/blender/tartaruga_2_rig.py`: esqueleto, pesos, os 8 clipes e o GLB do jogo.
+  - O esqueleto tem casco rígido num osso só, pelve, pescoço em 2 ossos, cabeça, mandíbula, nadadeiras em 3 segmentos de cada lado, traseiras em 3, cauda em 8 e `socket_mouth`, o ponto de onde sai o vapor.
+- `python3 fontes/blender/retrato_tartaruga.py`: o retrato da ordem de combate, renderizado do modelo.
+- Nadar dos heróis: `fontes/blender/heroi_v2.py` (`pose_swim`, `pose_swim_idle`). Os três scripts `*_v2_rig.py` gravam os clipes novos.
+- No jogo:
+  - `public/js/sopro.js`: o vapor;
+  - `Session.agua()` em `common.js`: nadar, boiar e o fundo;
+  - a superfície com as ondas: `superficie()` em `navio.js` e `waterTop` em `cenario.js`.
+- No servidor: o fôlego (`folego`), o custo de nado em `costFrom` e o `fx` das áreas.
+
 ## O que ainda não existe
 
 - As paredes só têm um visual (pedra). Os monstros são o dragão negro adulto e quatro esqueletos.
+- Na água, só Guy, Kaira (sem asas) e Ghult'ok têm animação de nado; os outros boiam em pé. A Luna não prende a respiração no app (o mestre controla). O fôlego é contado por herói, não por criatura: monstros que não respiram debaixo d'água ficam por conta do mestre.
+- No mapa do navio, o mar aberto é a faixa do convés principal (a parte de cima do mapa, até z = 65 unidades na vista do mestre); o resto do mapa são os conveses de baixo.
 - O ataque de oportunidade só avisa: o movimento de quem saiu não é interrompido, e o resultado continua na mesa.
 - Mapas com corredores de 1 ou 2 quadrados não comportam uma criatura 3 × 3. A colisão do dragão é um círculo, então ele passa raspando onde caberia de lado.
 - A vegetação é automática: ainda não dá para colocar ou tirar uma árvore específica.

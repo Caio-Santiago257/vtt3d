@@ -39,6 +39,13 @@ export const MONSTERS = [
   { id: 'Troll', nome: 'Troll Corrompido', url: '/assets/characters/troll/char_troll.glb', scale: M, size: 2 },
   // Luna: a mascote do grupo (golden retriever de armadura); a Kaira invoca. Andando, ela corre (galope).
   { id: 'Luna', nome: 'Luna', url: '/assets/characters/luna/char_luna.glb', scale: M, corre: true },
+  // Tartaruga-dragão: Imensa (4 quadrados), ~10 m; nada (swim/swim_idle), boia com o casco fora d'água (boia = quanto
+  // a origem do modelo fica abaixo da superfície, em m; fundo = água mínima para nadar) e solta um Sopro de Vapor
+  // (fontes/blender/tartaruga_*.py). Livro dos Monstros 2024: anda 6 m, nada 15 m; anfíbia.
+  { id: 'Tartaruga_Dragao', nome: 'Tartaruga-Dragão', url: '/assets/characters/tartaruga_dragao/char_tartaruga_dragao.glb', scale: M, size: 4,
+    nado: { boia: 1.45, fundo: 1.9 }, anfibio: true,
+    sopro: { nome: 'Sopro de Vapor', forma: 'cone', tam: 18, alcance: 0, fx: 'vapor', cor: 0x9fd6e6, recarga: '5–6',
+      efeito: 'TR Con CD 19 · falha: 56 (16d6) fogo · sucesso: metade · debaixo d\'água não dá resistência' } },
   { id: 'Skeleton_Warrior', nome: 'Esqueleto guerreiro' },
   { id: 'Skeleton_Minion', nome: 'Esqueleto lacaio' },
   { id: 'Skeleton_Rogue', nome: 'Esqueleto ladino' },
@@ -165,7 +172,16 @@ export async function makeCharacter(model) {
   play('Idle');
   mixer.update(Math.random() * 3); // dessincroniza os idles
   const corre = !!(MONSTERS.find((m) => m.id === model) || {}).corre;   // quadrúpede: anda correndo
-  return { obj, mixer, play, once, corre, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name) };
+  // nado: com os clipes swim/swim_idle, a origem do modelo vai para a superfície da água (o pescoço fica na linha
+  // d'água; ver fontes/blender/heroi_v2.py). pescoco = água mínima para nadar (abaixo disso, anda no fundo)
+  let nado = null;
+  if (find('swim')) {
+    const cat = findChar(model) || {}, nd = cat.nado || {};
+    obj.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(obj), alt = Math.max(0.5, box.max.y - box.min.y);
+    nado = { pescoco: nd.fundo !== undefined ? nd.fundo * M : alt * 0.8, boia: (nd.boia || 0) * M, altura: alt };
+  }
+  return { obj, mixer, play, once, corre, nado, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name) };
 }
 
 export async function makeProp(model) {
@@ -190,7 +206,8 @@ export function makeLabel(text, color = '#ffffff') {
 }
 
 // animação conforme o estado: no ar usa os clipes de voo, se o modelo tiver (o dragão tem); sem eles, paira parado
-export function animFor(c, air, moving) {
+export function animFor(c, air, moving, swim = false) {
+  if (swim && c.has('swim')) return moving ? 'swim' : 'swim_idle';   // nadando (heróis e a tartaruga-dragão)
   if (air) return c.has('Fly') ? (moving ? 'Fly' : 'Fly_Idle') : 'Idle';
   return moving ? (c.corre ? 'Running_A' : 'Walking_A') : 'Idle';
 }
@@ -495,6 +512,8 @@ export class Session {
       case 'deny': this.on.deny && this.on.deny(m.msg); break;
       case 'aoes': this.syncAoes(m.list); break;
       case 'fichas': this.fichas = m.fichas || {}; this.on.fichas && this.on.fichas(this.fichas); break;
+      case 'folego': this.folego = m.f || {}; this.on.folego && this.on.folego(this.folego); break;   // fôlego debaixo d'água (por herói)
+      case 'folego_aviso': this.on.folegoAviso && this.on.folegoAviso(m); break;
       case 'mesa': this.mesa = m; this.on.mesa && this.on.mesa(m); break;
       case 'rotas': this.rotas = m.list || []; this.on.rotas && this.on.rotas(this.rotas); break;
       case 'ping': this.on.ping && this.on.ping(m); break;
@@ -590,7 +609,7 @@ export class Session {
     e.size = size;
     e.radius = (data.kind === 'monster' ? (size > 1 ? size * 0.85 : 0.6) : data.kind === 'luz' ? 0.2 : propRadius(data.model)) * data.scale;
     // monstro andando (visão do monstro) desliza até a posição; o resto vai direto
-    if (fresh || !data.mv || this.topDown) { e.holder.position.set(data.x, this.baseAt(data.x, data.z, data.kind === 'monster' ? sizeOf(data.model) : 1) + (this.topDown ? 0 : data.y || 0), data.z); e.holder.rotation.y = data.ry; }
+    if (fresh || !data.mv || this.topDown) { e.holder.position.set(data.x, this.baseAt(data.x, data.z, data.kind === 'monster' ? sizeOf(data.model) : 1, e.char) + (this.topDown ? 0 : data.y || 0), data.z); e.holder.rotation.y = data.ry; }
     e.holder.scale.setScalar(data.scale);
     // fonte de luz apagada: some a chama e o brilho (a peça continua)
     if (data.kind === 'luz') e.holder.traverse((o) => { if (o.isSprite || (o.material && (o.material.blending === THREE.AdditiveBlending || o.material.isShaderMaterial))) o.visible = data.aceso !== false; });
@@ -668,11 +687,13 @@ export class Session {
         h.position.x += (e.data.x - h.position.x) * k; h.position.z += (e.data.z - h.position.z) * k;
         let dr = e.data.ry - h.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.rotation.y += dr * k;
       }
-      const gy = this.baseAt(h.position.x, h.position.z, e.size || 1);
-      if (e.data.kind === 'monster') h.position.y += (gy + (this.topDown ? 0 : alt) - h.position.y) * k;
+      const ag = this.agua(h.position.x, h.position.z, e.char, e.size || 1), gy = ag.base;
+      // mergulhando: não passa do fundo
+      const altE = ag.nada ? Math.max(alt, ag.fundo + 0.3 - gy) : alt;
+      if (e.data.kind === 'monster') h.position.y += (gy + (this.topDown ? 0 : altE) - h.position.y) * k;
       if (e.data.kind === 'monster') updateAirMark(e, this.scene, h.position.x, h.position.z, alt, this.topDown, e.size || 1, gy);
       if (e.char) {
-        if (e.data.kind === 'monster') e.char.play(animFor(e.char, alt > 0.15, !!e.data.mv));
+        if (e.data.kind === 'monster') e.char.play(animFor(e.char, alt > 0.15, !!e.data.mv, ag.nada && alt < 0.15));
         e.char.mixer.update(dt);
       }
     }
@@ -683,7 +704,9 @@ export class Session {
       if (nav) h.visible = nav.nivelDe(h.position.x, h.position.z) === nav.nivel;
       h.position.x += (p.data.x - h.position.x) * k;
       h.position.z += (p.data.z - h.position.z) * k;
-      const alt = p.data.y || 0, gy = this.baseAt(h.position.x, h.position.z, 1);
+      const cP = p.form ? p.form.char || p.char : p.char;
+      const ag = this.agua(h.position.x, h.position.z, cP, 1), gy = ag.base;
+      const alt = ag.nada ? Math.max(p.data.y || 0, ag.fundo + 0.3 - gy) : p.data.y || 0;
       h.position.y += (gy + (this.topDown ? 0 : alt + (alt > 0.15 ? Math.sin(performance.now() / 400 + p.data.id) * 0.08 : 0)) - h.position.y) * k;
       updateAirMark(p, this.scene, h.position.x, h.position.z, alt, this.topDown, 1, gy);
       let dr = p.data.ry - h.rotation.y;
@@ -692,7 +715,7 @@ export class Session {
       if (p.char) {
         const air = alt > 0.15;   // na visão de cima do mestre o token não sobe, mas as asas aparecem igual
         const c = p.form ? p.form.update(dt, !!p.data.rev && air) : p.char;
-        c.play(animFor(c, air, !!p.data.mv)); c.mixer.update(dt * (p.form ? p.form.timeScale : 1));
+        c.play(animFor(c, air, !!p.data.mv, ag.nada && !air)); c.mixer.update(dt * (p.form ? p.form.timeScale : 1));
       }
     }
     this.updateAoes(dt);
@@ -834,7 +857,20 @@ export class Session {
     }
     for (const m of this._hitRings) if (m.visible) m.material.opacity = 0.65 + 0.35 * Math.sin(t * 6);
   }
-  baseAt(x, z, size = 1) { return this.world && this.world.standAt ? this.world.standAt(x, z, size) : 0; }
+  baseAt(x, z, size = 1, c = null) { return this.agua(x, z, c, size).base; }
+  // água num ponto, para uma criatura: nada = está nadando (água funda); base = altura da origem do modelo (no fundo,
+  // ou boiando: quem tem clipe de nado fica com o pescoço na superfície; quem não tem boia em pé, como antes);
+  // top = superfície (com as ondas, no navio); fundo = chão debaixo d'água
+  agua(x, z, c = null, size = 1) {
+    const w = this.world;
+    if (!w || !w.standAt) return { nada: false, base: 0, top: -Infinity, fundo: 0 };
+    const g = w.groundAt(x, z), wl = w.waterAt(x, z);
+    if (!(wl > -900) || wl <= g + 0.02) return { nada: false, base: g, top: -Infinity, fundo: g };
+    const top = w.waterTop ? w.waterTop(x, z) : wl;
+    if (c && c.nado) return top - g > c.nado.pescoco ? { nada: true, base: top - c.nado.boia, top, fundo: g } : { nada: false, base: g, top, fundo: g };
+    const deep = 1.85 * size;
+    return top - g > deep ? { nada: true, semClipe: true, base: top - deep, top, fundo: g } : { nada: false, base: g, top, fundo: g };
+  }
 
   collide(pos, radius = 0.45, skip = 0, y = 0) {
     if (!this.world) return;

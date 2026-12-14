@@ -13,6 +13,7 @@ import { ACTIONS, SLOT_NOME, M2U, fmtM, logText, TurnOrder, banner, toast, chime
 import { FichaLuna, LUNA, fxInvocar, tickFx } from './luna.js';
 import { sbreak, cutin } from './lendaria.js';
 import { CanhaoTool, disparo, tickCanhao, textoDisparo } from './canhao.js';
+import { soproDaArea, tickSopro } from './sopro.js';
 
 const $ = (id) => document.getElementById(id);
 const mobile = matchMedia('(pointer: coarse)').matches;
@@ -363,6 +364,9 @@ function entrar() {
       oa: offerOpportunity,
       fx(m) { if (m.tipo === 'invocar') { fxInvocar(scene, m.x, groundY(m.x, m.z), m.z); if (!COMP && m.por) toast(`${m.por} invocou a Luna!`, 'vez'); } },
       deny(msg) { toast(msg, 'neg'); },
+      aoeNew(a) { soproDaArea(session, scene, a, { key: myKey(), char: selfC() }, () => camera.position); },
+      folego() { atualizaFolego(); },
+      folegoAviso(m) { const d = myData(); if (!POSSESS && d && d.hero === m.hero) toast(m.msg, m.nivel === 'perigo' ? 'neg' : m.nivel === 'alerta' ? 'vez' : ''); },
       atmos: atmosfera,
       players: () => { updateRevBtn(); updateLunaBtns(); },
       combat: onCombat,
@@ -409,16 +413,49 @@ function holdButton(el, on) {
 holdButton($('voo-sobe'), (v) => { flyUp = v; });
 holdButton($('voo-desce'), (v) => { flyDown = v; });
 let flyShown = null, flyTxt = '';
-function updateFlyPad(canFly) {
+let swimShown = false;
+function updateFlyPad(canFly, swim = false) {
   if (canFly !== flyShown) {
-    flyShown = canFly; $('voo').hidden = !canFly;
+    flyShown = canFly;
     if (canFly && joined) toast(`Você pode voar (${fmtM(flySpeed())}). ${POSSESS ? 'Espaço sobe, Shift desce.' : 'Segure ▲ para subir e ▼ para descer.'}`);
   }
+  if (swim !== swimShown) {
+    swimShown = swim;
+    if (swim && joined) toast(POSSESS ? 'Nadando. Espaço sobe, Shift mergulha.' : 'Nadando! Segure ▼ para mergulhar e ▲ para voltar à tona.');
+  }
+  const on = canFly || swim;
+  if ($('voo').hidden === on) $('voo').hidden = !on;
   document.body.classList.toggle('em-combate', !!(session && session.combat.active));
-  if (!canFly) return;
-  const t = fmtM(Math.round(posY / M2U * 2) / 2);
-  if (t !== flyTxt) { flyTxt = t; $('voo-alt').textContent = t; }
+  if (!on) return;
+  const fundo = posY < -0.05;
+  const t = (fundo ? 'FUNDO|' : posY > 0.05 || !swim ? 'ALTURA|' : 'NADANDO|') + fmtM(Math.round(Math.abs(posY) / M2U * 2) / 2);
+  if (t !== flyTxt) { flyTxt = t; const [rot, v] = t.split('|'); $('voo-rot').textContent = rot === 'FUNDO' ? 'MERGULHO' : rot; $('voo-alt').textContent = rot === 'NADANDO' ? 'na superfície' : v; }
   $('voo').classList.toggle('no-ar', inAir());
+  $('voo').classList.toggle('nadando', swim && !inAir());
+}
+// ---- água: olhos, cabeça e fôlego
+let submerso = false;
+const selfC = () => (selfForm && selfForm.char) || selfChar;
+// altura dos olhos: nadando (com clipe de nado), a origem do modelo é o pescoço na linha d'água
+// (monstro que boia, como a tartaruga: a cabeça fica um pouco acima da linha d'água)
+const olhoNado = (c) => (c.nado.boia > 0 ? c.nado.boia + 0.8 : c.nado.altura * 0.13);
+const olhoY = () => { const c = selfC(); return standY + posY + (aguaAqui.nada && c && c.nado ? olhoNado(c) : EYE); };
+const cabecaY = olhoY;
+const aguaTopo = (x, z) => { const a = session.agua(x, z); return a.top; };
+let folegoTxt = '';
+function atualizaFolego() {
+  const d = myData(), F = !POSSESS && d && session && session.folego ? session.folego[d.hero] : null;
+  const show = !!(F && (F.sub || F.exaust > 0));
+  const el = $('folego'); if (el.hidden === show) el.hidden = !show;
+  if (!show) return;
+  const k = F.max > 0 ? Math.max(0, F.resta) / F.max : 0;
+  const s = Math.max(0, Math.round(F.resta));
+  const txt = `${k.toFixed(3)}|${s}|${F.exaust}`;
+  if (txt === folegoTxt) return; folegoTxt = txt;
+  $('folego-barra').style.width = (k * 100).toFixed(1) + '%';
+  $('folego-t').textContent = s > 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'SEM AR';
+  $('folego-ex').textContent = F.exaust ? `Exaustão ${F.exaust}` : '';
+  el.classList.toggle('pouco', k < 0.25); el.classList.toggle('sem-ar', s <= 0);
 }
 // sair da visão do monstro: avisa a tela do mestre (que abriu esta numa moldura) para fazer a transição de volta
 function sair() {
@@ -440,10 +477,14 @@ const meItem = () => C().list.find((x) => (POSSESS ? x.kind === 'monster' && x.r
 const myCid = () => { const it = session && meItem(); return it ? it.cid : -1; };
 const inFight = () => !!(session && C().active && meItem());
 const myTurn = () => inFight() && C().cur && C().cur.cid === myCid();
-const budgetNow = () => (C().cur ? (inAir() || flyUp ? C().cur.fbudget || 0 : C().cur.budget) : 0);
+// nadando: deslocamento de natação (monstro que nada) ou o normal pagando o dobro (quem não tem natação)
+let aguaAqui = { nada: false, base: 0, top: -Infinity, fundo: 0 };
+const nadandoAgora = () => aguaAqui.nada && posY <= 0.05;
+const budgetNow = () => (C().cur ? (nadandoAgora() ? C().cur.nbudget ?? C().cur.budget : inAir() || flyUp ? C().cur.fbudget || 0 : C().cur.budget) : 0);
 const remaining = () => (myTurn() ? Math.max(0, budgetNow() - turnUsed) : 0);
 // custo em metros do início do turno até um ponto, em linha reta (terreno difícil conta dobrado; no ar, distância 3D)
-function costFrom(sx, sy, sz, x, y, z) {
+function costFrom(sx, sy, sz, x, y, z, nmul = 0) {
+  if (nmul) return Math.hypot(x - sx, z - sz, y - sy) * nmul / M2U;   // nadando: distância 3D (o mergulho conta)
   const air = sy > 0.05 || y > 0.05;
   const d = Math.hypot(x - sx, z - sz, air ? y - sy : 0);
   if (air || d < 0.01 || !session.world) return d / M2U;
@@ -707,14 +748,15 @@ const areaTool = new AreaTool({
     $('tatico').hidden = true;
     if (summonFrom !== null) { confirmSummon(a, hit); return; }
     const by = POSSESS ? (session.ents.get(POSSESS) ? (meItem() || {}).name || 'Monstro' : 'Monstro') : undefined;
-    session.send({ t: 'aoe', area: { ...a, y: groundY(a.ox, a.oz) }, por: by });
+    session.send({ t: 'aoe', area: { ...a, y: groundY(a.ox, a.oz), fx: castFx }, por: by }); castFx = '';
     if (areaFrom) declare(areaFrom.slot, areaFrom.a, 0); else { if (castSlot) ficha.gastar(castSlot); castSpell = ''; castSlot = 0; }
     toast(`${a.nome || SHAPES[a.forma].nome}: área enviada ao mestre` + (hit.length ? ` · ${hit.length} na área` : ''));
     areaFrom = null;
   },
-  onCancel: () => { castSpell = ''; castSlot = 0; $('tatico').hidden = true; if (summonFrom !== null) { const f = summonFrom; summonFrom = null; if (f) { buildMenu(); openSub(f.slot); } return; } if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
+  onCancel: () => { castSpell = ''; castSlot = 0; castFx = ''; $('tatico').hidden = true; if (summonFrom !== null) { const f = summonFrom; summonFrom = null; if (f) { buildMenu(); openSub(f.slot); } return; } if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
 });
 let areaFrom = null;   // {slot, a} quando a magia veio do menu de combate
+let castFx = '';      // efeito especial da área (sopro de vapor)
 
 // ---------------------------------------------------------------- Luna (a mascote): invocar, abrir a visão dela, ficha
 let summonFrom = null;   // null = não está invocando; false = fora de combate; {slot, a} = ação bônus
@@ -889,6 +931,12 @@ function openArea(from) {
   };
   const sec = (t) => { const p = document.createElement('div'); p.className = 'ae-sec'; p.textContent = t; body.appendChild(p); const g = document.createElement('div'); g.className = 'ae-lista'; body.appendChild(g); return g; };
   const temF = !POSSESS && myData() && temFicha(myData().hero);
+  // arma de sopro do monstro (visão do monstro): a área já vem pronta e, confirmada, ele sopra
+  const ePos = POSSESS && session.ents.get(POSSESS), catM = ePos && MONSTERS.find((x) => x.id === ePos.data.model);
+  if (catM && catM.sopro && (!areaFrom || areaFrom.slot === 'action')) {
+    const S = catM.sopro, g = sec('ARMA DE SOPRO · RECARGA ' + (S.recarga || '5–6'));
+    g.appendChild(opt(SHAPES[S.forma].icone, S.nome, fmtArea(S) + (S.efeito ? ' · ' + S.efeito : ''), () => { castSpell = S.nome; castSlot = 0; castFx = S.fx || ''; beginArea({ ...S }); }));
+  }
   if (areaFrom) {
     const g = sec(temF ? 'ITEM MÁGICO OU OUTRA FONTE · SEM ÁREA' : 'SEM ÁREA');
     g.appendChild(opt('◇', temF ? 'Item mágico (alvo único)' : 'Alvo único', temF ? 'Poção, varinha, pergaminho… (não gasta espaço)' : 'Escolher uma criatura (sem área)', () => { closeArea(); const f = areaFrom; areaFrom = null; castSlot = 0; openTargets(f.slot, f.a); }, 'unico'));
@@ -1100,7 +1148,7 @@ function thirdPerson(bob) {
   const k = SIZE > 1 ? SIZE * 1.15 : small, D = 4.4 * k, SH = SIZE > 1 ? 0 : 1.05 * k;
   pitch = Math.max(-0.95, Math.min(0.3, pitch));
   // o alvo da câmera acompanha a altura do voo (antes ficava preso no chão)
-  camT.set(pos.x, (SIZE > 1 ? 1.7 * k : 1.55 * k) + standY + posY - (inAir() ? 0 : sink) + bob, pos.z);
+  camT.set(pos.x, (nadandoAgora() || posY < 0 ? olhoY() + 0.25 * k : (SIZE > 1 ? 1.7 * k : 1.55 * k) + standY + posY - (inAir() ? 0 : sink)) + bob, pos.z);
   const cp = Math.cos(pitch), fx = -Math.sin(yaw) * cp, fy = Math.sin(pitch), fz = -Math.cos(yaw) * cp;
   camP.set(camT.x - fx * D + Math.cos(yaw) * SH, camT.y - fy * D + 0.45, camT.z - fz * D - Math.sin(yaw) * SH);
   let tmin = 1;
@@ -1116,7 +1164,12 @@ function thirdPerson(bob) {
     const full = camP.distanceTo(camT), k = Math.max(0.12, (tmin * full - 0.55) / full);
     camP.lerpVectors(camT, camP, k);
   }
-  camP.y = Math.max(0.5, camP.y);
+  // na água a câmera não cruza a superfície: nadando por cima ela fica acima das ondas; mergulhado, fica embaixo
+  if (aguaAqui.nada && posY <= 0.05) {
+    const top = session.agua(camP.x, camP.z).top;
+    if (posY > -0.6) camP.y = Math.max(camP.y, top + 0.45);
+    else camP.y = Math.min(camP.y, top - 0.35);
+  } else camP.y = Math.max(0.5, camP.y);
   camera.position.copy(camP);
   camera.rotation.set(pitch, yaw, 0);
   selfHolder.visible = camP.distanceTo(camT) > 1.1 * (SIZE > 1 ? SIZE : 1);
@@ -1142,11 +1195,16 @@ function frame() {
     if (areaTool.busy || regua.busy || canhaoTool.busy || ficha.isOpen || fichaLuna.isOpen || cobre) { mx = my = 0; flyUp = flyDown = false; }   // posicionando a área: o personagem fica parado
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
-    // voo: espaço / botão ▲ sobe; shift, C ou botão ▼ desce
+    // voo: espaço / botão ▲ sobe; shift, C ou botão ▼ desce. Na água funda os mesmos controles mergulham e sobem.
     const canFly = flySpeed() > 0;
+    aguaAqui = session.agua(pos.x, pos.z, selfC(), SIZE);
+    const swim = aguaAqui.nada;
     if (!canFly && posY > 0) posY = 0;
-    const vy = canFly && !areaTool.busy && !regua.busy ? ((keys.has('Space') || flyUp ? 1 : 0) - (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyC') || flyDown ? 1 : 0)) : 0;
-    const climbs = (vy > 0 && posY < MAX_ALT) || (vy < 0 && posY > 0);
+    if (!swim && posY < 0) posY = 0;   // saiu da água: fica de pé no chão
+    const minY = swim ? Math.min(0, aguaAqui.fundo + 0.3 - aguaAqui.base) : 0, maxY = canFly ? MAX_ALT : 0;
+    if (posY < minY) posY = minY;
+    const vy = (canFly || swim) && !areaTool.busy && !regua.busy ? ((keys.has('Space') || flyUp ? 1 : 0) - (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyC') || flyDown ? 1 : 0)) : 0;
+    const climbs = (vy > 0 && posY < maxY) || (vy < 0 && posY > minY);
     const wants = (len > 0.08 || climbs) && (!session.frozen || (!!POSSESS && !COMP));
     // em combate só se anda no próprio turno, e até acabar o deslocamento
     const fight = inFight(), turn = myTurn();
@@ -1157,27 +1215,28 @@ function frame() {
       // frente = -Z da câmera; direita = +X
       const dx = len > 0.08 ? -sin * my + cos * mx : 0, dz = len > 0.08 ? -cos * my - sin * mx : 0;
       if (len > 0.08) face = Math.atan2(dx, dz);
-      const VS = SPEED * 0.75 * (climbs ? vy : 0);
+      const VS = SPEED * (swim && posY <= 0.05 ? 0.45 : 0.75) * (climbs ? vy : 0);   // mergulhar é mais lento que voar
       // em passos curtos, para não atravessar parede quando o aparelho engasga
       const slow = session.world ? session.world.terrain.slowAt(pos.x, pos.z) : 1; // água e lama atrasam
       for (let left = dt * slow; left > 0; left -= 0.04) {
         const step = Math.min(left, 0.04), px = pos.x, pz = pos.z, py = posY;
         pos.x += dx * SPEED * step;
         pos.z += dz * SPEED * step;
-        posY = Math.max(0, Math.min(MAX_ALT, posY + VS * step / (posY > 0.05 || VS > 0 ? 1 : slow)));
+        posY = Math.max(minY, Math.min(maxY, posY + VS * step / (posY > 0.05 || VS > 0 || swim ? 1 : slow)));
         session.collide(pos, BODY_R, POSSESS, posY);
         if (turn) {
           // círculo de movimento: o gasto é a distância do ponto onde o turno começou (não o caminho andado).
           // Passando da borda, o personagem desliza ao longo dela (a posição é puxada de volta para o círculo).
           const cur = session.combat.cur, sy = cur.sy || 0;
-          const air = py > 0.05 || posY > 0.05 || sy > 0.05;
-          const budget = air ? cur.fbudget || 0 : cur.budget;
-          const used = costFrom(cur.sx, sy, cur.sz, pos.x, posY, pos.z);
+          const nd = swim && posY <= 0.05 ? cur.nmul || 2 : 0;
+          const air = !nd && (py > 0.05 || posY > 0.05 || sy > 0.05);
+          const budget = nd ? cur.nbudget ?? cur.budget : air ? cur.fbudget || 0 : cur.budget;
+          const used = costFrom(cur.sx, sy, cur.sz, pos.x, posY, pos.z, nd);
           if (used > budget && used > turnUsed + 1e-4) {
             let lo = 0, hi = 1;   // quanto do vetor início -> posição cabe no círculo (busca binária: o terreno difícil deforma o círculo)
             for (let i = 0; i < 14; i++) {
               const k = (lo + hi) / 2;
-              if (costFrom(cur.sx, sy, cur.sz, cur.sx + (pos.x - cur.sx) * k, sy + (posY - sy) * k, cur.sz + (pos.z - cur.sz) * k) <= budget) lo = k; else hi = k;
+              if (costFrom(cur.sx, sy, cur.sz, cur.sx + (pos.x - cur.sx) * k, sy + (posY - sy) * k, cur.sz + (pos.z - cur.sz) * k, nd) <= budget) lo = k; else hi = k;
             }
             pos.x = cur.sx + (pos.x - cur.sx) * lo; pos.z = cur.sz + (pos.z - cur.sz) * lo; posY = sy + (posY - sy) * lo;
             turnUsed = Math.max(turnUsed, budget); break;
@@ -1188,8 +1247,9 @@ function frame() {
     }
     const bob = moving ? Math.sin(performance.now() / 110) * 0.035 : 0;
     // mapa com relevo: fica de pé na altura do chão (ou boiando na água funda); mapa plano: afunda um pouco na água
-    standY += ((session.world && session.world.standAt ? session.world.standAt(pos.x, pos.z, SIZE) : 0) - standY) * Math.min(1, dt * 10);
-    const wade = session.world && !session.world.cenario && session.world.terrain.charAt(pos.x, pos.z) === 'a' ? 0.3 : 0;
+    aguaAqui = session.agua(pos.x, pos.z, selfC(), SIZE);
+    standY += (aguaAqui.base - standY) * Math.min(1, dt * 10);
+    const wade = !aguaAqui.nada && session.world && !session.world.cenario && session.world.terrain.charAt(pos.x, pos.z) === 'a' ? 0.3 : 0;
     sink += (wade - sink) * Math.min(1, dt * 5);
     const third = view() === '3p';
     $('vista').textContent = third ? '1ª PESSOA' : '3ª PESSOA';
@@ -1197,7 +1257,7 @@ function frame() {
     if (third) thirdPerson(bob * 0.5);
     else {
       const fwd = SIZE > 1 ? SIZE * 1.3 : 0; // a cabeça do dragão fica bem à frente do centro
-      camera.position.set(pos.x - Math.sin(yaw) * fwd, EYE + standY + posY + bob - sink, pos.z - Math.cos(yaw) * fwd); camera.rotation.set(pitch, yaw, 0); selfHolder.visible = false;
+      camera.position.set(pos.x - Math.sin(yaw) * fwd, olhoY() + bob - sink, pos.z - Math.cos(yaw) * fwd); camera.rotation.set(pitch, yaw, 0); selfHolder.visible = false;
     }
     const tact = canhaoTool.apply(dt) || areaTool.apply(dt) || regua.apply(dt);
     if (tact) selfHolder.visible = true;
@@ -1205,18 +1265,23 @@ function frame() {
     // navio: o balanço some na visão tática (o mapa fica parado para medir e mirar)
     if (session.world && session.world.navio && !canhaoTool.busy) session.world.navio.setBalanco(1 - tactK);
     tickCanhao(dt);
+    tickSopro(dt);
     // o personagem vira na direção em que anda
     let dr = face - selfHolder.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
     selfHolder.rotation.y += dr * Math.min(1, dt * 12);
     const hover = inAir() && !(selfChar && selfChar.has('Fly')) ? Math.sin(performance.now() / 400) * 0.08 : 0; // quem não tem asas paira
-    selfHolder.position.set(pos.x, standY + (inAir() ? posY + hover : -sink * 0.8), pos.z);
+    selfHolder.position.set(pos.x, standY + (inAir() ? posY + hover : swim ? posY : -sink * 0.8), pos.z);
     if (selfChar) {
       const d = myData();
       const c = selfForm ? selfForm.update(dt, !!(d && d.rev) && inAir()) : selfChar;
-      c.play(animFor(c, inAir(), moving && len > 0.08)); c.mixer.update(dt * (selfForm ? selfForm.timeScale : 1));
+      c.play(animFor(c, inAir(), moving && len > 0.08, swim && !inAir())); c.mixer.update(dt * (selfForm ? selfForm.timeScale : 1));
     }
     updateAirMark(selfAir, scene, pos.x, pos.z, posY, false, SIZE, standY);
-    updateFlyPad(canFly);
+    updateFlyPad(canFly, swim);
+    // debaixo d'água: a cabeça abaixo da onda (prende a respiração) e a câmera abaixo dela (a tela fica azul)
+    submerso = swim && cabecaY() < aguaAqui.top - 0.05;
+    document.body.classList.toggle('submerso', !!(session.world && camera.position.y < aguaTopo(camera.position.x, camera.position.z) - 0.05));
+    atualizaFolego();
     const showArea = !COMP && !inFight() && !areaTool.busy && !regua.busy;   // fora de combate: botão para medir/lançar área; em combate vem pelo menu de magia
     if ($('btn-area').hidden === showArea) $('btn-area').hidden = !showArea;
     // em 3ª pessoa a tocha vai junto da câmera (luz de quem olha), para não estourar o personagem de perto
@@ -1236,9 +1301,10 @@ function frame() {
       sendTimer = 0.1;
       // o modelo olha para +Z; a câmera olha para -Z
       const ry = third ? selfHolder.rotation.y : yaw + Math.PI;
-      const s = `${pos.x.toFixed(2)},${pos.z.toFixed(2)},${posY.toFixed(2)},${ry.toFixed(2)},${moving ? 1 : 0}`;
+      const nd = swim && posY <= 0.05 ? 1 : 0, sub = submerso ? 1 : 0;
+      const s = `${pos.x.toFixed(2)},${pos.z.toFixed(2)},${posY.toFixed(2)},${ry.toFixed(2)},${moving ? 1 : 0},${nd},${sub}`;
       const mv = moving && len > 0.08 ? 1 : 0; // subir/descer parado não é "andar" (o modelo bate asas no lugar)
-      if (s !== last) { last = s; session.send(POSSESS ? { t: 'pmove', id: POSSESS, x: pos.x, z: pos.z, y: posY, ry, mv } : { t: 'move', x: pos.x, z: pos.z, y: posY, ry, mv }); }
+      if (s !== last) { last = s; session.send(POSSESS ? { t: 'pmove', id: POSSESS, x: pos.x, z: pos.z, y: posY, ry, mv, nd } : { t: 'move', x: pos.x, z: pos.z, y: posY, ry, mv, nd, sub }); }
     }
     if (POSSESS) { const e = session.ents.get(POSSESS); if (e) { e.hidden = true; e.holder.position.set(pos.x, posY, pos.z); } }
     session.update(dt, pos);

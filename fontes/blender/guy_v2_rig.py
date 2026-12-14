@@ -133,6 +133,7 @@ def animar(arm):
     H.gravar(arm, 'attack', G.pose_attack, 26, loop=False)
     H.gravar(arm, 'hit', G.pose_hit, 18, loop=False)
     H.gravar(arm, 'death', G.pose_death, 46, loop=False)
+    H.gravar_nado(arm, E, J)                     # v44: nadando e boiando
 
 def main(qa=False):
     obj = H.importar(SRC, 'guy')

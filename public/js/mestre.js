@@ -12,6 +12,7 @@ import { M2U, fmtM, logText, TurnOrder, banner, toast, chime, makeRangeRing, set
 import { sbreak, cutin } from './lendaria.js';
 import { LUNA, fxInvocar, tickFx } from './luna.js';
 import { disparo, tickCanhao, textoDisparo } from './canhao.js';
+import { soproDaArea, tickSopro } from './sopro.js';
 
 const $ = (id) => document.getElementById(id);
 const SIDE = 300;
@@ -90,7 +91,9 @@ const session = new Session({
     },
     spawn(s) { spawnMark.position.set(s.x, 4.2, s.z); },
     aoes() { renderAreaCards(); },
-    aoeNew(a) { onNewArea(a); },
+    aoeNew(a) { onNewArea(a); if (soproDaArea(session, scene, a)) toast('Sopro de Vapor! (TR Con CD 19 · 56 (16d6) fogo, metade no sucesso)'); },
+    // fôlego dos heróis debaixo d'água: o mestre vê todos os avisos
+    folegoAviso(m) { toast(`🫧 ${m.hero}: ${m.msg}`); },
     terrain(t) { cells = t.cells.split(''); $('clima').value = t.biome; },
     players(list) {
       $('jogadores').innerHTML = '';
@@ -785,6 +788,7 @@ function frame() {
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
   session.update(dt, null);
   tickCanhao(dt);
+  tickSopro(dt);
   tickFx(dt);
   tickLuzes(performance.now() / 1000);
   atualizaLuzGM(dt);

@@ -239,6 +239,8 @@ export async function buildCenario(map, { topDown = false } = {}) {
   const pondAt = (x, z) => { for (const p of pocas) { const dx = x - p[0], dz = z - p[1]; if (dx * dx + dz * dz < p[2] * p[2]) return p[3]; } return -999; };
   const waterAt = pocas ? pondAt : (x, z) => (inLab(x, z) ? D.agua.lab : D.agua.rio);
   // onde a criatura fica de pé: no chão, ou boiando com o peito para fora quando a água é funda (size = quadrados)
+  // superfície da água com as ondas (no navio, o mar mexe; nos outros mapas é o nível parado)
+  let waterTop = waterAt;
   const standAt = (x, z, size = 1) => {
     const g = groundAt(x, z), wl = waterAt(x, z), deep = 1.85 * size;
     return wl - g > deep ? wl - deep : g;
@@ -482,6 +484,7 @@ diffuseColor.rgb *= col;`);
 
   // ---- navio: o mar, o balanço e os conveses (o céu entra no mundo de fora, que balança ao contrário)
   const nav = NAV ? criarNavio(D, { group, gltfScene: gltf ? gltf.scene : null, T, base }) : null;
+  if (nav) waterTop = (x, z) => { const wl = waterAt(x, z); return wl < -900 ? wl : nav.superficie(x, z); };
   if (nav) nav.externo.add(backdrop);
 
   // ---- vida do mapa: gaivotas voando em volta, fumaça das chaminés, névoa da cascata
@@ -537,6 +540,6 @@ diffuseColor.rgb *= col;`);
   };
   // telhados: o jogador os esconde na visão tática (olhando de cima)
   const setTelhados = (v) => { for (const o of telhados) o.visible = v && !topDown; };
-  return { group, segments, doors: [], terrain, cenario: map.cenario, groundAt, standAt, waterAt, backdrop, bounds: { w: W, h: Hh },
+  return { group, segments, doors: [], terrain, cenario: map.cenario, groundAt, standAt, waterAt, waterTop: (x, z) => waterTop(x, z), backdrop, bounds: { w: W, h: Hh },
     setHora, setTelhados, temTelhados: telhados.length > 0, luar: CEU ? CEU.luar || 0 : 0, ceuAberto: !!CEU, npcSpec, navio: nav, ceuRaio: CEU ? CEU.raio || 360 : 0 };
 }

@@ -49,6 +49,7 @@ export const ACTIONS = {
 export const SLOT_NOME = { action: 'Ação', bonus: 'Ação bônus', reaction: 'Reação', end: 'Fim do turno' };
 export function logText(e) {
   if (e.slot === 'end') return `${e.who} encerrou o turno`;
+  if (e.id === 'folego') return `🫧 ${e.who} ${e.nota}`;   // fôlego debaixo d'água (servidor)
   if (e.slot === 'lend') return e.id === 'lend_inicio' ? `⚜ ${e.who} vai usar uma AÇÃO LENDÁRIA` : e.id === 'lend_fim' ? `⚜ ${e.who} concluiu a ação lendária`
     : `⚜ ${e.who} ▸ ação lendária: ${e.spell}${e.nota ? ' · ' + e.nota : ''}`;
   const a = (ACTIONS[e.slot] || []).find((x) => x.id === e.id);
@@ -122,6 +123,7 @@ const ART = {
   Kobold: '/assets/retratos/kobold.webp',
   Troll: '/assets/retratos/troll.webp',
   Luna: '/assets/retratos/luna.webp',
+  Tartaruga_Dragao: '/assets/retratos/tartaruga_dragao.webp',
 };
 export const hasArt = (model) => !!ART[model];
 export function setPortrait(img, model) {

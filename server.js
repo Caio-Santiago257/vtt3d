@@ -561,6 +561,81 @@ function saveFicha(hero) {
     catch (e) { console.error('Não consegui salvar a ficha de ' + hero + ':', e.message); }
   }, 300);
 }
+// ---- fôlego debaixo d'água (D&D 2024, Asfixia): prende a respiração por 1 + modificador de Constituição minutos
+// (mínimo 30 s). Sem fôlego, ganha 1 nível de Exaustão no fim de cada turno dele (fora de combate: a cada 6 s);
+// quando volta a respirar, perde os níveis que ganhou assim. Regra da mesa: cada vez que toma dano debaixo d'água
+// perde FOLEGO_DANO segundos de fôlego (padrão 6 s = 1 rodada). Em combate o fôlego anda 6 s no fim de cada turno
+// do herói; fora de combate, 1 s por segundo. Quem está debaixo d'água é o cliente que diz (cabeça abaixo da onda).
+const FOLEGO_DANO = Number(process.env.FOLEGO_DANO) || 6;
+const folego = {};   // por herói: { max, resta, exaust, sub, semAr }
+const conMod = (hero) => { const f = fichas[hero]; return f && f.atr ? Math.floor((f.atr.con - 10) / 2) : 0; };
+const folegoMax = (hero) => Math.max(30, 60 * (1 + conMod(hero)));
+const fmtSeg = (s) => (s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? ' ' + Math.round(s % 60) + ' s' : ''}` : `${Math.max(0, Math.round(s))} s`);
+function folegoDe(hero) {
+  if (!hero || !FICHA_HEROIS.has(hero) || hero === 'Luna') return null;
+  return folego[hero] || (folego[hero] = { max: folegoMax(hero), resta: folegoMax(hero), exaust: 0, sub: false, semAr: 0 });
+}
+function exaustaoDe(it) {
+  if (!it || it.kind !== 'player') return 0;
+  const p = playerById(it.ref), F = p && folego[p.hero]; return F ? F.exaust : 0;
+}
+const sendFolego = () => broadcast({ t: 'folego', f: folego });
+function avisoFolego(hero, msg, nivel = 'info') {
+  broadcast({ t: 'folego_aviso', hero, msg, nivel });
+  if (combat.active) { const p = [...known.values()].find((x) => x.hero === hero); const it = p && itemOfPlayer(p); if (it) { const entry = { cid: it.cid, who: it.name, slot: 'free', id: 'folego', target: '', tcid: 0, nota: msg }; addLog(entry); broadcast({ t: 'clog', ...entry }); } }
+}
+function folegoMove(p, sub) {
+  const F = folegoDe(p && p.hero); if (!F) return;
+  if (sub && !F.sub) {
+    F.sub = true; F.max = folegoMax(p.hero); if (F.resta > F.max) F.resta = F.max;
+    avisoFolego(p.hero, `mergulhou: prende a respiração (${fmtSeg(F.resta)} de fôlego)`);
+    sendFolego();
+  } else if (!sub && F.sub) {
+    const tinha = F.exaust;
+    F.sub = false; F.max = folegoMax(p.hero); F.resta = F.max; F.exaust = 0; F.semAr = 0;
+    avisoFolego(p.hero, tinha ? `voltou à tona e respira de novo (perde ${tinha} ${tinha > 1 ? 'níveis' : 'nível'} de Exaustão da asfixia)` : 'voltou à tona e respira de novo');
+    sendFolego();
+  }
+}
+function perderFolego(hero, F, seg, motivo) {
+  const antes = F.resta;
+  F.resta = Math.max(0, F.resta - seg);
+  if (antes > 0 && F.resta <= 0) avisoFolego(hero, `ficou sem fôlego${motivo ? ' (' + motivo + ')' : ''}: ganha 1 nível de Exaustão no fim de cada turno até respirar`, 'perigo');
+  else if (antes > 12 && F.resta <= 12 && F.resta > 0) avisoFolego(hero, `quase sem fôlego: ${fmtSeg(F.resta)}`, 'alerta');
+}
+function ganharExaustao(hero, F) {
+  if (F.exaust >= 6) return;
+  F.exaust++;
+  avisoFolego(hero, F.exaust >= 6 ? 'Exaustão 6: morre afogado' : `asfixia: Exaustão ${F.exaust} (−${2 * F.exaust} nos testes de d20, −${(1.5 * F.exaust).toLocaleString('pt-BR')} m de deslocamento)`, 'perigo');
+}
+// dano debaixo d'água (a ficha perdeu PV): o susto e o golpe tiram fôlego
+function folegoDano(hero, dano) {
+  const F = folego[hero]; if (!F || !F.sub || dano <= 0) return;
+  perderFolego(hero, F, FOLEGO_DANO, `tomou ${dano} de dano`);
+  avisoFolego(hero, `tomou dano debaixo d'água: −${FOLEGO_DANO} s de fôlego (resta ${fmtSeg(F.resta)})`, 'alerta');
+  sendFolego();
+}
+// fim do turno de um herói em combate: passa uma rodada (6 s)
+function folegoFimDoTurno(it) {
+  if (!it || it.kind !== 'player') return;
+  const p = playerById(it.ref), F = p && folego[p.hero]; if (!F || !F.sub) return;
+  perderFolego(p.hero, F, 6);
+  if (F.resta <= 0) ganharExaustao(p.hero, F);
+  sendFolego();
+}
+// fora de combate (ou herói fora da ordem de combate): o relógio anda de verdade
+setInterval(() => {
+  let mudou = false;
+  for (const hero of Object.keys(folego)) {
+    const F = folego[hero]; if (!F.sub) continue;
+    // um herói por vez (mesmo que haja registros antigos do mesmo herói); quem caiu da conexão fica parado
+    const ps = [...known.values()].filter((p) => p.hero === hero);
+    if (!ps.some((p) => online(p)) || ps.some((p) => inCombat(p))) continue;
+    if (F.resta > 0) { perderFolego(hero, F, 1); mudou = true; }
+    else { F.semAr++; mudou = true; if (F.semAr % 6 === 0) ganharExaustao(hero, F); }
+  }
+  if (mudou) sendFolego();
+}, 1000);
 const sendAoes = () => broadcast({ t: 'aoes', list: aoes });
 setInterval(() => {
   const now = Date.now(), n = aoes.length;
@@ -594,12 +669,13 @@ const FLAGS = { dodge: 'Esquivando', disengage: 'Desengajado', hide: 'Escondido'
 let combat = { active: false, round: 0, turn: 0, n: 0, list: [], cur: null, log: [], oa: {} };
 
 // Tamanho de cada criatura em quadrados (Média = 1, Enorme = 3), lido do catálogo de assets.
-const SIZES = {}, SPEEDS = {}, FLY = {};   // deslocamento em metros (D&D: dragão negro adulto anda 12 m)
+const SIZES = {}, SPEEDS = {}, FLY = {}, NADO = {};   // NADO: deslocamento de natação (m)   // deslocamento em metros (D&D: dragão negro adulto anda 12 m)
 try {
   for (const a of JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets', 'manifest.json'), 'utf8'))) {
     if (a.tamanho) SIZES[a.id] = Number(a.tamanho) || 1;
     if (a.deslocamento) SPEEDS[a.id] = Number(a.deslocamento) || 9;
     if (a.voo) FLY[a.id] = Number(a.voo) || 0;
+    if (a.nado) NADO[a.id] = Number(a.nado) || 0;
   }
 } catch (e) { console.error('Não li os tamanhos do manifest:', e.message); }
 function sizeOf(it) {
@@ -657,7 +733,7 @@ function setRevelacao(p, on, inCombat) {
   if (on) { p.rev = true; p.revAte = inCombat ? combat.round + REV_ROUNDS : 0; p.revFim = inCombat ? 0 : Date.now() + REV_MS; }
   else {
     p.rev = false; p.revAte = 0; p.revFim = 0;
-    if (!playerFly(p) && p.y) { p.y = 0; for (const s of socketsOf(p)) send(s, { t: 'teleport', x: p.x, z: p.z, y: 0 }); }
+    if (!playerFly(p) && p.y > 0) { p.y = 0; for (const s of socketsOf(p)) send(s, { t: 'teleport', x: p.x, z: p.z, y: 0 }); }
   }
   sendCombat();
 }
@@ -682,11 +758,15 @@ const entFly = (e) => { const it = itemOfEnt(e.id); return it ? flyOf(it) : FLY[
 const curItem = () => (combat.active ? (combat.lend ? combat.list.find((x) => x.cid === combat.lend.cid) || null : combat.list[combat.turn]) : null);
 const turnItem = () => (combat.active ? combat.list[combat.turn] : null);
 // no chão vale o deslocamento a pé; no ar, o de voo. O que já andou conta para os dois (regra de trocar de deslocamento).
-const budget = (air = false) => {
+// nadando (nado = 1 sem deslocamento de natação, 2 com): quem nada usa o de natação; quem não tem paga o dobro (costFrom)
+const swimOf = (it) => { if (!it || it.kind === 'player') return 0; const e = ents.find((x) => x.id === it.ref); return (e && NADO[e.model]) || 0; };
+const budget = (air = false, nado = 0) => {
   const c = combat.cur, it = curItem(); if (!c || !it) return 0;
   if (c.lend) return Math.max(0, c.lendMov + c.extra - (c.gasto || 0));   // ação lendária: só anda o que a ação deixa
   // gasto: o que já foi andado antes de uma escada/escotilha (passagem entre conveses); o círculo recomeça do outro lado
-  return Math.max(0, (air ? flyOf(it) : it.speed) * (1 + c.dash) + c.extra - (c.gasto || 0));
+  // exaustão (asfixia): -1,5 m por nível
+  const base = Math.max(0, (air ? flyOf(it) : nado === 2 ? swimOf(it) : it.speed) - exaustaoDe(it) * 1.5);
+  return Math.max(0, base * (1 + c.dash) + c.extra - (c.gasto || 0));
 };
 const isTurnOf = (rec) => { const it = curItem(); return !!(it && it.kind === 'player' && it.ref === rec.id); };
 const inCombat = (rec) => combat.active && combat.list.some((x) => x.kind === 'player' && x.ref === rec.id);
@@ -701,7 +781,7 @@ function combatView(gm) {
     x.lendaria = !!(o.lend && o.lend.on);
     if (gm) x.lend = o.lend ? { ...o.lend, usadas: [...o.lend.usadas] } : null; else delete x.lend;
   }
-  const cur = it && c.cur ? { cid: it.cid, n: c.n, used: c.cur.used, budget: budget(), fbudget: budget(true), dash: c.cur.dash, action: c.cur.action, bonus: c.cur.bonus, sx: c.cur.sx, sz: c.cur.sz, sy: c.cur.sy || 0 } : null;
+  const cur = it && c.cur ? { cid: it.cid, n: c.n, used: c.cur.used, budget: budget(), fbudget: budget(true), nbudget: budget(false, swimOf(it) > 0 ? 2 : 1), nmul: swimOf(it) > 0 ? 1 : 2, dash: c.cur.dash, action: c.cur.action, bonus: c.cur.bonus, sx: c.cur.sx, sz: c.cur.sz, sy: c.cur.sy || 0 } : null;
   if (cur && c.cur.lend) {
     const L = it.lend || { rest: 0, max: 0, usadas: [] };
     cur.lend = { acao: c.cur.lendAcao || '', nome: c.cur.lendNome || '', tipo: c.cur.lendTipo || '', mov: c.cur.lendMov, semAdO: !!c.cur.semAdO, rest: L.rest, max: L.max, usadas: [...L.usadas], acoes: gm ? acoesDe(it) : undefined };
@@ -754,6 +834,7 @@ function endCombat() {
 function advance(dir) {
   limparLend();
   if (!combat.active || !combat.list.length) return;
+  if (dir > 0) folegoFimDoTurno(turnItem());
   combat.turn += dir;
   if (combat.turn >= combat.list.length) { combat.turn = 0; combat.round++; }
   if (combat.turn < 0) { combat.turn = combat.list.length - 1; combat.round = Math.max(1, combat.round - 1); }
@@ -1085,7 +1166,8 @@ function handleAct(it, m, ws) {
 // Andar para um lado e voltar não gasta nada; dá para se reposicionar à vontade dentro do círculo.
 // Terreno difícil continua custando o dobro no trecho da linha que passa por ele; no ar, conta a distância 3D.
 // O ataque de oportunidade não muda: sair do alcance de alguém dispara a reação na hora, mesmo voltando depois.
-function costFrom(sx, sy, sz, x, y, z) {
+function costFrom(sx, sy, sz, x, y, z, nado = 0) {
+  if (nado) return Math.hypot(x - sx, z - sz, y - sy) * (nado === 1 ? 2 : 1) / M2U;   // nadando: distância 3D (mergulho conta)
   const air = sy > 0.05 || y > 0.05;
   const d = Math.hypot(x - sx, z - sz, air ? y - sy : 0);
   if (air || d < 0.01) return d / M2U;
@@ -1093,14 +1175,15 @@ function costFrom(sx, sy, sz, x, y, z) {
   for (let i = 0; i < n; i++) { const k = (i + 0.5) / n; c += terrainCost(sx + (x - sx) * k, sz + (z - sz) * k); }
   return (d * c / n) / M2U;
 }
-function combatStep(it, ox, oz, nx, nz, oy = 0, ny = 0) {
+function combatStep(it, ox, oz, nx, nz, oy = 0, ny = 0, nd = 0) {
   const d = Math.hypot(nx - ox, nz - oz, ny - oy);
   if (!combat.active || !it || d <= 0.01) return true;
   if (curItem() !== it) return false;
   if (combat.gap && !combat.lend) return false;   // o mestre está decidindo uma ação lendária
   const c = combat.cur;
-  const air = oy > 0.05 || ny > 0.05 || (c.sy || 0) > 0.05;
-  const used = costFrom(c.sx, c.sy || 0, c.sz, nx, ny, nz), lim = budget(air);
+  const nado = nd ? (swimOf(it) > 0 ? 2 : 1) : 0;
+  const air = !nado && (oy > 0.05 || ny > 0.05 || (c.sy || 0) > 0.05);
+  const used = costFrom(c.sx, c.sy || 0, c.sz, nx, ny, nz, nado), lim = budget(air, nado);
   // fora do círculo só pode voltar para dentro (a folga de 0,3 m cobre o atraso do celular)
   if (used > lim + 0.3 && used > c.used + 0.01) return false;
   c.used = used;
@@ -1110,9 +1193,11 @@ function combatStep(it, ox, oz, nx, nz, oy = 0, ny = 0) {
 function setPlayerFly(p, v) {
   if (!p) return;
   p.fly = v;
-  if (!playerFly(p) && p.y) { p.y = 0; for (const s of socketsOf(p)) send(s, { t: 'teleport', x: p.x, z: p.z, y: 0 }); }
+  if (!playerFly(p) && p.y > 0) { p.y = 0; for (const s of socketsOf(p)) send(s, { t: 'teleport', x: p.x, z: p.z, y: 0 }); }
 }
-const altOf = (v, fly) => (fly > 0 ? clamp(Number(v) || 0, 0, MAX_ALT) : 0);
+// altura em relação à base: positiva = voando; negativa = mergulhando (o cliente não deixa passar do fundo)
+const MAX_DIVE = 60 * M2U;
+const altOf = (v, fly) => clamp(Number(v) || 0, -MAX_DIVE, fly > 0 ? MAX_ALT : 0);
 const itemOfPlayer = (rec) => combat.list.find((x) => x.kind === 'player' && x.ref === rec.id);
 const itemOfEnt = (id) => combat.list.find((x) => x.kind === 'monster' && x.ref === id);
 
@@ -1144,6 +1229,7 @@ wss.on('connection', (ws) => {
       send(ws, { t: 'init', id: me ? me.id : 0, me, version: map.version, ents, doors, frozen, players: playerList(), aoes, agora: Date.now() });
       send(ws, combatView(ws.role === 'gm'));
       send(ws, { t: 'fichas', fichas });
+      send(ws, { t: 'folego', f: folego });
       send(ws, { t: 'mesa', ...mesa });
       send(ws, { t: 'rotas', list: rotas });
       send(ws, { t: 'canhoes', list: canhoes });
@@ -1161,9 +1247,10 @@ wss.on('connection', (ws) => {
         // em combate só anda quem está no próprio turno, até o limite de deslocamento
         let ok = !frozen || d < 0.01;
         const it = inCombat(me) ? itemOfPlayer(me) : null;
-        if (ok && it) ok = combatStep(it, me.x, me.z, nx, nz, oy, ny);
-        if (ok) { me.x = nx; me.z = nz; me.y = ny; me.mv = m.mv ? 1 : 0; if (it && d > 0.01) checkOpportunity(it); }
+        if (ok && it) ok = combatStep(it, me.x, me.z, nx, nz, oy, ny, m.nd ? 1 : 0);
+        if (ok) { me.x = nx; me.z = nz; me.y = ny; me.mv = m.mv ? 1 : 0; me.nd = m.nd ? 1 : 0; if (it && d > 0.01) checkOpportunity(it); }
         else { me.mv = 0; send(ws, { t: 'teleport', x: me.x, z: me.z, y: oy }); }
+        folegoMove(me, !!m.sub);
         break;
       }
       case 'door': {
@@ -1182,6 +1269,7 @@ wss.on('connection', (ws) => {
           tam: num(a.tam, 0.5, 150, 1.5), larg: num(a.larg, 0.5, 30, 1.5), alcance: num(a.alcance, 0, 500), dir: num(a.dir, -10, 10),
           ox: num(a.ox, -W, W), oz: num(a.oz, -W, W), vx: num(a.vx, -W, W, num(a.ox, -W, W)), vz: num(a.vz, -W, W, num(a.oz, -W, W)), cx: num(a.cx, -W, W), cz: num(a.cz, -W, W), y: num(a.y, -100, 200),
           half: num(a.half, 0.5, 8, 1), dono: String(a.dono || '').slice(0, 12), cor: num(a.cor, 0, 0xffffff, 0xb58cff),
+          fx: ['vapor'].includes(a.fx) ? a.fx : '',   // efeito especial (sopro de vapor da tartaruga-dragão)
           at: Date.now(), ttl: AOE_MS, fixa: false,
         };
         aoes.push(area); if (aoes.length > 12) aoes.shift();
@@ -1248,7 +1336,9 @@ wss.on('connection', (ws) => {
         const hero = ws.role === 'gm' ? String(m.hero || '')
           : (ws.role === 'comp' || (me && me.hero === 'Kaira' && m.hero === 'Luna')) && m.hero === 'Luna' ? 'Luna' : me && me.hero;   // a ficha da Luna fica com quem joga de Kaira
         if (!FICHA_HEROIS.has(hero)) break;
+        const antes = fichas[hero];
         fichas[hero] = normFicha(hero, m.ficha);
+        if (antes && (fichas[hero].pv + fichas[hero].pvTemp) < (antes.pv + antes.pvTemp)) folegoDano(hero, (antes.pv + antes.pvTemp) - (fichas[hero].pv + fichas[hero].pvTemp));
         saveFicha(hero);
         broadcast({ t: 'fichas', fichas });
         break;
@@ -1312,7 +1402,7 @@ wss.on('connection', (ws) => {
         if (!e) break;
         const nx = Number(m.x) || 0, nz = Number(m.z) || 0, it = itemOfEnt(e.id), oy = e.y || 0, ny = altOf(m.y, entFly(e));
         e.ry = Number(m.ry) || 0;
-        if (it && !combatStep(it, e.x, e.z, nx, nz, oy, ny)) { e.mv = 0; send(ws, { t: 'pteleport', id: e.id, x: e.x, z: e.z, y: oy }); broadcast({ t: 'ent', ent: e }); break; }
+        if (it && !combatStep(it, e.x, e.z, nx, nz, oy, ny, m.nd ? 1 : 0)) { e.mv = 0; send(ws, { t: 'pteleport', id: e.id, x: e.x, z: e.z, y: oy }); broadcast({ t: 'ent', ent: e }); break; }
         const moved = Math.hypot(nx - e.x, nz - e.z, ny - oy) > 0.01;
         e.x = nx; e.z = nz; e.y = ny; e.mv = m.mv ? 1 : 0;
         broadcast({ t: 'ent', ent: e }, ws); saveSoon();

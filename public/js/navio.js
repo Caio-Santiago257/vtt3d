@@ -126,16 +126,26 @@ export function criarNavio(D, { group, gltfScene, T, base }) {
           float fr = pow(1.0 - clamp(Vd.y, 0.0, 1.0), 5.0);
           diffuseColor.rgb = mix(diffuseColor.rgb, uCeu * (1.0 - uNoite * 0.85), fr * 0.4);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 0.98) * (1.0 - uNoite * 0.6), esp * 0.85);
+          diffuseColor.a = max(mix(0.6, 0.97, pow(1.0 - clamp(Vd.y, 0.0, 1.0), 2.0)), esp);
           } else {
             vec3 Vd = normalize(cameraPosition - vWP);
             float fr = pow(1.0 - clamp(Vd.y, 0.0, 1.0), 5.0);
             diffuseColor.rgb = mix(diffuseColor.rgb, uCeu * (1.0 - uNoite * 0.85), fr * 0.4);
+            diffuseColor.a = mix(0.6, 0.97, pow(1.0 - clamp(Vd.y, 0.0, 1.0), 2.0));
           }
+          // v44: dá para ver quem nada (e o casco) debaixo da superfície; de longe e rasante a água fica opaca
+          diffuseColor.a = mix(diffuseColor.a, 1.0, smoothstep(40.0, 140.0, length(cameraPosition - vWP)));
+          if (!gl_FrontFacing) { diffuseColor.rgb = vec3(0.12, 0.34, 0.42) * (1.0 - uNoite * 0.7); diffuseColor.a = 0.8; }   // vista de baixo (mergulhando)
         }`);
   };
   mat.customProgramCacheKey = () => 'navio_mar';
+  mat.transparent = true; mat.side = THREE.DoubleSide;
   const mar = new THREE.Mesh(geo, mat); mar.name = 'navio_mar'; mar.frustumCulled = false; mar.renderOrder = 1;
   externo.add(mar);
+  // o fundo do mar (v44): um disco escuro abaixo da superfície, para a água transparente mostrar profundidade
+  const abismo = new THREE.Mesh(new THREE.CircleGeometry(R, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(AF[0] * 0.9, AF[1] * 0.9, AF[2] * 0.9), fog: true }));
+  abismo.position.set(px, -7, pz); abismo.name = 'navio_abismo';
+  externo.add(abismo);
 
   // ---- conveses: separa os objetos do GLB por nível (extra "nivel") em grupos que somem juntos
   const niveis = {};
@@ -163,8 +173,15 @@ export function criarNavio(D, { group, gltfScene, T, base }) {
   const estado = { rol: 0, arf: 0, sub: 0 };
   const mShip = new THREE.Matrix4(), tmp = new THREE.Matrix4(), piv = new THREE.Vector3(px, 0, pz);
   let atual = 'A', forca = null, extVisivel = true;
+  const _v = new THREE.Vector3();
   const api = {
     externo, mar, altura: (x, z) => altura(x, z, t), nivelDe, niveis,
+    // altura da superfície do mar num ponto do mundo (com as ondas e o balanço): quem nada boia aqui
+    superficie(x, z) {
+      _v.set(x, 0, z).applyMatrix4(mShip);
+      _v.y = altura(_v.x, _v.z, t);
+      return _v.applyMatrix4(externo.matrix).y;
+    },
     get nivel() { return atual; },
     forcarNivel(n) { forca = n || null; },
     setBalanco(v) { alvoK = Math.max(0, Math.min(1, v)); },

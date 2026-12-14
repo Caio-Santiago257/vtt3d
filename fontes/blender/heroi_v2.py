@@ -284,3 +284,113 @@ def vistas(obj, arm, saida, frames=(), escala=1.0):
     W = Image.new('RGB', (cols * R, rows * R))
     for i, im in enumerate(tiles): W.paste(im, ((i % cols) * R, (i // cols) * R))
     W.save(saida)
+
+
+# ================================================================ nado (v44): swim e swim_idle, iguais para os três heróis
+"""Na água o jogo põe a ORIGEM do modelo na superfície (não no fundo). Os dois clipes de nado deixam a base do
+pescoço na altura da origem (z = 0): a cabeça fica fora d'água e o corpo, embaixo. Como o herói só começa a
+nadar quando a água passa da altura do pescoço, a troca de 'em pé no fundo' para 'nadando' não dá pulo.
+Os ossos de tecido (saia, capa, capuz, cabelo, mangas) que o herói não tiver são ignorados pelo gravar()."""
+from kaira import Pose as _Pose
+
+def _rot(y, z, deg):
+    a = math.radians(deg); c, s = math.cos(a), math.sin(a)
+    return y * c - z * s, y * s + z * c
+
+def pescoco_fk(E, J, ang):
+    """onde a base do pescoço vai parar (y, z) depois de girar Hips/Spine/Spine1/Spine2 em X (graus)"""
+    pts = [E(*J[n]) for n in ('hips', 'spine', 'spine1', 'spine2', 'neck0')]
+    y, z = pts[4].y, pts[4].z
+    for k in reversed(range(4)):
+        dy, dz = _rot(y - pts[k].y, z - pts[k].z, ang[k]); y, z = pts[k].y + dy, pts[k].z + dz
+    return y, z
+
+def _chaves(t, chaves):
+    """interpola (suave) entre poses-chave {t: {canal: valor}} num ciclo fechado"""
+    ts = sorted(chaves)
+    for i, a in enumerate(ts):
+        b = ts[(i + 1) % len(ts)]; bb = b if b > a else b + 1.0
+        tt = t if t >= a else t + 1.0
+        if a <= tt <= bb:
+            u = sm((tt - a) / (bb - a)); A, B = chaves[a], chaves[b]
+            return {k: A[k] + (B[k] - A[k]) * u for k in A}
+    return dict(chaves[ts[0]])
+
+def _tecido_nado(P, t, f, b, lr, onda, cabelo, freq=2):
+    """tecido na água: a saia/capa abre e ondula devagar, o cabelo flutua para trás"""
+    for i in (1, 2, 3):
+        k = (0.45, 0.8, 1.0)[i - 1]; w = onda * math.sin(2 * math.pi * (freq * t - 0.12 * i)) * (0.3 + 0.35 * i)
+        P.add(f'SkirtF{i}', (X, -(f * k + w))); P.add(f'SkirtB{i}', (X, b * k + w))
+        P.add(f'SkirtL{i}', (Y, lr * k + w * 0.6)); P.add(f'SkirtR{i}', (Y, -(lr * k + w * 0.6)))
+        P.add(f'BackHair{i}', (X, cabelo * 0.12 * k + w * 0.5)); P.add(f'Hood{min(i, 2)}', (X, b * 0.6 * k + w * 0.5)) if i <= 2 else None
+        for tag in ('C', 'L', 'R'): P.add(f'HairBack{tag}{i}', (X, cabelo * k + w * 0.8))
+        for s in (1, -1):
+            P.side(s, f'HairFront{i}', (X, cabelo * 0.7 * k + w * 0.6))
+            P.side(s, f'Sleeve{i}', (X, onda * 0.8 * math.sin(2 * math.pi * (freq * t - 0.15 * i))), (Y, 6 * k))
+    P.add('Hair1', (X, -cabelo * 0.6 + onda * 0.3 * math.sin(2 * math.pi * (freq * t - 0.1))))
+    P.add('Hair2', (X, -cabelo * 0.9 + onda * 0.5 * math.sin(2 * math.pi * (freq * t - 0.22))))
+
+# nado de peito: puxada (os braços abrem e voltam ao peito, o corpo sobe e a cabeça sai), recuperação
+# (mãos juntas sob o queixo, joelhos dobram), pernada de sapo junto com os braços indo à frente, e deslize.
+NADO = {
+    0.00: dict(sw=-166, out=8, tw=0, el=-4, hd=0, th=4, tho=3, kn=4, ft=42, fo=0, hz=-0.035, pit=80, sp=-6, nk=-22, hdp=-34),
+    0.14: dict(sw=-158, out=44, tw=-18, el=-16, hd=-14, th=4, tho=3, kn=6, ft=40, fo=0, hz=-0.02, pit=79, sp=-7, nk=-24, hdp=-34),
+    0.34: dict(sw=-92, out=54, tw=10, el=-104, hd=-24, th=-2, tho=6, kn=22, ft=30, fo=6, hz=0.05, pit=68, sp=-10, nk=-20, hdp=-30),
+    0.46: dict(sw=-118, out=14, tw=0, el=-134, hd=-6, th=-36, tho=20, kn=104, ft=-14, fo=30, hz=0.035, pit=70, sp=-9, nk=-21, hdp=-30),
+    0.62: dict(sw=-164, out=6, tw=0, el=-10, hd=0, th=8, tho=26, kn=24, ft=22, fo=24, hz=0.0, pit=79, sp=-6, nk=-23, hdp=-34),
+    0.76: dict(sw=-167, out=7, tw=0, el=-4, hd=0, th=4, tho=2, kn=4, ft=44, fo=0, hz=-0.03, pit=82, sp=-6, nk=-22, hdp=-35),
+}
+
+def pose_swim(E, J):
+    def fn(t):
+        P = _Pose(); k = _chaves(t, NADO)
+        sp = k['sp']; ang = [k['pit'], sp * 0.3, sp * 0.35, sp * 0.35]
+        P.add('Hips', (X, ang[0]), (Z, 1.5 * math.sin(2 * math.pi * t)))
+        P.add('Spine', (X, ang[1])); P.add('Spine1', (X, ang[2])); P.add('Spine2', (X, ang[3]))
+        P.add('Neck', (X, k['nk'])); P.add('Head', (X, k['hdp'] + 3 * math.sin(2 * math.pi * (t - 0.4))))
+        ny, nz = pescoco_fk(E, J, ang)
+        h = E(*J['headtop']).z
+        P.move('Hips', (0, -0.04 * h * math.sin(2 * math.pi * (t - 0.62)), -nz + k['hz'] * h))
+        for s in (1, -1):
+            P.side(s, 'Shoulder', (X, -6 if k['out'] > 30 else -2))
+            P.side(s, 'Arm', (Y, k['out']), (X, k['sw']), (Z, k['tw']))
+            P.side(s, 'ForeArm', (X, k['el']))
+            P.side(s, 'Hand', (X, k['hd']))
+            P.side(s, 'HandFingers1', (X, -6)); P.side(s, 'HandFingers2', (X, -8))
+            P.side(s, 'UpLeg', (Y, -k['tho']), (X, k['th']))
+            P.side(s, 'Leg', (X, k['kn'])); P.side(s, 'Foot', (X, k['ft']), (Z, -k['fo'])); P.side(s, 'ToeBase', (X, 10))
+        _tecido_nado(P, t, f=-4, b=5, lr=10, onda=6, cabelo=24, freq=1)
+        return P
+    return fn
+
+def pose_swim_idle(E, J):
+    """boiando no lugar (pernada de 'batedeira'): corpo quase em pé, braços abertos fazendo um oito para se manter,
+    pernas alternadas em círculo; a cabeça sobe e desce um pouco a cada braçada e olha em volta."""
+    def fn(t):
+        P = _Pose(); w = 2 * math.pi
+        ang = [14, -3, -3, -2]
+        P.add('Hips', (X, ang[0]), (Z, 4 * math.sin(w * t)), (Y, 2 * math.sin(w * (t + 0.25))))
+        P.add('Spine', (X, ang[1])); P.add('Spine1', (X, ang[2])); P.add('Spine2', (X, ang[3]))
+        P.add('Neck', (X, -6), (Z, 10 * math.sin(w * (t - 0.05))))
+        P.add('Head', (X, -6 + 2 * math.sin(w * 2 * t)), (Z, 12 * math.sin(w * (t - 0.1))))
+        ny, nz = pescoco_fk(E, J, ang)
+        h = E(*J['headtop']).z
+        P.move('Hips', (0, 0, -nz + 0.02 * h * math.sin(w * (2 * t - 0.15))))
+        for s in (1, -1):
+            sc = math.sin(w * 2 * t); pc = math.cos(w * 2 * t)
+            P.side(s, 'Shoulder', (X, -3))
+            P.side(s, 'Arm', (Y, 68), (X, -38), (Z, -22 * sc))
+            P.side(s, 'ForeArm', (X, -58 + 8 * pc), (Z, 14 * sc))
+            P.side(s, 'Hand', (X, -6 + 22 * pc))
+            P.side(s, 'HandFingers1', (X, -8)); P.side(s, 'HandFingers2', (X, -10))
+            p = w * (t + (0.0 if s > 0 else 0.5))
+            P.side(s, 'UpLeg', (Y, -(16 + 10 * math.cos(p))), (X, -42 + 12 * math.sin(p)))
+            P.side(s, 'Leg', (X, 82 + 16 * math.sin(p - 1.2)))
+            P.side(s, 'Foot', (X, -8 + 18 * math.sin(p - 0.6)), (Z, -18))
+        _tecido_nado(P, t, f=14, b=18, lr=22, onda=7, cabelo=10, freq=1)
+        return P
+    return fn
+
+def gravar_nado(arm, E, J):
+    gravar(arm, 'swim', pose_swim(E, J), 42)            # 1,4 s por braçada
+    gravar(arm, 'swim_idle', pose_swim_idle(E, J), 60)  # 2 s, duas braçadas de sustentação

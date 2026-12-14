@@ -124,6 +124,17 @@
   "nota": "Troll do pântano corrompido (monstro do Poço da Lua) — modelo recebido do Meshy (SwampTrollMonster3D, 4,4 mi de triângulos), reduzido para 97 mil, rigado e animado por script (fontes/blender/troll_*.py): idle com respiração funda e a pelagem subindo e assentando, walk pesado. 2,8 m; tamanho Grande (2 quadrados)."
  },
  {
+  "id": "Tartaruga_Dragao",
+  "nome": "Tartaruga-dragão",
+  "categoria": "Inimigos",
+  "tipo": "char",
+  "tamanho": 4,
+  "deslocamento": 6,
+  "nado": 15,
+  "url": "/assets/characters/tartaruga_dragao/char_tartaruga_dragao.glb",
+  "nota": "Tartaruga-dragão (Livro dos Monstros 2024: Imensa, CA 20, 356 PV, anda 6 m, nada 15 m, anfíbia; Sopro de Vapor, recarga 5–6, cone de 18 m, TR Con CD 19, 56 (16d6) de fogo) — modelo recebido do Tripo (4,9 mi de triângulos), reduzido para 40 mil, rigado e animado por script (fontes/blender/tartaruga_*.py): swim (remada de tartaruga marinha), swim_idle (boiando), idle e walk em terra, cast (sopro de vapor), attack (mordida), hit, death (vira de barriga para cima e afunda). ~10 m; tamanho Imenso (4 quadrados)."
+ },
+ {
   "id": "Luna",
   "nome": "Luna",
   "categoria": "Companheiros",

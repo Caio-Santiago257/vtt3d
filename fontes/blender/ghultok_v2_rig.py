@@ -160,6 +160,7 @@ def animar(arm):
     H.gravar(arm, 'cast', G.pose_cast, 48, loop=False)
     H.gravar(arm, 'hit', G.pose_hit, 18, loop=False)
     H.gravar(arm, 'death', G.pose_death, 50, loop=False)
+    H.gravar_nado(arm, E, J)                     # v44: nadando e boiando
 
 def main(qa=False):
     obj = H.importar(SRC, 'ghultok')
