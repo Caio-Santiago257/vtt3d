@@ -19,6 +19,7 @@
 //   comp   comprimento natural do efeito no eixo da frente: estica até o alvo (eixo 'alvo') ou até compU unidades
 //   frenteU  distância à frente, na direção (unidades)      achata  escala só da altura
 //   leque  { n, graus, dt }     linha { n, comp, dt } atravessada à direção      espalha { n, dt }  sorteados dentro do raio
+//   luz.frente  fração do raio à frente, na direção (cone e linha: a luz não fica em cima de quem conjura)
 //   repete (s) toca de novo, para efeitos que acabam      fim (s) para de emitir e deixa as partículas morrerem
 //   luz    { cor, forca, raio, dur }
 const BASE = '/assets/magias/efk/vtt/';
@@ -82,7 +83,7 @@ function conduzir(ctx, op, { ponto, segue = false }) {
       for (const q of fila) if (!q.feito && t >= q.t && !parando) { q.feito = true; tocar(q); if (q.i.repete) { q.feito = false; q.t = t + q.i.repete; } }
       for (const x of vivos) { if (segue) por(x.q, x.h); if (x.q.i.fim && !x.solto && t - x.t > x.q.i.fim) { x.solto = true; x.h.stopRoot(); } }
       for (let k = vivos.length - 1; k >= 0; k--) if (!vivos[k].h.exists) vivos.splice(k, 1);
-      for (const L of luzes) { const s = t - L.t; if (s < 0 || parando) continue; const dur = L.dur || 0.6, k = L.fixa ? Math.min(1, s * 3) : Math.min(1, s / 0.06) * Math.max(0, 1 - s / dur) ** 1.6; if (k > 0) { const p = ponto(); ctx.luz({ x: p.x, y: p.y + (L.y || 1), z: p.z }, L.cor, L.forca * k, L.raio); } }
+      for (const L of luzes) { const s = t - L.t; if (s < 0 || parando) continue; const dur = L.dur || 0.6, k = L.fixa ? Math.min(1, s * 3) : Math.min(1, s / 0.06) * Math.max(0, 1 - s / dur) ** 1.6; if (k > 0) { const p = ponto(), f = (L.frente || 0) * (op.raio || 0), D = dirV(); ctx.luz({ x: p.x + D.x * f, y: p.y + (L.y || 1), z: p.z + D.z * f }, L.cor, L.forca * k, L.raio); } }
       const falta = !parando && (fila.some((q) => !q.feito) || luzes.some((L) => !L.fixa && t < L.t + (L.dur || 0.6)));
       return falta || vivos.length > 0;
     },

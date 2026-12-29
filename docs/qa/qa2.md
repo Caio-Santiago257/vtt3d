@@ -8,3 +8,10 @@ Folhas de quadros na galeria (vistas `lado` a 12 m e `perto`), com o Effekseer l
 - Curar Ferimentos: coluna de luz no alvo e brilho na mão do Guy. Ok.
 - Fúria: **refeito 1x:** a aura do Effekseer pintava o corpo inteiro de vermelho de perto; a cor dela caiu de alfa 170 para 105. Agora o corpo aparece, com o redemoinho no chão e as chamas em volta. Ok.
 - Pendente (já era): a Chama do Altar do Guy usa o mesmo visual da Bola de Fogo da Kaira.
+
+## Grupo 2: fogo e raio da Kaira (Mãos Flamejantes, Sopro do Dragão, Relâmpago, Muralha de Fogo)
+- Todas tocam e terminam, sem erro no console. O jato do cone e o raio em linha saem na direção do alvo; o muro esconde o que está atrás.
+- **Refeito 1x:**
+  - **Muralha de Fogo** nascia em cima da Kaira (a magia não tem área; a permanência caía na origem). Agora fica no ponto do alvo, atravessada à linha de quem conjura (diretor, `iniciarPermanencia`). Luz 40 → 18.
+  - **Luz dos cones e do raio** ficava em quem conjura: a receita ganhou `luz.frente` (fração do raio à frente). Mãos Flamejantes 40 → 16, Sopro 44 → 18, Relâmpago 120 → 40.
+- **Pendente:** na vista de perto, de frente, o próprio jato (aditivo) passa pela câmera e a Kaira fica amarela ou branca nesse quadro; de lado ainda dá um tom amarelo nela no início do jato. É a melhor versão das duas.

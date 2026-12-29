@@ -247,8 +247,10 @@ export class Magias {
     const e = c.e, f = e.permanece; if (!f || !EFEITOS[f.efeito] || c.encerrada || this.encerrados.has(c.m.id)) return;
     this.marcar(c, 'permanecer');
     const segue = f.segue !== false;
-    const d = this.destino(c), fixo = d.area && !segue ? new THREE.Vector3(d.p.x, d.area.y || 0, d.p.z) : null;
-    const fx = this.efeito(c, f.efeito, { ...f, raio: d.raio, dir: d.area && d.area.dir, p: () => fixo || (segue && this.pes(this.ator(c.m.por.key))) || new THREE.Vector3(c.m.origem.x, c.m.origem.y, c.m.origem.z), alt: f.alt || 2.6 });
+    // QA 2: a Muralha de Fogo não tem área (alvo a 36 m): fica no ponto do alvo, atravessada à linha de quem conjura
+    const d = this.destino(c), fixo = !segue && !d.proprio ? new THREE.Vector3(d.p.x, d.area ? d.area.y || 0 : this.chao(d.p.x, d.p.z, d.p.y + 1), d.p.z) : null;
+    const o = c.m.origem || { x: 0, z: 0 }, dirP = d.area && d.area.dir !== undefined ? d.area.dir : fixo ? Math.atan2(fixo.x - o.x, fixo.z - o.z) : undefined;
+    const fx = this.efeito(c, f.efeito, { ...f, raio: d.raio, dir: dirP, p: () => fixo || (segue && this.pes(this.ator(c.m.por.key))) || new THREE.Vector3(c.m.origem.x, c.m.origem.y, c.m.origem.z), alt: f.alt || 2.6 });
     c.perm = fx; c.fx.push(fx);
     c.ateFim = f.dur ? f.dur : 600;   // segundos (ou até encerrar)
   }

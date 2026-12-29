@@ -188,9 +188,10 @@
      "fim": 0.5,
      "luz": {
       "cor": "#ff8a3a",
-      "forca": 40,
+      "forca": 16,
       "raio": 8,
-      "dur": 1.1
+      "dur": 1.1,
+      "frente": 0.55
      }
     },
     {
@@ -257,9 +258,10 @@
      "fim": 0.45,
      "luz": {
       "cor": "#ffb347",
-      "forca": 44,
+      "forca": 18,
       "raio": 8,
-      "dur": 1.5
+      "dur": 1.5,
+      "frente": 0.55
      }
     },
     {
@@ -379,9 +381,10 @@
      "em": "mao",
      "luz": {
       "cor": "#7fd8ff",
-      "forca": 120,
+      "forca": 40,
       "raio": 20,
-      "dur": 0.5
+      "dur": 0.5,
+      "frente": 0.4
      }
     },
     {
@@ -623,7 +626,7 @@
      },
      "luz": {
       "cor": "#ff8a3a",
-      "forca": 40,
+      "forca": 18,
       "raio": 12,
       "fixa": true
      }
