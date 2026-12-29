@@ -1,7 +1,7 @@
 // Tela do jogador: primeira pessoa, pensada para celular.
 import * as THREE from 'three';
 import { AreaTool, GRIMORIOS, PRESETS, SHAPES, fmtArea } from './area.js';
-import { areaCreatures, HEROES, MONSTERS, Session, makeRenderer, makeCharacter, sizeOf, ACT_CLIPS, animFor, updateAirMark, WALL_H } from './common.js';
+import { areaCreatures, HEROES, MONSTERS, Session, makeRenderer, makeCharacter, sizeOf, ACT_CLIPS, golpeDe, animFor, updateAirMark, WALL_H } from './common.js';
 import { glowTexture } from './gfx.js';
 import { CelestialForm, hasRevelation } from './revelacao.js';
 import { ReguaTool, RulerDraw, makeLabel, medir, toScreen } from './regua.js';
@@ -27,6 +27,7 @@ const POSSESS = Number(new URLSearchParams(location.search).get('possuir')) || 0
 const COMP = !!POSSESS && new URLSearchParams(location.search).get('comp') === '1';
 if (POSSESS) document.body.classList.add('modo-possuir');
 if (COMP) document.body.classList.add('modo-luna');
+let selfPassoX = null, selfPassoZ = null;
 let EYE = 1.8, SPEED = 4.2, SIZE = 1, BODY_R = 0.45;
 // ---- voo: altura em unidades do mundo (0 = no chão)
 let posY = 0, flyUp = false, flyDown = false;
@@ -408,7 +409,7 @@ function entrar() {
       clog(e) {
         if (e.investida) { banner('turn', 'INVESTIDA!', `${e.who} ▸ ${e.target}: teste de Força CD 14 ou fica Caído (se a mordida acertar)`); chime('turn'); }
         toast(logText(e), e.cid === myCid() ? 'vez' : '');
-        if (e.cid === myCid() && selfChar && ACT_CLIPS[e.id]) selfChar.once(ACT_CLIPS[e.id]);
+        if (e.cid === myCid() && selfChar && ACT_CLIPS[e.id] && !e.fx) selfChar.once(golpeDe(selfChar, ACT_CLIPS[e.id], e));
       },
       cfx(fx, m) {
         if (fx === 'start') { viewOverride = null; banner('start', 'COMBATE!', 'Role a iniciativa'); chime('start'); }
@@ -1354,6 +1355,10 @@ function frame() {
     if (selfChar) {
       const d = myData();
       const c = selfForm ? selfForm.update(dt, !!(d && d.rev) && inAir()) : selfChar;
+      if (c.mover && dt > 0) {   // velocidade real (para o passo não escorregar)
+        const vx = pos.x - (selfPassoX ?? pos.x), vz = pos.z - (selfPassoZ ?? pos.z);
+        selfPassoX = pos.x; selfPassoZ = pos.z; c.mover(Math.hypot(vx, vz) / dt, dt);
+      }
       c.play(animFor(c, inAir(), moving && len > 0.08, swim && !inAir())); c.mixer.update(dt * (selfForm ? selfForm.timeScale : 1));
     }
     updateAirMark(selfAir, scene, pos.x, pos.z, posY, false, SIZE, standY);
@@ -1413,4 +1418,4 @@ function frame() {
   medidor.quadro(dt);
 }
 frame();
-window.__dbg = { gl: renderer, area: areaTool, regua, ficha, mundo, imagem, lightmap, night, openArea, form: () => selfForm, posY: () => posY, flySpeed: () => flySpeed(), pos, setYaw: (v) => { yaw = v; }, setPitch: (v) => { pitch = v; }, turnUsed: () => turnUsed, view, cam: camera, self: selfHolder, torch, scene, hemi, size: () => SIZE, biome: () => lastBiome };
+window.__dbg = { char: () => selfForm ? selfForm.char || selfChar : selfChar, gl: renderer, area: areaTool, regua, ficha, mundo, imagem, lightmap, night, openArea, form: () => selfForm, posY: () => posY, flySpeed: () => flySpeed(), pos, setYaw: (v) => { yaw = v; }, setPitch: (v) => { pitch = v; }, turnUsed: () => turnUsed, view, cam: camera, self: selfHolder, torch, scene, hemi, size: () => SIZE, biome: () => lastBiome };

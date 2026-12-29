@@ -14,11 +14,14 @@ Rodar: python3 fontes/blender/kaira_v2_rig.py [-- qa]
 """
 import math, os, sys
 import bpy
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
 import heroi_v2 as H
 from heroi_v2 import X, Y, Z
+from kaira import Pose, base_arms, hair, skirt
+import acabamento as A
 import kaira as K              # idle, magia, dano e morte da Kaira antiga (mesmos nomes de ossos)
 
 SRC = os.path.join(H.ROOT, 'fontes', 'recebidos', 'kaira_v2_recebido.glb')
@@ -147,6 +150,41 @@ def pose_move(t, run=False):
     K.skirt(P, t, f=2 + front * 0.45, b=(6 if run else 1.5) + 1.5 * cs(2 * t - 0.3) - front * 0.2, l=lagged[0] * 0.3, r=lagged[1] * 0.3)
     return P
 
+def pose_attack(t):
+    """1.3: golpe da Kaira (ela não tinha). Feiticeira, sem arma: um giro de dança que termina num golpe de palma.
+    O quadril gira antes do ombro, o ombro antes da mão; a mão direita varre de dentro para fora com o pulso solto
+    e para à frente com a palma aberta; o pé esquerdo dá meio passo. Cabelo, mangas e saia chegam atrasados."""
+    w = lambda a, b: max(0.0, min(1.0, (t - a) / (b - a)))
+    e = lambda x: x * x * (3 - 2 * x)
+    def fase(d=0.0):
+        u = t - d
+        wind = e(max(0.0, min(1.0, u / 0.30))) * (1 - e(max(0.0, min(1.0, (u - 0.30) / 0.14))))
+        hit = e(max(0.0, min(1.0, (u - 0.30) / 0.14))) * (1 - e(max(0.0, min(1.0, (u - 0.68) / 0.32))))
+        return wind, hit
+    wq, hq = fase(0.0)          # quadril
+    wo, ho = fase(0.025)        # ombros
+    wm, hm = fase(0.05)         # mão e pulso
+    wc, hc = fase(0.12)         # cabelo, mangas e saia (atrasados)
+    P = Pose(); base_arms(P, sleeve_sway=(4 * hc - 6 * wc, -10 * wc + 22 * hc))
+    P.add('Hips', (Z, 14 * wq - 8 * hq), (X, -2 * wq + 3 * hq)); P.move('Hips', (0.0, 0.03 * wq - 0.05 * hq, -0.02 * wq - 0.012 * hq))
+    P.add('Spine', (Z, 5 * wo - 3 * ho)); P.add('Spine1', (Z, 8 * wo - 5 * ho), (X, -3 * wo + 4 * ho)); P.add('Spine2', (Z, 5 * wo - 3 * ho))
+    P.add('Neck', (Z, -10 * wo + 4 * ho)); P.add('Head', (Z, -10 * wo + 5 * ho), (X, -2 * wo + 3 * ho))
+    # braço direito: cruza o peito armando, depois varre para fora e estica à frente
+    # (X: para a frente/trás; Z, depois do X: varre na horizontal; os valores do golpe são os da magia antiga)
+    P.add('RightArm', (X, -45 * wm - 72 * hm), (Y, 8 * hm), (Z, 55 * wm + 18 * hm))
+    P.add('RightForeArm', (X, -75 * wm + 26 * hm))
+    P.add('RightHand', (X, -15 * wm + 30 * hm), (Z, 25 * hm))
+    for n, a in (('HandFingers1', 14), ('HandFingers2', 18), ('HandIndex1', 8), ('HandIndex2', 12)):
+        P.add('Right' + n, (X, a * hm))          # dedos abrem na palma
+    # braço esquerdo: vai para trás no armar e equilibra no golpe
+    P.add('LeftArm', (X, 16 * wm - 10 * hm), (Y, -8 * wm - 12 * hm)); P.add('LeftForeArm', (X, -10 * wm - 22 * hm))
+    # pernas: meio passo da esquerda à frente, a direita empurra
+    P.side(1, 'UpLeg', (X, 4 * wq - 16 * hq)); P.side(1, 'Leg', (X, 6 * wq + 12 * hq)); P.side(1, 'Foot', (X, -3 * wq + 4 * hq))
+    P.side(-1, 'UpLeg', (X, -4 * wq + 10 * hq)); P.side(-1, 'Leg', (X, 8 * wq + 6 * hq))
+    hair(P, t * 1.2, back=-4 * wc + 12 * hc, amp=1.5, side_amp=1.0 + 2 * hc)
+    skirt(P, t, f=-3 * wc + 7 * hc, b=4 * wc + 9 * hc)
+    return P
+
 def animar(arm):
     # mesmos ajustes do modelo antigo: braços já abaixados no repouso, saia e cabelo mais contidos
     K.LOWER = 0; K.SKIRT_K = 0.6; K.SLEEVE_K = 0.0; K.STRIDE_K = 0.65; K.HAIR_K = 0.6
@@ -154,10 +192,39 @@ def animar(arm):
     H.gravar(arm, 'idle', K.pose_idle, 72)
     H.gravar(arm, 'walk', lambda t: pose_move(t, False), 28)
     H.gravar(arm, 'run', lambda t: pose_move(t, True), 20)
+    H.gravar(arm, 'attack', pose_attack, 24, loop=False)      # 1.3: a Kaira não tinha golpe
     H.gravar(arm, 'cast', K.pose_cast, 36, loop=False)
     H.gravar(arm, 'hit', K.pose_hit, 18, loop=False)
     H.gravar(arm, 'death', K.pose_death, 48, loop=False)
     H.gravar_nado(arm, E, J)                     # v44: nadando e boiando
+
+# ---------------------------------------------------------------- acabamento de textura (1.3)
+def _cor(px, Hs, ctx):
+    """pele das pernas e das mãos estava amarelada e mais escura que a do rosto e dos braços (remendos de cor), e
+    partes do véu do vestido saíram em verde-amarelado. A pele amarelada vai para o tom do rosto; o véu
+    amarelado vai para o rosa do vestido. O dourado (saturado) dos bordados e das joias fica."""
+    h, s, v = Hs
+    sm = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+    amarelo = sm(18, 26, h) * (1 - sm(52, 70, h)) * (1 - sm(0.46, 0.52, s)) * sm(0.45, 0.6, v)
+    pele = A.borrar(ctx['regiao'](['perna', 'mao', 'braco']).astype(np.float32), 4)
+    veu = A.borrar(ctx['regiao'](['saia', 'manga']).astype(np.float32), 4) * (1 - pele)
+    wp = amarelo * pele; wv = amarelo * veu
+    h2 = h.copy(); s2 = s.copy(); v2 = v.copy()
+    h2 = h2 * (1 - wp) + 14 * wp; s2 = s2 * (1 - wp) + s * 0.72 * wp; v2 = v2 * (1 - wp) + np.minimum(1, v * 1.13) * wp
+    h2 = (np.where(h2 > 180, h2 - 360, h2) * (1 - wv) - 8 * wv) % 360   # -8 = 352, o rosa do vestido, pelo arco curto
+    s2 = s2 * (1 - wv) + s * 0.75 * wv; v2 = v2 * (1 - wv) + np.minimum(1, v * 1.08) * wv
+    return A.de_hsv(h2, s2, v2)
+
+def _classes(px, Hs, ctx):
+    h, s, v = Hs
+    cab = ctx['regiao'](['cabelo_tras', 'cabelo_frente', 'cabeca'])
+    metal = (s > 0.5) & (h > 25) & (h < 55) & (v > 0.45)
+    cabelo = cab & ((h > 300) | (h < 4)) & (s > 0.3)
+    pele = (h < 24) & (s > 0.12) & (s < 0.36) & (v > 0.78) & ~cabelo & ~metal
+    tecido = ~metal & ~cabelo & ~pele
+    return {'pele': pele, 'metal': metal, 'cabelo': cabelo, 'tecido': tecido}
+
+RELEVO = {'tecido': 0.35, 'metal': 0.8, 'cabelo': 0.4, 'pele': 0.15, 'resto': 0.35}
 
 def main(qa=False):
     obj = H.importar(SRC, 'kaira')
@@ -177,11 +244,13 @@ def main(qa=False):
     H.suavizar_malha(obj, iters=6)
     lib.bind(obj, arm)
     H.material_jogo(obj, 'kaira')
+    A.normais(obj, cls, suavizar={'saia', 'manga', 'perna'})      # tira o facetado da saia e as emendas das pernas
+    A.acabar(obj, arm, 'kaira', cls=cls, cor=_cor, classes=_classes, relevo=RELEVO, ao=0.35, ao_classes={'cabelo': 0.25})
     animar(arm)
     print('triângulos', lib.tri_count(obj))
     H.exportar(obj, arm, os.path.join(OUT, 'char_kaira_modelo.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'kaira_v2_rig.blend'))
     if qa:
-        H.vistas(obj, arm, '/tmp/qa_kaira.png', frames=[('walk', 1), ('walk', 8), ('walk', 15), ('run', 5), ('idle', 30), ('cast', 20), ('hit', 6)])
+        H.vistas(obj, arm, '/tmp/qa_kaira.png', frames=[('attack', 1), ('attack', 8), ('attack', 11), ('attack', 14), ('attack', 18), ('walk', 8), ('idle', 30)])
 
 if __name__ == '__main__':
     main(qa='qa' in sys.argv)

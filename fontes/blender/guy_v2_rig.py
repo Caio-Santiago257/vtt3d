@@ -18,6 +18,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
 import heroi_v2 as H
+import acabamento as A
 from heroi_v2 import X, Y, Z
 from kaira import Pose
 import guy_2_rig as G          # idle, magia, ataque, dano e morte do Guy antigo (mesmos nomes de ossos)
@@ -135,6 +136,30 @@ def animar(arm):
     H.gravar(arm, 'death', G.pose_death, 46, loop=False)
     H.gravar_nado(arm, E, J)                     # v44: nadando e boiando
 
+# ---------------------------------------------------------------- acabamento de textura (1.3)
+def _cor(px, Hs, ctx):
+    """o Guy é o mais bem acabado: só os olhos. A íris castanha ganha cor e contraste (lê melhor atrás dos óculos
+    no celular); a pupila escurece um pouco."""
+    h, s, v = Hs
+    rosto = ctx['regiao'](['cabeca'])
+    iris = rosto & (h > 12) & (h < 42) & (s > 0.45) & (v > 0.15) & (v < 0.72)
+    w = A.borrar(iris.astype(np.float32), 1)
+    s2 = np.clip(s * (1 + 0.18 * w), 0, 1)
+    v2 = np.clip(v + w * (v - 0.42) * 0.35, 0, 1)
+    return A.de_hsv(h, s2, v2)
+
+def _classes(px, Hs, ctx):
+    h, s, v = Hs
+    cab = ctx['regiao'](['cabeca', 'topete'])
+    metal = (h > 35) & (h < 56) & (s > 0.45) & (v > 0.55)
+    cabelo = cab & (h > 188) & (h < 218) & (s > 0.45)
+    pele = (h < 30) & (s > 0.2) & (s < 0.5) & (v > 0.8) & ~metal
+    couro = (h > 8) & (h < 32) & (v < 0.36) & (s > 0.3)
+    tecido = ~metal & ~cabelo & ~pele & ~couro
+    return {'pele': pele, 'metal': metal, 'cabelo': cabelo, 'couro': couro, 'tecido': tecido}
+
+RELEVO = {'tecido': 0.45, 'metal': 0.8, 'cabelo': 0.5, 'pele': 0.15, 'couro': 0.8, 'resto': 0.45}
+
 def main(qa=False):
     obj = H.importar(SRC, 'guy')
     raw = [tuple(v.co) for v in obj.data.vertices]
@@ -153,6 +178,8 @@ def main(qa=False):
     H.suavizar_malha(obj, iters=4)
     lib.bind(obj, arm)
     H.material_jogo(obj, 'guy')
+    A.normais(obj, cls)                                          # só une as normais nas costuras da UV
+    A.acabar(obj, arm, 'guy', cls=cls, cor=_cor, classes=_classes, relevo=RELEVO, ao=0.35, ao_dist=0.03, ao_classes={'cabelo': 0.25})
     animar(arm)
     print('triângulos', lib.tri_count(obj))
     H.exportar(obj, arm, os.path.join(OUT, 'char_guy.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'guy_v2_rig.blend'))

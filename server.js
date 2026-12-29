@@ -1226,6 +1226,10 @@ function handleAct(it, m, ws) {
   const entry = { cid: it.cid, who: it.name, slot, id, target: noNavio ? 'o navio' : target ? target.name : '', tcid: target ? target.cid : 0, spell: m.spell ? String(m.spell).slice(0, 40) : '' };
   // magia com efeito próprio (magia_fx): as telas não tocam o 'cast' genérico
   if (m.conj && it.kind === 'player') { const p = playerById(it.ref); if (p && MAGIAS_DE[p.hero] && MAGIAS_DE[p.hero].has(String(m.en || ''))) entry.fx = 1; }
+  // só para a animação (1.3 das magias): número do golpe deste combatente (os heróis alternam os clipes de ataque) e se
+  // ele declarou Fúria neste combate (o Ghult'ok usa o golpe em fúria). Não muda nenhuma regra.
+  if (id === 'attack' || id === 'offhand' || id === 'opportunity') { it.golpes = (it.golpes || 0) + 1; entry.golpe = it.golpes; if (it.furia) entry.furia = 1; }
+  if (id === 'class' && String(m.en || '') === 'Rage') it.furia = 1;
   if (noNavio) broadcastGM({ t: 'navio_ataque', who: it.name, acao: entry.spell || id });
   if (c && c.lend && isTurn && slot !== 'reaction') { entry.lendaria = true; if (!entry.spell) entry.spell = c.lendNome; }
   if (id === 'luna') invocarLuna(playerById(it.ref), extra.x, extra.z);

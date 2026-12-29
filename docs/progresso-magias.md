@@ -8,18 +8,17 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 |---|---|---|
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
-| 1 | 1.3 Personagens | próximo |
-| 1 | 1.4 Três provas (QA 1) | a fazer |
+| 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
+| 1 | 1.4 Três provas (QA 1) | próximo |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
-**Próximo passo exato:** 1.3 (personagens).
-1. Copiar os GLB do Meshy para `fontes/recebidos/<heroi>_v2_recebido.glb`.
-2. Reconstruir a mão e o bracelete esquerdos do Ghult'ok e abrir os valores da pele dele.
-3. Limpar as manchas e emendas da Kaira e suavizar a saia; igualar pele, cabelo e vestido da Kaira com asas.
-4. Gravar relevo (normal map) e sombra de contato por script nos três.
-5. Animações de base: criar o `attack` da Kaira e os 3 golpes + golpe em fúria do Ghult'ok.
-6. Comparar antes e depois com `ferramentas/prova/closes.py`.
+**Próximo passo exato:** 1.4 (três provas).
+1. Gestos `kaira_bola_de_fogo`, `guy_curar_ferimentos` e `ghultok_furia` (mais `guy_chama_do_altar` e `asas_projetar`) gravados em `char_<herói>_gestos.glb`, com `soltar`, `dur` e `camada` em `public/assets/magias/gestos.json`.
+2. Gerar de novo o catálogo, que tira o `fase: 1.4` dessas três.
+3. Acabamento dos três efeitos, com variação dentro da cúpula de fogo.
+4. Menu fora de combate para magia com alvo.
+5. QA 1, junto com o 1.3, com um subagente novo e o texto da missão.
 
 ## 1.1 Diagnóstico (v46)
 
@@ -115,11 +114,72 @@ Medidas em navegador sem placa de vídeo (swiftshader, 960×540), com uma jogado
 - `python3 ferramentas/prova/jogo_magia.py HEROI EN MAPA HORA SAIDA`: uma tela no jogo de verdade.
 - `ferramentas/prova/sintaxe.sh`: confere a sintaxe dos módulos ES.
 
+## 1.3 Personagens (feito)
+
+Foram usadas as skills de Blender character-artist, rigging e animation (as diretrizes), mais o bpy 5.3.1 deste contêiner. O Blender do Caio está conectado, mas não foi usado nesta etapa: o arquivo aberto lá não foi tocado.
+
+**Malha e pesos**
+- **Ghult'ok:** a mão e a braçadeira esquerdas "quebradas" eram pesos. O lado de fora da braçadeira ficava longe do osso e ia para a cintura, as fivelas soltas ficavam meio no braço, meio no tronco, e o pelo da cintura junto ao punho ia para a mão. Assim, quando o braço subia, a braçadeira rasgava.
+  - Agora `corrigir_bracos()` decide por peça solta (ilha da malha): 355 vértices trocaram de parte.
+  - No soco, a braçadeira e o punho ficam inteiros (`docs/capturas/1.3/ghultok_braco_esquerdo_no_soco.jpg`, v46 em cima e 1.3 embaixo).
+- **Kaira:** as normais ficaram lisas na saia, nas mangas e nas pernas, e as costuras da UV foram unidas, o que tira o facetado e as emendas duras. A malha não mudou.
+- **Guy e Ghult'ok:** só as costuras da UV foram unidas.
+
+**Textura** (`fontes/blender/acabamento.py`, chamado no script de cada herói)
+- **Relevo (normal map, 1024 px):** é pintado a partir do brilho da textura de 4096 px, porque não há malha de alta resolução.
+  - A força muda por material: couro e pelo marcam mais, a pele quase nada.
+  - O Cycles grava o relevo pelo nó Bump, então as milhares de ilhas da UV do Meshy não deixam emenda.
+- **Sombra de contato:** um bake de AO na própria malha, multiplicado de leve na cor (o cabelo recebe menos, para as mechas não virarem manchas).
+- **Máscara de material (1024 px, no lugar de metallicRoughness):** R guarda a pele, G a aspereza e B o metal.
+  - O jogo só lê a máscara nos materiais com a propriedade `mascara` (os três heróis), em `gfx.js` `addMascara`.
+  - O metal ganha um brilho curto, o cabelo um brilho largo e fraco, e a pele um calor leve na borda.
+- **Cor:**
+  - Ghult'ok: os escuros e os meios-tons da pele e do couro subiram, um pouco mais no rosto.
+  - Kaira: a pele amarelada das pernas e das mãos foi para o tom do rosto, e o véu amarelado foi para o rosa do vestido. O dourado ficou.
+  - Guy: a íris ganhou cor e contraste.
+- **Kaira com asas (`fontes/blender/kaira_asas_3_cor.py`):** pele, cabelo e vestido foram puxados para as cores da Kaira normal. A pele estava pálida e esverdeada, o cabelo desbotado.
+  - O `.blend` reduzido da etapa 1 não está aqui, e reduzir os 5,4 milhões de triângulos estourou a memória deste contêiner (8 GB).
+  - Por isso só a imagem de cor foi trocada dentro do GLB. Malha, ossos, pesos e animações ficam idênticos (o teste confere), e o arquivo não cresceu (JPEG com qualidade 72).
+
+**Animações de base**
+- **Kaira `attack` (novo):** um giro de dança que termina num golpe de palma. O quadril gira antes do ombro, e cabelo, mangas e saia chegam atrasados.
+- **Ghult'ok:**
+  - `attack` continua sendo o soco cruzado da esquerda;
+  - `attack2` é um gancho da direita, saindo de baixo da capa;
+  - `attack3` é agarrar e dar cabeçada;
+  - `attack_furia` são os dois punhos acima da cabeça, descendo com tudo, afundando a base e parando seco.
+  - O servidor manda o número do golpe (`golpe`) e se ele declarou Fúria neste combate (`furia`). São só para a animação e não mudam regra. Todas as telas escolhem o mesmo clipe (`golpeDe` em `common.js`).
+- **Pé escorregando:** os heróis andam a 4,2 u/s, mas o passo dos clipes de andar era de 2,4 u/s (Kaira), 1,7 (Guy) e 2,6 (Ghult'ok). O pé deslizava quase o dobro.
+  - Agora cada GLB grava a velocidade do pé de apoio (`passo` nos extras do esqueleto).
+  - O jogo mede a velocidade real do boneco, escolhe o clipe mais perto (andar ou correr) e acerta o ritmo entre 0,65 e 1,5. Na velocidade cheia, os três usam a corrida.
+  - Quem não tem `passo` (monstros, NPCs, Luna, kit antigo) não muda.
+- **Gesto da magia de quem joga:** a tela de quem joga não toca mais o `cast` genérico por cima do gesto (`!e.fx` no `clog`).
+
+**Medidas** (`python3 ferramentas/prova/personagens.py`, que compara com a v46 no Git)
+
+| Personagem | Triângulos | Arquivo | Altura | Clipes novos |
+|---|---|---|---|---|
+| Kaira | 12.448 (igual) | 1,94 → 2,64 MB (+36%) | 1,80 m (igual) | `attack` |
+| Guy | 13.176 (igual) | 2,02 → 2,58 MB (+28%) | 1,00 m (igual) | — |
+| Ghult'ok | 23.647 (igual) | 3,01 → 4,12 MB (+37%) | 2,10 m (igual) | `attack2`, `attack3`, `attack_furia` |
+| Kaira com asas | 60.000 (igual) | 4,59 → 4,58 MB | 2,14 m (igual) | — |
+
+- O teste também confere: ossos e hierarquia iguais, sockets, clipes antigos, normal map, máscara, `passo`, e se o pé escorrega na velocidade de andar.
+- No jogo (`python3 ferramentas/prova/passo_jogo.py HEROI`), nos três heróis: o clipe e o ritmo seguem a velocidade medida (Kaira `walk` 0,96, Guy `run` 0,75, Ghult'ok `walk` 0,90, a 2,5 u/s no swiftshader), sem erro no console.
+- Antes e depois em `docs/capturas/1.3/` (v46 em cima, 1.3 embaixo): `antes_depois_*.jpg`, `golpes_ghultok.jpg`, `golpe_kaira.jpg` e `kaira_asas_rosto_blender.jpg` (normal, asas v46, asas 1.3).
+
+**Não feito no 1.3** (fica para o QA 1 apontar):
+- revisão de `hit`, `death`, `swim` e `swim_idle`, de tecido atravessando a perna e da volta brusca;
+- as mãos da Kaira ainda puxam um pouco para o amarelo;
+- os retratos são a arte desenhada pelo Caio (`assets/retratos`), não fotos do modelo, então não foram refeitos.
+
 ## Decisões
 
 - **2026-12-29 (1.2):** o editor do Effekseer que vem com a skill é x86-64 e este contêiner é ARM, sem emulador. Por isso não dá para exportar os `.efkproj` (FireBall, MagicHeal…). Os 38 `.efkefc` de exemplo o motor web lê direto, e eles são usados onde ficam bons (`Light`, `ToonHit`…). A bola de fogo, a explosão, a cura e a fúria são shaders próprios em three.js (como `sopro.js` e `aura.js`). Se um dia o editor rodar (num PC x86), os `.efkproj` podem entrar sem mudar o diretor.
 - **2026-12-29 (1.2):** os efeitos são desenhados depois da passada do horário, e a `NightPass` grava a profundidade da cena na tela (`gl_FragDepth`). Assim os efeitos ficam atrás de paredes e árvores (testado no muro da galeria e nas árvores do Poço da Lua), e a noite não os apaga.
 - **2026-12-29 (1.2):** o corpo da explosão é opaco e pintado (mistura normal), porque de dia o fogo aditivo virava um véu branco. Só o clarão e as faíscas somam luz.
+- **2026-12-29 (1.3):** o relevo é pintado da textura, e não esculpido, porque os GLB do Meshy são as mesmas malhas do jogo. O Cycles grava pelo Bump, sem emendas.
+- **2026-12-29 (1.3):** a Kaira com asas teve só a textura trocada, sem reexportar. A redução dos 5,4 milhões de triângulos não cabe na memória daqui, e trocar só a imagem garante que malha e animações não mudam.
 - **2026-12-29:** a régua de desempenho é chamadas de desenho + triângulos + rasterização no swiftshader, porque o FPS sem placa de vídeo não diz nada. O número real virá do medidor da aba Magias no celular.
 
 ## Pendências
@@ -139,3 +199,5 @@ Medidas em navegador sem placa de vídeo (swiftshader, 960×540), com uma jogado
    - Chrome;
    - `bpy` 5.3.1 (`pip install bpy`) ou o Blender 5.3 para os scripts de `fontes/blender/`.
 5. Fora do Git (copiar à mão só se for regravar modelos): os `.blend` e `fontes/recebidos/*.glb`. O jogo não depende deles.
+   - Para regravar os heróis: copiar os GLB do Meshy para `fontes/recebidos/kaira_v2_recebido.glb`, `guy_v2_recebido.glb` e `ghultok_v2_recebido.glb`. Depois rodar `python3 fontes/blender/<heroi>_v2_rig.py`, que inclui o acabamento de textura (cerca de 20 s cada).
+   - A Kaira com asas: `python3 fontes/blender/kaira_asas_3_cor.py ENTRADA.glb SAIDA.glb`, com a entrada sendo o GLB da v46 (`git show 6523a4e:public/assets/characters/kaira/char_kaira_asas.glb > /tmp/asas_v46.glb`).
