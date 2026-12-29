@@ -1,0 +1,7 @@
+{
+ "_leia": "gestos das magias por herói: arquivo com os clipes (só esqueleto e animação) e, por clipe, o tempo da soltura (s), a duração e a camada ('tronco' ou 'corpo'). Gerado pelos scripts fontes/blender/gestos_*.py",
+ "Kaira": { "arquivo": "/assets/characters/kaira/char_kaira_gestos.glb", "clipes": {} },
+ "Kaira_Asas": { "arquivo": "/assets/characters/kaira/char_kaira_asas_gestos.glb", "clipes": {} },
+ "Guy": { "arquivo": "/assets/characters/guy/char_guy_gestos.glb", "clipes": {} },
+ "Ghultok": { "arquivo": "/assets/characters/ghultok/char_ghultok_gestos.glb", "clipes": {} }
+}

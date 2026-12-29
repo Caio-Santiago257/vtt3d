@@ -7,21 +7,19 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | Fase | Passo | Estado |
 |---|---|---|
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
-| 1 | 1.2 Fundação | próximo |
-| 1 | 1.3 Personagens | a fazer |
+| 1 | 1.2 Fundação | **feito** (2026-12-29) |
+| 1 | 1.3 Personagens | próximo |
 | 1 | 1.4 Três provas (QA 1) | a fazer |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
-**Próximo passo exato:** 1.2. Ordem planejada:
-1. mensagem `magia_fx` no servidor;
-2. `public/js/magias-fx.js` (diretor);
-3. `public/assets/magias/catalogo.json` com o validador `ferramentas/magias/validar.mjs`;
-4. camadas de animação em `makeCharacter`;
-5. som;
-6. câmera de conjuração;
-7. aba Magias na galeria;
-8. qualidade alta, média e leve.
+**Próximo passo exato:** 1.3 (personagens).
+1. Copiar os GLB do Meshy para `fontes/recebidos/<heroi>_v2_recebido.glb`.
+2. Reconstruir a mão e o bracelete esquerdos do Ghult'ok e abrir os valores da pele dele.
+3. Limpar as manchas e emendas da Kaira e suavizar a saia; igualar pele, cabelo e vestido da Kaira com asas.
+4. Gravar relevo (normal map) e sombra de contato por script nos três.
+5. Animações de base: criar o `attack` da Kaira e os 3 golpes + golpe em fúria do Ghult'ok.
+6. Comparar antes e depois com `ferramentas/prova/closes.py`.
 
 ## 1.1 Diagnóstico (v46)
 
@@ -74,13 +72,62 @@ Medidas em navegador sem placa de vídeo (swiftshader, 960×540), com uma jogado
 
 **Blender:** o do PC do Caio responde pelo addon MCP (versão 5.3.1, uma cena sem nome aberta: não mexer nela). No contêiner há o `bpy` 5.3.1 sem tela, para os scripts de `fontes/blender/`.
 
+## 1.2 Fundação (feito)
+
+**Mensagem `magia_fx` (server.js, bloco "magia_fx")**
+- O cliente manda `conj` (id da conjuração) e `en` junto do `act` (combate) e do `aoe` (área).
+- Fora de combate, uma magia sem área usa a mensagem nova `magia`.
+- O servidor confere se a magia é do personagem (lê os grimórios) e espera 90 ms para juntar as partes. Depois manda uma `magia_fx` só, com id, quem conjura, `en`, círculo, tipo, origem, alvos (posição do servidor), área, semente e `t0`.
+- As que têm área ficam em `magiasVivas` enquanto a área existir, e quem entra no meio as recebe no `init`.
+- O registro de combate marca `fx: 1`, para as telas não tocarem o `cast` genérico.
+- Teste: `node ferramentas/prova/ws_magia.mjs`.
+
+**Diretor (`public/js/magias-fx.js`)**
+- Fases: preparar → soltar (no tempo `soltar` do gesto, lido de `action.time`) → viajar → impacto → permanecer → encerrar.
+- Os efeitos são desenhados numa cena própria, depois da passada do horário.
+- Há uma luz só, criada no início. Ela também acende a noite, pelo uniforme `uMagiaP/uMagiaC` da `NightPass`.
+- Efeitos de câmera: tremor por trauma² em tempo real, com respeito à redução de movimento e a `vtt.tremor = 0`; pausa de impacto só nos efeitos; câmera de conjuração (1ª → 3ª pessoa, que desliga em `vtt.camMagia = 0`).
+- Com 3 efeitos grandes no ar, o próximo usa a versão leve.
+- A agenda é no tempo da magia, então funciona em câmera lenta e no quadro a quadro.
+
+**Efeitos**
+- Peças ficam em `magias/pecas.js` e receitas em `magias/efeitos.js`.
+- Receitas prontas: bola de fogo (carga, projétil com rastro, explosão no raio com marca de queimado e entulho que quica), cura (selo, pétalas, coluna e o pilar `Light` do Effekseer) e Fúria (pisada e aura).
+- O Effekseer fica em `public/js/efk.js`. O motor é MIT e fica em `public/vendor/effekseer`; os efeitos `.efkefc` de exemplo (CC-0) ficam em `public/assets/magias/efk`.
+
+**Outras peças**
+- Catálogo: `public/assets/magias/catalogo.json`, gerado por `ferramentas/magias/gerar_catalogo.py`, com 178 magias + Fúria.
+  - Nível A: 21 entradas.
+  - Nível B: 120 entradas, com família de gesto escolhida pela forma, escola e efeito.
+  - Nível C: 38 entradas.
+  - Entradas com `fase` ainda usam a reserva.
+- Validador: `node ferramentas/magias/validar.mjs` (`--estrito` na fase 2).
+- Gestos: `public/assets/magias/gestos.json` diz o arquivo de cada herói e, por clipe, `soltar`, `dur` e `camada`. Ainda vazio, porque os gestos são gravados no passo 1.4.
+- Camadas de animação (`makeCharacter`): `gesto(nome, {camada})` com peso 14. A camada `tronco` cobre `Spine` e tudo o que pende dele; as pernas seguem o clipe de baixo. Há também `pararGesto` (o `once()` de dano o chama) e `carregarGestos(url)`.
+- Som (`magias/som.js`): gerado por código, com distância, volume e desligar (`vtt.somMagias`, de 0 a 1).
+- Qualidade (`magias/qualidade.js`): alta, média ou leve. É automática pelo aparelho e desce um nível se o FPS ficar abaixo de 28 por 4 s; a escolha manual fica em `vtt.qualidade`. O medidor de FPS está na aba Magias da galeria e também em `window.__fps` no jogo.
+- Tela de carregamento: etapa nova "Preparando as magias…", com progresso real.
+
+**Ferramentas de prova**
+- `/galeria.html?aba=magias`: personagem, magia, qualidade, câmera, lançar, repetir, câmera lenta, pausar, quadro a quadro, noite, som e FPS.
+- `python3 ferramentas/prova/folha.py SAIDA.jpg 'Kaira:Fireball' ...`: folha de quadros, de frente, de lado e em 3ª pessoa.
+- `python3 ferramentas/prova/telas.py`: mestre + 2 jogadores.
+- `python3 ferramentas/prova/jogo_magia.py HEROI EN MAPA HORA SAIDA`: uma tela no jogo de verdade.
+- `ferramentas/prova/sintaxe.sh`: confere a sintaxe dos módulos ES.
+
 ## Decisões
 
+- **2026-12-29 (1.2):** o editor do Effekseer que vem com a skill é x86-64 e este contêiner é ARM, sem emulador. Por isso não dá para exportar os `.efkproj` (FireBall, MagicHeal…). Os 38 `.efkefc` de exemplo o motor web lê direto, e eles são usados onde ficam bons (`Light`, `ToonHit`…). A bola de fogo, a explosão, a cura e a fúria são shaders próprios em three.js (como `sopro.js` e `aura.js`). Se um dia o editor rodar (num PC x86), os `.efkproj` podem entrar sem mudar o diretor.
+- **2026-12-29 (1.2):** os efeitos são desenhados depois da passada do horário, e a `NightPass` grava a profundidade da cena na tela (`gl_FragDepth`). Assim os efeitos ficam atrás de paredes e árvores (testado no muro da galeria e nas árvores do Poço da Lua), e a noite não os apaga.
+- **2026-12-29 (1.2):** o corpo da explosão é opaco e pintado (mistura normal), porque de dia o fogo aditivo virava um véu branco. Só o clarão e as faíscas somam luz.
 - **2026-12-29:** a régua de desempenho é chamadas de desenho + triângulos + rasterização no swiftshader, porque o FPS sem placa de vídeo não diz nada. O número real virá do medidor da aba Magias no celular.
 
 ## Pendências
 
-- (nenhuma ainda)
+- **Sincronia entre telas:** com três telas WebGL em dois núcleos sem placa de vídeo, cada quadro leva segundos, então os tempos medidos aqui não valem. A mesma origem e o mesmo destino foram confirmados nas três telas. O atraso real (alvo: até 150 ms) precisa ser medido no PC do Caio ou numa máquina com placa de vídeo.
+- **Câmera de conjuração:** testada só por código. No jogo, o efeito em 3ª pessoa apareceu certo (`TERCEIRA=1`); a troca automática da 1ª para a 3ª pessoa ainda precisa ser vista no celular.
+- **Revelação Celestial no meio do gesto:** o diretor ainda não chama `interromper` quando o modelo troca (passo 1.5).
+- **Magia fora de combate sem área** (Curar Ferimentos, Fúria): o servidor aceita a mensagem `magia`, mas o menu fora de combate ainda só mostra magias de área (passo 1.4).
 
 ## Continuar em outro PC
 

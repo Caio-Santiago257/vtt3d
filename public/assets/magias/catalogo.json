@@ -1,0 +1,5429 @@
+{
+ "Acid Splash": {
+  "nome": "Respingo Ácido",
+  "circulo": 0,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#9bff4a "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#9bff4a ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#9bff4a ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Thunderclap": {
+  "nome": "Trovão",
+  "circulo": 0,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#9fb8ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#9fb8ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#9fb8ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Fire Bolt": {
+  "nome": "Raio de Fogo",
+  "circulo": 0,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Sorcerous Burst": {
+  "nome": "Explosão Feiticeira",
+  "circulo": 0,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Ray of Frost": {
+  "nome": "Raio de Gelo",
+  "circulo": 0,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Mind Sliver": {
+  "nome": "Lasca Mental",
+  "circulo": 0,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Burning Hands": {
+  "nome": "Mãos Flamejantes",
+  "circulo": 1,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "canalizar",
+   "Guy": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ff8a3a "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ff8a3a ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ff8a3a ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Color Spray": {
+  "nome": "Spray de Cores",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ff9ae6 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ff9ae6 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ff9ae6 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Thunderwave": {
+  "nome": "Onda Trovejante",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#9fb8ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#9fb8ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#9fb8ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Sleep": {
+  "nome": "Sono",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c8b8ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c8b8ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c8b8ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Grease": {
+  "nome": "Graxa",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c9b26a "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c9b26a ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c9b26a ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Fog Cloud": {
+  "nome": "Névoa Obscurecente",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b8c4d0 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b8c4d0 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b8c4d0 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Chromatic Orb": {
+  "nome": "Orbe Cromático",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Magic Missile": {
+  "nome": "Mísseis Mágicos",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Ice Knife": {
+  "nome": "Faca de Gelo",
+  "circulo": 1,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Shatter": {
+  "nome": "Despedaçar",
+  "circulo": 2,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c9a8ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c9a8ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c9a8ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Cloud of Daggers": {
+  "nome": "Nuvem de Adagas",
+  "circulo": 2,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#dfe6f0 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#dfe6f0 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#dfe6f0 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Web": {
+  "nome": "Teia",
+  "circulo": 2,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#e8e8e8 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#e8e8e8 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#e8e8e8 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Darkness": {
+  "nome": "Escuridão",
+  "circulo": 2,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#5a4a7a "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#5a4a7a ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#5a4a7a ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Gust of Wind": {
+  "nome": "Lufada de Vento",
+  "circulo": 2,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#cfefff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#cfefff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#cfefff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Dragon's Breath": {
+  "nome": "Sopro do Dragão (exalar)",
+  "circulo": 2,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffb347 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffb347 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffb347 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Scorching Ray": {
+  "nome": "Raio Ardente",
+  "circulo": 2,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "projetar",
+   "Guy": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Mind Spike": {
+  "nome": "Espinho Mental",
+  "circulo": 2,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Hold Person": {
+  "nome": "Imobilizar Pessoa",
+  "circulo": 2,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar",
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Fireball": {
+  "nome": "Bola de Fogo",
+  "circulo": 3,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "A",
+  "gesto": {
+   "Kaira": "kaira_bola_de_fogo",
+   "Kaira_Asas": "asas_projetar",
+   "Guy": "guy_chama_do_altar"
+  },
+  "saida": "duas_maos",
+  "carga": {
+   "efeito": "fogo_carga",
+   "tam": 0.8
+  },
+  "projetil": {
+   "efeito": "fogo_bola",
+   "arco": 1.1,
+   "tam": 1.0
+  },
+  "impacto": {
+   "efeito": "fogo_explosao",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ff8a3c",
+  "tremor": 0.8,
+  "pausa": 0.07,
+  "marca": "queimado",
+  "som": {
+   "carga": "carga_fogo",
+   "lanca": "lanca_fogo",
+   "impacto": "fogo_grande"
+  },
+  "leve": {
+   "impacto": "fogo_explosao",
+   "tremor": 0.4
+  },
+  "efk": [
+   "/assets/magias/efk/02_Tktk03/ToonHit.efkefc"
+  ],
+  "fase": 1.4
+ },
+ "Lightning Bolt": {
+  "nome": "Relâmpago",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7fd8ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7fd8ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7fd8ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Fear": {
+  "nome": "Medo",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8a6ab0 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8a6ab0 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8a6ab0 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Hypnotic Pattern": {
+  "nome": "Padrão Hipnótico",
+  "circulo": 3,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "emanar",
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ff9ae6 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ff9ae6 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ff9ae6 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Slow": {
+  "nome": "Lentidão",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#9fe6c8 "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#9fe6c8 ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#9fe6c8 ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Stinking Cloud": {
+  "nome": "Nuvem Fétida",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#d6e06a "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#d6e06a ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#d6e06a ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Sleet Storm": {
+  "nome": "Tempestade de Granizo",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#bfe3ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#bfe3ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#bfe3ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Vampiric Touch": {
+  "nome": "Toque Vampírico",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Counterspell": {
+  "nome": "Contramágica",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Dispel Magic": {
+  "nome": "Dissipar Magia",
+  "circulo": 3,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "abencoar",
+   "Guy": "selar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Haste": {
+  "nome": "Velocidade",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Fly": {
+  "nome": "Voo",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Blink": {
+  "nome": "Piscar",
+  "circulo": 3,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Ice Storm": {
+  "nome": "Tempestade de Gelo",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#bfe3ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#bfe3ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#bfe3ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Vitriolic Sphere": {
+  "nome": "Esfera Vitriólica",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#9bff4a "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#9bff4a ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#9bff4a ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Confusion": {
+  "nome": "Confusão",
+  "circulo": 4,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "emanar",
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#d8a8ff "
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#d8a8ff ",
+   "escalaPeloRaio": true
+  },
+  "luz": "#d8a8ff ",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Wall of Fire": {
+  "nome": "Muralha de Fogo",
+  "circulo": 4,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "comandar",
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Blight": {
+  "nome": "Definhar",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Banishment": {
+  "nome": "Banimento",
+  "circulo": 4,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar",
+   "Guy": "selar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Polymorph": {
+  "nome": "Metamorfose",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Charm Monster": {
+  "nome": "Enfeitiçar Monstro",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Dominate Beast": {
+  "nome": "Dominar Fera",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Greater Invisibility": {
+  "nome": "Invisibilidade Maior",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Stoneskin": {
+  "nome": "Pele de Pedra",
+  "circulo": 4,
+  "de": [
+   "Kaira"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Kaira": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Dimension Door": {
+  "nome": "Porta Dimensional",
+  "circulo": 4,
+  "de": [
+   "Guy",
+   "Kaira"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Kaira": "abencoar",
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Sacred Flame": {
+  "nome": "Chama Sagrada",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Mending": {
+  "nome": "Consertar",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Toll the Dead": {
+  "nome": "Dobre Fúnebre",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Light": {
+  "nome": "Luz",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Guidance": {
+  "nome": "Orientação",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Word of Radiance": {
+  "nome": "Palavra Radiante",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Spare the Dying": {
+  "nome": "Poupar os Moribundos",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Resistance": {
+  "nome": "Resistência",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Thaumaturgy": {
+  "nome": "Taumaturgia",
+  "circulo": 0,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Bless": {
+  "nome": "Bênção",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Command": {
+  "nome": "Comando",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Create or Destroy Water": {
+  "nome": "Criar ou Destruir Água",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "erguer_do_chao"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Cure Wounds": {
+  "nome": "Curar Ferimentos",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "gesto": {
+   "Guy": "guy_curar_ferimentos"
+  },
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "cura_mao"
+  },
+  "fio": {
+   "efeito": "cura_fio",
+   "dur": 0.3
+  },
+  "impacto": {
+   "efeito": "cura_luz",
+   "porAlvo": true
+  },
+  "luz": "#ffd77a",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_luz",
+   "impacto": "cura"
+  },
+  "efk": [
+   "/assets/magias/efk/02_Tktk03/Light.efkefc"
+  ],
+  "fase": 1.4
+ },
+ "Detect Magic": {
+  "nome": "Detectar Magia",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Detect Poison and Disease": {
+  "nome": "Detectar Veneno e Doença",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Detect Evil and Good": {
+  "nome": "Detectar o Bem e o Mal",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Disguise Self": {
+  "nome": "Disfarçar-se",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "ilusao"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Charm Person": {
+  "nome": "Enfeitiçar Pessoa",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Shield of Faith": {
+  "nome": "Escudo da Fé",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "selar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Faerie Fire": {
+  "nome": "Fogo das Fadas",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Inflict Wounds": {
+  "nome": "Infligir Ferimentos",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Healing Word": {
+  "nome": "Palavra Curativa",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Bane": {
+  "nome": "Perdição",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Protection from Evil and Good": {
+  "nome": "Proteção contra o Bem e o Mal",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Purify Food and Drink": {
+  "nome": "Purificar Comida e Bebida",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "erguer_do_chao"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Guiding Bolt": {
+  "nome": "Raio Guia",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Sanctuary": {
+  "nome": "Santuário",
+  "circulo": 1,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "selar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Calm Emotions": {
+  "nome": "Acalmar Emoções",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Enhance Ability": {
+  "nome": "Aprimorar Atributo",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Spiritual Weapon": {
+  "nome": "Arma Espiritual",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c9a8ff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c9a8ff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c9a8ff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Magic Weapon": {
+  "nome": "Arma Mágica",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Augury": {
+  "nome": "Augúrio",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Aid": {
+  "nome": "Auxílio",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Blindness/Deafness": {
+  "nome": "Cegueira/Surdez",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Continual Flame": {
+  "nome": "Chama Contínua",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Find Traps": {
+  "nome": "Encontrar Armadilhas",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Invisibility": {
+  "nome": "Invisibilidade",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Locate Object": {
+  "nome": "Localizar Objeto",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Prayer of Healing": {
+  "nome": "Oração de Cura",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Pass without Trace": {
+  "nome": "Passos sem Pegadas",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Protection from Poison": {
+  "nome": "Proteção contra Veneno",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Gentle Repose": {
+  "nome": "Repouso Tranquilo",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Lesser Restoration": {
+  "nome": "Restauração Menor",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Silence": {
+  "nome": "Silêncio",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "See Invisibility": {
+  "nome": "Ver o Invisível",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Warding Bond": {
+  "nome": "Vínculo Protetor",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Zone of Truth": {
+  "nome": "Zona da Verdade",
+  "circulo": 2,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Water Walk": {
+  "nome": "Andar sobre a Água",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Animate Dead": {
+  "nome": "Animar Mortos",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Aura of Vitality": {
+  "nome": "Aura de Vitalidade",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Clairvoyance": {
+  "nome": "Clarividência",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Create Food and Water": {
+  "nome": "Criar Comida e Água",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Magic Circle": {
+  "nome": "Círculo Mágico",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Sending": {
+  "nome": "Enviar Mensagem",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Speak with Dead": {
+  "nome": "Falar com os Mortos",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Feign Death": {
+  "nome": "Fingir-se de Morto",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Meld into Stone": {
+  "nome": "Fundir-se à Pedra",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c9a8ff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c9a8ff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c9a8ff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Glyph of Warding": {
+  "nome": "Glifo de Proteção",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#9bff4a"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#9bff4a",
+   "escalaPeloRaio": true
+  },
+  "luz": "#9bff4a",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Spirit Guardians": {
+  "nome": "Guardiões Espirituais",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Tongues": {
+  "nome": "Idiomas",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Nondetection": {
+  "nome": "Indetectável",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Daylight": {
+  "nome": "Luz do Dia",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Crusader's Mantle": {
+  "nome": "Manto do Cruzado",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Mass Healing Word": {
+  "nome": "Palavra Curativa em Massa",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Protection from Energy": {
+  "nome": "Proteção contra Energia",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Remove Curse": {
+  "nome": "Remover Maldição",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Revivify": {
+  "nome": "Revivificar",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Bestow Curse": {
+  "nome": "Rogar Maldição",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Beacon of Hope": {
+  "nome": "Sinal de Esperança",
+  "circulo": 3,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Divination": {
+  "nome": "Adivinhação",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Aura of Purity": {
+  "nome": "Aura de Pureza",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Aura of Life": {
+  "nome": "Aura de Vida",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Control Water": {
+  "nome": "Controlar a Água",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Fire Shield": {
+  "nome": "Escudo de Fogo",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#bfe3ff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#bfe3ff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#bfe3ff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Guardian of Faith": {
+  "nome": "Guardião da Fé",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Freedom of Movement": {
+  "nome": "Liberdade de Movimento",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Locate Creature": {
+  "nome": "Localizar Criatura",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Stone Shape": {
+  "nome": "Moldar Pedra",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Arcane Eye": {
+  "nome": "Olho Arcano",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Death Ward": {
+  "nome": "Proteção contra a Morte",
+  "circulo": 4,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Flame Strike": {
+  "nome": "Coluna de Chamas",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "A",
+  "familia": {
+   "Guy": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ff8a3a"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ff8a3a",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ff8a3a",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 1.5
+ },
+ "Commune": {
+  "nome": "Comunhão",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Hallow": {
+  "nome": "Consagrar",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Contagion": {
+  "nome": "Contágio",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Mass Cure Wounds": {
+  "nome": "Curar Ferimentos em Massa",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Circle of Power": {
+  "nome": "Círculo de Poder",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Dispel Evil and Good": {
+  "nome": "Dissipar o Bem e o Mal",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "selar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Dominate Person": {
+  "nome": "Dominar Pessoa",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Steel Wind Strike": {
+  "nome": "Golpe do Vento de Aço",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "projetar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c9a8ff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c9a8ff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c9a8ff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Hold Monster": {
+  "nome": "Imobilizar Monstro",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Summon Celestial": {
+  "nome": "Invocar Celestial",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Legend Lore": {
+  "nome": "Lenda e Saber",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Geas": {
+  "nome": "Missão",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ff9ae6"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ff9ae6",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ff9ae6",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Modify Memory": {
+  "nome": "Modificar Memória",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Insect Plague": {
+  "nome": "Praga de Insetos",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "erguer_do_chao"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Greater Restoration": {
+  "nome": "Restauração Maior",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Raise Dead": {
+  "nome": "Reviver os Mortos",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Scrying": {
+  "nome": "Vidência",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Planar Binding": {
+  "nome": "Vínculo Planar",
+  "circulo": 5,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "selar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Planar Ally": {
+  "nome": "Aliado Planar",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Heroes' Feast": {
+  "nome": "Banquete de Heróis",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "erguer_do_chao"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Blade Barrier": {
+  "nome": "Barreira de Lâminas",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c9a8ff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c9a8ff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c9a8ff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Create Undead": {
+  "nome": "Criar Mortos-Vivos",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Heal": {
+  "nome": "Cura Completa",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Find the Path": {
+  "nome": "Encontrar o Caminho",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Harm": {
+  "nome": "Ferir",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Word of Recall": {
+  "nome": "Palavra de Retorno",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Forbiddance": {
+  "nome": "Proibição",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Sunbeam": {
+  "nome": "Raio de Sol",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "canalizar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "True Seeing": {
+  "nome": "Visão da Verdade",
+  "circulo": 6,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Conjure Celestial": {
+  "nome": "Conjurar Celestial",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Etherealness": {
+  "nome": "Forma Etérea",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#c9a8ff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#c9a8ff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#c9a8ff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Plane Shift": {
+  "nome": "Mudança de Plano",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Divine Word": {
+  "nome": "Palavra Divina",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Power Word Fortify": {
+  "nome": "Palavra de Poder: Fortalecer",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Regenerate": {
+  "nome": "Regenerar",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Resurrection": {
+  "nome": "Ressurreição",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Symbol": {
+  "nome": "Símbolo",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#7a5aa0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#7a5aa0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#7a5aa0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Fire Storm": {
+  "nome": "Tempestade de Fogo",
+  "circulo": 7,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ff8a3a"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ff8a3a",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ff8a3a",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Holy Aura": {
+  "nome": "Aura Sagrada",
+  "circulo": 8,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Antimagic Field": {
+  "nome": "Campo Antimagia",
+  "circulo": 8,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Control Weather": {
+  "nome": "Controlar o Clima",
+  "circulo": 8,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "emanar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Sunburst": {
+  "nome": "Explosão Solar",
+  "circulo": 8,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "invocar_do_ceu"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Earthquake": {
+  "nome": "Terremoto",
+  "circulo": 8,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#ffe9a0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#ffe9a0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#ffe9a0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Mass Heal": {
+  "nome": "Cura Completa em Massa",
+  "circulo": 9,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Power Word Heal": {
+  "nome": "Palavra de Poder: Curar",
+  "circulo": 9,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "comandar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Gate": {
+  "nome": "Portal",
+  "circulo": 9,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "C",
+  "familia": {
+   "Guy": "abencoar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Astral Projection": {
+  "nome": "Projeção Astral",
+  "circulo": 9,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "True Resurrection": {
+  "nome": "Ressurreição Verdadeira",
+  "circulo": 9,
+  "de": [
+   "Guy"
+  ],
+  "nivel": "B",
+  "familia": {
+   "Guy": "tocar"
+  },
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#8fffb0"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#8fffb0",
+   "escalaPeloRaio": true
+  },
+  "luz": "#8fffb0",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  },
+  "fase": 2
+ },
+ "Rage": {
+  "nome": "Fúria",
+  "circulo": 0,
+  "de": [
+   "Ghultok"
+  ],
+  "nivel": "A",
+  "gesto": {
+   "Ghultok": "ghultok_furia"
+  },
+  "saida": "pes",
+  "impacto": {
+   "efeito": "furia_pisada"
+  },
+  "permanece": {
+   "efeito": "furia_aura",
+   "dur": 600,
+   "alt": 2.9
+  },
+  "luz": "#ff3a1a",
+  "tremor": 0.45,
+  "pausa": 0.05,
+  "som": {
+   "carga": "carga_furia",
+   "impacto": "furia"
+  },
+  "fase": 1.4
+ },
+ "__reserva": {
+  "nome": "reserva",
+  "nivel": "C",
+  "gesto": {},
+  "saida": "mao_d",
+  "carga": {
+   "efeito": "reserva_carga",
+   "cor": "#b58cff"
+  },
+  "impacto": {
+   "efeito": "reserva_pulso",
+   "cor": "#b58cff",
+   "escalaPeloRaio": true
+  },
+  "luz": "#b58cff",
+  "tremor": 0,
+  "pausa": 0,
+  "som": {
+   "carga": "carga_arcana",
+   "impacto": "arcano"
+  }
+ }
+}

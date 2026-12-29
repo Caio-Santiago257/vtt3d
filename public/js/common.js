@@ -140,7 +140,8 @@ export async function makeCharacter(model) {
   addOutline(obj);
   const mixer = new THREE.AnimationMixer(obj);
   let current = null, currentName = '', locked = false, wanted = 'Idle';
-  const find = (n) => THREE.AnimationClip.findByName(gltf.animations, n) || THREE.AnimationClip.findByName(gltf.animations, CLIP_ALIAS[n] || '');
+  const extras = [];   // clipes carregados depois do modelo (gestos das magias: char_<herói>_gestos.glb)
+  const find = (n) => THREE.AnimationClip.findByName(gltf.animations, n) || THREE.AnimationClip.findByName(gltf.animations, CLIP_ALIAS[n] || '') || THREE.AnimationClip.findByName(extras, n);
   function play(name) {
     wanted = name;
     if (locked || name === currentName) return;
@@ -153,6 +154,7 @@ export async function makeCharacter(model) {
   }
   // toca um clipe uma vez (ataque, magia, dano) e volta ao que o jogo pedir depois; com hold, fica parado no fim (morte)
   function once(names, hold = false) {
+    pararGesto(0.08);   // dano, morte: o gesto da magia acaba na hora
     const clip = [].concat(names).map(find).find(Boolean);
     if (!clip) return false;
     const next = mixer.clipAction(clip);
@@ -169,6 +171,43 @@ export async function makeCharacter(model) {
     }
     return true;
   }
+  // ---- camadas (magias): o gesto toca por cima do que o corpo já está fazendo.
+  // 'tronco': só a coluna para cima (Spine e tudo o que pende dela: braços, mãos, cabeça, cabelo, mangas); as pernas
+  // continuam andando, nadando ou voando. 'corpo': o clipe inteiro (magias fortes, com o personagem parado).
+  // O peso alto faz o gesto mandar nos ossos dele sem desligar o clipe de baixo; ao fim, ele sai devagar.
+  const PESO_GESTO = 14;
+  let tronco = null, gestoAtual = null;
+  function ossosTronco() {
+    if (tronco) return tronco;
+    tronco = new Set(); const sp = obj.getObjectByName('Spine');
+    if (sp) sp.traverse((o) => tronco.add(o.name));
+    return tronco;
+  }
+  const mascaras = new Map();
+  function clipTronco(clip) {
+    if (!mascaras.has(clip)) {
+      const T = ossosTronco();
+      const tr = clip.tracks.filter((k) => T.has(k.name.slice(0, k.name.lastIndexOf('.'))));
+      mascaras.set(clip, new THREE.AnimationClip(clip.name + '#tronco', clip.duration, tr.length ? tr : clip.tracks));
+    }
+    return mascaras.get(clip);
+  }
+  function gesto(nome, { camada = 'tronco', entra = 0.12, velocidade = 1 } = {}) {
+    let clip = find(nome); if (!clip) return null;
+    if (camada !== 'corpo') clip = clipTronco(clip);
+    pararGesto(0.06);
+    const a = mixer.clipAction(clip);
+    a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = velocidade;
+    a.weight = PESO_GESTO; a.fadeIn(entra); a.play();
+    gestoAtual = a;
+    return a;
+  }
+  function pararGesto(sai = 0.25) { if (gestoAtual) { const a = gestoAtual; gestoAtual = null; a.fadeOut(sai); setTimeout(() => { if (gestoAtual !== a) a.stop(); }, sai * 1000 + 60); } }
+  mixer.addEventListener('finished', (ev) => { if (ev.action === gestoAtual) pararGesto(0.28); });
+  async function carregarGestos(url) {
+    try { const g = await loadGLB(url); for (const a of g.animations) if (!extras.some((x) => x.name === a.name)) extras.push(a); return true; }
+    catch (e) { console.warn('[magias] gestos não carregaram', url, e.message); return false; }
+  }
   play('Idle');
   mixer.update(Math.random() * 3); // dessincroniza os idles
   const corre = !!(MONSTERS.find((m) => m.id === model) || {}).corre;   // quadrúpede: anda correndo
@@ -181,7 +220,7 @@ export async function makeCharacter(model) {
     const box = new THREE.Box3().setFromObject(obj), alt = Math.max(0.5, box.max.y - box.min.y);
     nado = { pescoco: nd.fundo !== undefined ? nd.fundo * M : alt * 0.8, boia: (nd.boia || 0) * M, altura: alt };
   }
-  return { obj, mixer, play, once, corre, nado, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name) };
+  return { obj, mixer, play, once, corre, nado, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name), gesto, pararGesto, carregarGestos, gestoAtivo: () => gestoAtual, model };
 }
 
 export async function makeProp(model) {
@@ -435,8 +474,9 @@ export function areaCreatures(s, self) {
   return out;
 }
 export class Session {
-  constructor({ scene, role, topDown = false, hello = {}, on = {}, cam = null, preparar = null }) {
+  constructor({ scene, role, topDown = false, hello = {}, on = {}, cam = null, preparar = null, magias = null }) {
     if (preparar) on.preparar = preparar;
+    if (magias) on.magias = magias;   // carrega as magias (magias-fx.js) na tela de carregamento
     this.cam = cam;   // câmera de quem olha (NPCs longe não atualizam a animação)
     this.scene = scene; this.role = role; this.topDown = topDown; this.hello = hello; this.on = on;
     this.world = null; this.map = null; this.mapVersion = 0;
@@ -483,6 +523,7 @@ export class Session {
         // avisa a tela antes de carregar o mapa: mensagens que chegam durante a carga não podem ser desfeitas depois
         this.on.init && this.on.init(m);
         this.on.frozen && this.on.frozen(this.frozen);
+        this.magiasIniciais = m.magias || [];   // magias que duram (quem entrou no meio): a tela toca depois do mapa
         if (m.version !== this.mapVersion) await this.loadMap();
         else this.applyDoors(true);
         break;
@@ -518,6 +559,8 @@ export class Session {
       case 'rotas': this.rotas = m.list || []; this.on.rotas && this.on.rotas(this.rotas); break;
       case 'ping': this.on.ping && this.on.ping(m); break;
       case 'navio_pv': this.navio = m; this.on.navioPV && this.on.navioPV(m); break;           // só o mestre recebe
+      case 'magia_fx': this.on.magia && this.on.magia(m); break;                                 // magias animadas (magias-fx.js)
+      case 'magia_fim': this.on.magiaFim && this.on.magiaFim(m); break;
       case 'navio_ataque': this.on.navioAtaque && this.on.navioAtaque(m); break;
       case 'navio_dano': case 'navio_reparo': this.on.navio && this.on.navio(m); break;
       case 'traco': this.on.traco && this.on.traco(m); break;
@@ -557,6 +600,7 @@ export class Session {
     this.on.map && this.on.map(map, world);
     this.on.atmos && this.on.atmos(biomeById(map.terrain && map.terrain.biome));
     // compila os materiais antes de tirar a tela (senão o primeiro quadro trava)
+    if (this.on.magias) { Carregando.etapa('magias'); try { await this.on.magias((f) => Carregando.parcial(f)); } catch (e) { /* segue sem as magias */ } }
     Carregando.etapa('preparar');
     if (this.on.preparar) { try { await this.on.preparar(); } catch (e) { /* segue sem pré-compilar */ } }
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));   // a cena já desenhada atrás
@@ -662,6 +706,7 @@ export class Session {
     const it = this.combat.list.find((x) => x.cid === m.cid); if (!it) return;
     const holder = it.kind === 'player' ? this.players.get(it.ref) : this.ents.get(it.ref);
     const c = holder && holder.char; if (!c) return;
+    if (m.fx) return;   // magia com gesto e efeito próprios: quem anima é o diretor de magias (magia_fx)
     const clips = ACT_CLIPS[m.id]; if (clips) c.once(clips);
   }
 

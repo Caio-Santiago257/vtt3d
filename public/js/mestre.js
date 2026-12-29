@@ -15,6 +15,7 @@ import { disparo, tickCanhao, textoDisparo } from './canhao.js';
 import { soproDaArea, tickSopro } from './sopro.js';
 import { tickAura } from './aura.js';
 import { avisoNavio, cartaoDanoNavio } from './navio-ui.js';
+import { Magias } from './magias-fx.js';
 
 const $ = (id) => document.getElementById(id);
 const SIDE = 300;
@@ -27,6 +28,10 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(-6, 20, 8); scene.add(sun);
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+// magias animadas: o mestre vê a mesma magia_fx de cima (sem câmera de conjuração, sem tremor)
+const magiasGM = new Magias({ renderer, cenaJogo: scene, cam: () => camera, session: null, night: null });
+window.__magias = magiasGM;
+let magiasGMProntas = null;
 camera.up.set(0, 0, -1);
 const view = { cx: 20, cz: 20, size: 30 }; // size = metade da altura visível, em unidades de mundo
 function applyCamera() {
@@ -71,7 +76,14 @@ const session = new Session({
   scene, role: 'gm', topDown: true,
     // pré-compila os shaders da cena nova enquanto a tela de carregamento está na frente
     preparar: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
+  magias: async (prog) => {
+    magiasGM.session = session; magiasGM.night = nightGM;
+    magiasGMProntas = magiasGMProntas || magiasGM.carregar(prog); await magiasGMProntas;
+    magiasGM.limpar(); for (const x of session.magiasIniciais || []) magiasGM.receber(x, true); session.magiasIniciais = [];
+  },
   on: {
+    magia(m) { magiasGM.receber(m); },
+    magiaFim(m) { magiasGM.encerrar(m.id); },
     status(ok) { $('status').textContent = ok ? 'Conectado' : 'Sem conexão com o servidor…'; },
     map(map, world) {
       const key = map.name + '|' + map.w + 'x' + map.h;
@@ -838,6 +850,7 @@ function frame() {
   requestAnimationFrame(frame);
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
   session.update(dt, null);
+  if (magiasGM.session) { for (const pl of session.players.values()) if (pl.char && pl.data) magiasGM.prepararPersonagem(pl.data.hero, pl.char); magiasGM.update(dt); }
   montaConveses();
   tickCanhao(dt);
   tickSopro(dt);
@@ -862,6 +875,7 @@ function frame() {
   // o mestre vê o horário escolhido; à noite, o que está no escuro fica só meio apagado (ele precisa enxergar o mapa)
   if (session.world) nightGM.render(scene, camera, horaGM(), lightmapGM, { amb: previaNoite ? Math.max(0.03, session.world.luar || 0) : 0.33, ceu: !!session.world.ceuAberto });
   else renderer.render(scene, camera);
+  magiasGM.desenhar(camera);
 }
 frame();
 window.__cam = camera; window.__THREE = THREE;

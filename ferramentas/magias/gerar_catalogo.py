@@ -1,0 +1,98 @@
+"""Gera public/assets/magias/catalogo.json: uma entrada por magia (chave = 'en'), para a Kaira, o Guy e a Fúria do Ghult'ok.
+As de assinatura (nível A) têm entrada escrita à mão em ASSINATURAS; as outras recebem nível (B família / C discreta) e
+família de gesto pela forma, pela escola e pelo efeito. Entradas que ainda usam a reserva levam "fase": 2.
+Rodar de novo sempre que um grimório mudar:  python3 ferramentas/magias/gerar_catalogo.py"""
+import json, os, re
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+EFK = '/assets/magias/efk/'
+
+def kaira():
+    s = open(os.path.join(ROOT, 'public/js/area.js'), encoding='utf8').read()
+    i = s.index('GRIMORIO_FEITICEIRO = ['); j = s.index('\n];', i); out = {}
+    for l in s[i:j].split('\n')[1:]:
+        m = re.match(r"\s*F\((\d+), '([^']*)', (?:'([^']*)'|\"([^\"]*)\"), \{(.*)\}\)", l)
+        if not m: continue
+        en = m.group(3) or m.group(4); props = m.group(5)
+        g = lambda k: (re.search(k + r": ([^,}]+)", props) or [None, None])[1]
+        d = {'nome': m.group(2), 'circ': int(m.group(1)), 'forma': (g('forma') or '').strip("' ") or None,
+             'alvo': g('alvo'), 'tempo': (g('tempo') or "'action'").strip("' "), 'efeito': (re.search(r"efeito: '([^']*)'", props) or [None, ''])[1]}
+        cor = g('cor'); d['cor'] = '#' + cor[2:].rjust(6, '0') if cor and cor.startswith('0x') else None
+        out.setdefault(en, d)
+    return out
+
+def guy():
+    t = open(os.path.join(ROOT, 'public/js/dnd-dados.js'), encoding='utf8').read()
+    L = json.loads(re.search(r'MAGIAS_CLERIGO = (\[.*?\]);\n', t, re.S).group(1))
+    return {x['en']: {'nome': x['nome'], 'circ': x['circ'], 'forma': x.get('forma'), 'alvo': x.get('alvo'), 'escola': x.get('escola'), 'tempo': x.get('tempo'),
+                      'efeito': x.get('efeito', ''), 'toque': x.get('toque'), 'pessoal': x.get('pessoal'), 'cor': '#%06x' % x['cor'] if x.get('cor') else None} for x in L}
+
+FOGO = {'carga': {'carga': 'carga_fogo', 'lanca': 'lanca_fogo', 'impacto': 'fogo_grande'}}
+# ---------------------------------------------------------------- nível A (assinatura): escritas à mão
+ASSINATURAS = {
+  'Fireball': {'gesto': {'Kaira': 'kaira_bola_de_fogo', 'Kaira_Asas': 'asas_projetar', 'Guy': 'guy_chama_do_altar'}, 'saida': 'duas_maos',
+               'carga': {'efeito': 'fogo_carga', 'tam': 0.8}, 'projetil': {'efeito': 'fogo_bola', 'arco': 1.1, 'tam': 1.0},
+               'impacto': {'efeito': 'fogo_explosao', 'escalaPeloRaio': True}, 'luz': '#ff8a3c', 'tremor': 0.8, 'pausa': 0.07, 'marca': 'queimado',
+               'som': {'carga': 'carga_fogo', 'lanca': 'lanca_fogo', 'impacto': 'fogo_grande'}, 'leve': {'impacto': 'fogo_explosao', 'tremor': 0.4},
+               'efk': [EFK + '02_Tktk03/ToonHit.efkefc']},
+  'Cure Wounds': {'gesto': {'Guy': 'guy_curar_ferimentos'}, 'saida': 'mao_d', 'carga': {'efeito': 'cura_mao'}, 'fio': {'efeito': 'cura_fio', 'dur': 0.3},
+                  'impacto': {'efeito': 'cura_luz', 'porAlvo': True}, 'luz': '#ffd77a', 'tremor': 0, 'pausa': 0,
+                  'som': {'carga': 'carga_luz', 'impacto': 'cura'}, 'efk': [EFK + '02_Tktk03/Light.efkefc']},
+  'Rage': {'gesto': {'Ghultok': 'ghultok_furia'}, 'saida': 'pes', 'impacto': {'efeito': 'furia_pisada'},
+           'permanece': {'efeito': 'furia_aura', 'dur': 600, 'alt': 2.9}, 'luz': '#ff3a1a', 'tremor': 0.45, 'pausa': 0.05,
+           'som': {'carga': 'carga_furia', 'impacto': 'furia'}},
+}
+# as outras de assinatura da tabela (passo 1.5): por enquanto com a reserva, marcadas para fazer
+A_PENDENTES = {
+  'Kaira': ["Dragon's Breath", 'Burning Hands', 'Lightning Bolt', 'Magic Missile', 'Ray of Frost', 'Ice Storm', 'Hypnotic Pattern', 'Wall of Fire', 'Dimension Door', 'Blink'],
+  'Guy': ['Healing Word', 'Sacred Flame', 'Guiding Bolt', 'Bless', 'Spirit Guardians', 'Spiritual Weapon', 'Flame Strike', 'Revivify'],
+}
+DISCRETAS = re.compile(r'Augury|Tongues|Comprehend|Detect|Divination|Commune|Sending|Legend Lore|Identify|Locate|Speak with|Purify|Gentle Repose|Nondetection|Find Traps|Clairvoyance|Create Food|Hallow|Mending|Thaumaturgy|Guidance|Light$|Arcane Eye|Find the Path|True Seeing|Forbiddance|Scrying|Planar Binding|Ceremony|Continual Flame|Water Walk|Create or Destroy Water|Zone of Truth|See Invisibility|Gate|Etherealness|Plane Shift|Word of Recall|Demiplane|Contingency')
+
+def familia(d):
+    f, esc, ef, al = d.get('forma'), d.get('escola') or '', d.get('efeito') or '', d.get('alvo')
+    if f == 'emanacao': return 'emanar'
+    if f in ('cone', 'linha'): return 'canalizar'
+    if f in ('cilindro',) or (f == 'esfera' and al): return 'invocar_do_ceu'
+    if f in ('esfera', 'cubo'): return 'invocar_do_ceu' if 'Evoca' in esc else 'erguer_do_chao' if 'Conjura' in esc or 'Transmuta' in esc else 'emanar'
+    if d.get('toque'): return 'tocar'
+    if 'Ilus' in esc: return 'ilusao'
+    if 'ataque' in ef: return 'projetar'
+    if 'Encant' in esc: return 'comandar'
+    if 'Abjura' in esc and ('cura' in ef or 'PV' in ef): return 'abencoar'
+    if 'Abjura' in esc: return 'selar'
+    if 'Necro' in esc: return 'tocar'
+    if 'TR' in ef: return 'comandar'
+    return 'canalizar' if 'Evoca' in esc else 'abencoar'
+
+def reserva(d, quem):
+    cor = d.get('cor') or '#b58cff'
+    return {'gesto': {}, 'saida': 'mao_d', 'carga': {'efeito': 'reserva_carga', 'cor': cor}, 'impacto': {'efeito': 'reserva_pulso', 'cor': cor, 'escalaPeloRaio': True},
+            'luz': cor, 'tremor': 0, 'pausa': 0, 'som': {'carga': 'carga_arcana', 'impacto': 'arcano'}}
+
+GESTOS = json.load(open(os.path.join(ROOT, 'public/assets/magias/gestos.json'), encoding='utf8'))
+def gestos_prontos(e):   # todos os gestos citados já gravados (estão em gestos.json)
+    return all(c in GESTOS.get(h, {}).get('clipes', {}) for h, c in (e.get('gesto') or {}).items())
+
+def main():
+    K, G = kaira(), guy(); cat = {}
+    for quem, lista in (('Kaira', K), ('Guy', G)):
+        for en, d in lista.items():
+            e = cat.get(en) or {'nome': d['nome'], 'circulo': d['circ'], 'de': []}
+            e['de'] = sorted(set(e['de'] + [quem]))
+            if en in ASSINATURAS:
+                e.update({'nivel': 'A', **ASSINATURAS[en]})
+                if not gestos_prontos(e): e['fase'] = 1.4
+            else:
+                nivel = 'A' if en in A_PENDENTES.get(quem, []) else 'C' if DISCRETAS.search(en) else 'B'
+                if e.get('nivel') != 'A': e['nivel'] = nivel
+                e.setdefault('familia', {})[quem] = familia(d)
+                e.update({k: v for k, v in reserva(d, quem).items() if k not in e}); e['fase'] = 2 if e['nivel'] != 'A' else 1.5
+            cat[en] = e
+    cat['Rage'] = {'nome': 'Fúria', 'circulo': 0, 'de': ['Ghultok'], 'nivel': 'A', **ASSINATURAS['Rage']}
+    if not gestos_prontos(cat['Rage']): cat['Rage']['fase'] = 1.4
+    cat['__reserva'] = {'nome': 'reserva', 'nivel': 'C', **reserva({}, '')}
+    out = os.path.join(ROOT, 'public/assets/magias/catalogo.json')
+    json.dump(cat, open(out, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+    n = {k: sum(1 for e in cat.values() if e.get('nivel') == k and e['nome'] != 'reserva') for k in 'ABC'}
+    print('catálogo:', len(cat) - 1, 'entradas', n, '· pendentes', sum(1 for e in cat.values() if e.get('fase')))
+main()

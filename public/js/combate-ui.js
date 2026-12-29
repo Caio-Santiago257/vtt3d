@@ -32,6 +32,7 @@ export const ACTIONS = {
     { id: 'dash', nome: 'Disparada', desc: 'Por habilidade de classe' },
     { id: 'disengage', nome: 'Desengajar', desc: 'Por habilidade de classe' },
     { id: 'hide', nome: 'Esconder', desc: 'Por habilidade de classe' },
+    { id: 'class', nome: 'Fúria', desc: 'Bate no peito, finca os pés e urra: Fúria por 10 minutos (renova a cada turno)', so: ['Ghultok'], furia: true },
     { id: 'class', nome: 'Habilidade', desc: 'Fúria, Inspiração, Segundo Fôlego…', alvo: 'opt' },
     { id: 'revelacao', nome: 'Revelação Celestial', desc: 'Asas de luz: voo igual ao deslocamento por 1 minuto', so: ['Kaira'] },
     { id: 'latido', nome: 'Latido Heroico', desc: 'Personagens aliados a até 9 m: 5 + proficiência (8) PV temporários e vantagem na próxima rolagem · 1 por dia', so: ['Luna'] },

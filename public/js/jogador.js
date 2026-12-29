@@ -15,6 +15,8 @@ import { sbreak, cutin } from './lendaria.js';
 import { CanhaoTool, disparo, tickCanhao, textoDisparo } from './canhao.js';
 import { soproDaArea, tickSopro } from './sopro.js';
 import { tickAura } from './aura.js';
+import { Magias } from './magias-fx.js';
+import { MedidorFPS } from './magias/qualidade.js';
 import { avisoNavio, cartaoDanoNavio } from './navio-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -132,6 +134,18 @@ scene.add(torch);
 // ---- iluminação dinâmica: mapa de luz (paredes cortam a luz) e passada final do horário
 const lightmap = new LightMap();
 const night = new NightPass(renderer, { mobile });
+// ---- magias animadas (magias-fx.js): a mesma magia_fx em todas as telas; gesto, efeito, som, luz e tremor
+const magias = new Magias({ renderer, cenaJogo: scene, cam: () => camera, session: null, night,
+  eu: () => ({ key: myKey(), char: selfChar, holder: selfHolder, hero: POSSESS ? '' : (myData() || {}).hero, form: selfForm }) });
+window.__magias = magias;
+let magiasProntas = null;
+const medidor = new MedidorFPS(); window.__fps = medidor;
+// câmera de conjuração: em 1ª pessoa, a magia de assinatura passa para a 3ª pessoa e volta (desliga em vtt.camMagia = 0)
+let camMagiaAte = 0;
+magias.onCamera = (dur) => {
+  let on = true; try { on = localStorage.getItem('vtt.camMagia') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* */ }
+  if (on) camMagiaAte = performance.now() + (dur + 0.6) * 1000;
+};
 let luzTimer = 0, segTimer = 0, ultimaHora = '';
 const minhaLuz = () => (POSSESS ? '' : (myData() || {}).luz || '');
 function visaoNoEscuro() {   // metros
@@ -201,7 +215,7 @@ $('revelar').onclick = () => {
   if (!d.rev) { selfForm && selfForm.preload(); toast('Asas reveladas por 1 minuto. Suba (▲ ou Espaço) para levantar voo.'); }
 };
 let viewOverride = null; // null = automático (3ª pessoa em combate)
-const view = () => viewOverride || (POSSESS || (session && session.combat.active) ? '3p' : '1p');
+const view = () => (performance.now() < camMagiaAte && viewOverride !== '3p' ? '3p' : viewOverride || (POSSESS || (session && session.combat.active) ? '3p' : '1p'));
 $('vista').onclick = () => { viewOverride = view() === '3p' ? '1p' : '3p'; };
 
 // marcador dourado sobre quem está agindo
@@ -324,8 +338,16 @@ function entrar() {
     scene, role: COMP ? 'comp' : POSSESS ? 'gm' : 'player', cam: camera,
     // pré-compila os shaders da cena nova enquanto a tela de carregamento está na frente
     preparar: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
+    magias: async (prog) => {
+      magiasProntas = magiasProntas || magias.carregar(prog); await magiasProntas;
+      magias.limpar();   // mapa novo: nada das magias do mapa anterior fica
+      for (const x of session.magiasIniciais || []) magias.receber(x, true);
+      session.magiasIniciais = [];
+    },
     hello: () => (COMP ? { token, comp: POSSESS } : POSSESS ? {} : { name: nome, hero, token }),
     on: {
+      magia(m) { magias.receber(m); },
+      magiaFim(m) { magias.encerrar(m.id); },
       init(m) {
         updateFsBtn();
         if (m.me) { pos.set(m.me.x, 0, m.me.z); posY = m.me.y || 0; pisoInicial(m.me.fy); }
@@ -643,7 +665,7 @@ function subPanel(title, onBack) {
 const LUNA_PODE = new Set(['mordida', 'latido', 'dash', 'disengage', 'dodge', 'help', 'hide', 'search', 'instinto', 'opportunity', 'readied', 'other']);
 const quemSou = () => (POSSESS ? hero : (myData() || {}).hero);
 function openSub(slot) {
-  castSpell = '';
+  castSpell = ''; limpaMagia();
   const grid = subPanel(SLOT_NOME[slot].toUpperCase());
   sub.dataset.slot = slot;
   const eu = quemSou(), luna = eu === 'Luna';
@@ -680,6 +702,7 @@ function openSub(slot) {
     if (luna && a.id === 'mordida') { const inv = investidaInfo(); if (inv.ok) { const tg = document.createElement('span'); tg.className = 'tag-inv'; tg.textContent = '⚡ INVESTIDA'; b.querySelector('b').appendChild(tg); } }
     if (a.id === 'luna' && minhaLuna()) b.querySelector('small').textContent = 'A Luna já está no mapa: ela reaparece no ponto escolhido, a até 9 m';
     if (bloqueio) { b.classList.add('indisp'); b.onclick = () => toast(bloqueio, 'neg'); }
+    else if (a.furia) b.onclick = () => { castSpell = 'Fúria'; castEn = 'Rage'; castCirc = 0; castConj = novoConj(); declare(slot, a, 0); };
     else b.onclick = () => (a.id === 'luna' ? beginSummon({ slot, a }) : a.id === 'magic' || (a.id === 'spell' && slot === 'bonus') ? openArea({ slot, a }) : a.alvo ? openTargets(slot, a) : declare(slot, a, 0));   // magia: pergunta a área antes
     grid.appendChild(b);
   }
@@ -733,13 +756,18 @@ function openTargets(slot, a) {
 }
 let castSpell = '';   // nome da magia escolhida no grimório (vai para o registro do combate)
 let castSlot = 0;     // espaço de magia que a magia escolhida vai gastar (0 = truque ou sem ficha)
+// magia animada (magia_fx): o 'en' da magia, o círculo usado e o id da conjuração, que vai no act e no aoe juntos
+let castEn = '', castCirc = 0, castConj = '', castTipo = '';
+const novoConj = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function fxDaMagia() { return castEn && castConj ? { conj: castConj, en: castEn, circ: castCirc, tipo: castTipo || undefined } : {}; }
+function limpaMagia() { castEn = ''; castCirc = 0; castConj = ''; castTipo = ''; }
 function declare(slot, a, target) {
   pending[slot] = true;
-  session.send({ t: 'act', slot, id: a.id, target, as: myCid(), spell: castSpell || undefined });
+  session.send({ t: 'act', slot, id: a.id, target, as: myCid(), spell: castSpell || undefined, ...fxDaMagia() });
   if (castSlot) ficha.gastar(castSlot);
   if (castSpell === 'Luz') session.send({ t: 'luz_pessoal', luz: 'luz' });
   if (castSpell === 'Luz do Dia') session.send({ t: 'luz_pessoal', luz: 'dia' });
-  castSpell = ''; castSlot = 0;
+  castSpell = ''; castSlot = 0; limpaMagia();
   setTimeout(() => { if (pending[slot]) { pending[slot] = false; buildMenu(); } }, 1500); // se o servidor recusar, o botão volta
   closeSub(); buildMenu();
 }
@@ -763,12 +791,12 @@ const areaTool = new AreaTool({
     if (summonFrom !== null) { confirmSummon(a, hit); return; }
     const by = POSSESS ? (session.ents.get(POSSESS) ? (meItem() || {}).name || 'Monstro' : 'Monstro') : undefined;
     const yA = Math.max(groundY(a.ox, a.oz), session.world && session.world.waterTop ? session.world.waterTop(a.ox, a.oz) : -999);   // no mar, a área fica na superfície
-    session.send({ t: 'aoe', area: { ...a, y: yA, fx: castFx }, por: by }); castFx = '';
-    if (areaFrom) declare(areaFrom.slot, areaFrom.a, 0); else { if (castSlot) ficha.gastar(castSlot); castSpell = ''; castSlot = 0; }
+    session.send({ t: 'aoe', area: { ...a, y: yA, fx: castFx }, por: by, ...fxDaMagia() }); castFx = '';
+    if (areaFrom) declare(areaFrom.slot, areaFrom.a, 0); else { if (castSlot) ficha.gastar(castSlot); castSpell = ''; castSlot = 0; limpaMagia(); }
     toast(`${a.nome || SHAPES[a.forma].nome}: área enviada ao mestre` + (hit.length ? ` · ${hit.length} na área` : ''));
     areaFrom = null;
   },
-  onCancel: () => { castSpell = ''; castSlot = 0; castFx = ''; $('tatico').hidden = true; if (summonFrom !== null) { const f = summonFrom; summonFrom = null; if (f) { buildMenu(); openSub(f.slot); } return; } if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
+  onCancel: () => { castSpell = ''; castSlot = 0; castFx = ''; limpaMagia(); $('tatico').hidden = true; if (summonFrom !== null) { const f = summonFrom; summonFrom = null; if (f) { buildMenu(); openSub(f.slot); } return; } if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
 });
 let areaFrom = null;   // {slot, a} quando a magia veio do menu de combate
 let castFx = '';      // efeito especial da área (sopro de vapor)
@@ -976,6 +1004,7 @@ function openArea(from) {
         const desc = (p.forma ? fmtArea(p) : p.alvo ? `alvo · alcance ${m2txt(p.alvo)}` : p.pessoal ? 'pessoal' : 'alvo · toque') + (ef ? ' · ' + ef : '') + (p.dominio ? ' · domínio' : '') + (p.conc ? ' · concentração' : '');
         const go = (slotLv) => {
           castSlot = slotLv || 0;
+          castEn = p.en || ''; castCirc = slotLv || p.circ || 0; castConj = castEn ? novoConj() : '';
           if (p.forma) { castSpell = p.nome; beginArea({ ...p, cor: p.cor || 0xffe9a0 }); return; }
           closeArea(); const f = areaFrom; areaFrom = null; castSpell = p.nome; openTargets(f.slot, f.a);
         };
@@ -1360,6 +1389,11 @@ function frame() {
     }
     if (POSSESS) { const e = session.ents.get(POSSESS); if (e) { e.hidden = true; e.holder.position.set(pos.x, posY, pos.z); } }
     session.update(dt, pos);
+    if (magias.session !== session) magias.session = session;
+    // gestos das magias: cada herói recebe os dele (o próprio e os dos outros jogadores)
+    const meuHeroi = !POSSESS && (myData() || {}).hero; if (meuHeroi && selfChar) magias.prepararPersonagem(meuHeroi, selfChar);
+    for (const pl of session.players.values()) if (pl.char && pl.data) magias.prepararPersonagem(pl.data.hero, pl.char);
+    magias.update(dt);
     tickLuzes(performance.now() / 1000);
     atualizaLuz(dt);
     updateCombatHUD(dt, performance.now() / 1000);
@@ -1370,9 +1404,13 @@ function frame() {
   // com o mapa do mundo ou uma imagem cobrindo a tela, a cena 3D não precisa ser desenhada (poupa a bateria)
   if (!document.body.classList.contains('mesa-cobre')) {
     const hora = horaAtual();
+    const tremor = magias.tremorCamera(dt); if (tremor) camera.position.add(tremor);   // tremor da magia: só a câmera, só neste quadro
     if (session && session.world) night.render(scene, camera, hora, lightmap, { amb: Math.max(0.022, session.world.luar || 0), ceu: !!session.world.ceuAberto, dv: hora === 'noite' && visaoNoEscuro() > 0 });
     else renderer.render(scene, camera);
+    magias.desenhar(camera);   // efeitos depois da noite: a luz da magia não escurece, e a profundidade da cena os esconde atrás das paredes
+    if (tremor) camera.position.sub(tremor);
   }
+  medidor.quadro(dt);
 }
 frame();
 window.__dbg = { gl: renderer, area: areaTool, regua, ficha, mundo, imagem, lightmap, night, openArea, form: () => selfForm, posY: () => posY, flySpeed: () => flySpeed(), pos, setYaw: (v) => { yaw = v; }, setPitch: (v) => { pitch = v; }, turnUsed: () => turnUsed, view, cam: camera, self: selfHolder, torch, scene, hemi, size: () => SIZE, biome: () => lastBiome };
