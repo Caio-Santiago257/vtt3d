@@ -291,7 +291,7 @@ EFEITOS.reserva_pulso = (ctx, op) => {
   const R = op.raio || 1.5, p = op.p.clone(), y0 = op.chaoY ?? p.y;
   const onda = chao(ctx.cena, R * 1.1, FRAG_ONDA, { uR: { value: 0 }, uCor: { value: C(op.cor || 0xb58cff) } }); onda.position.set(p.x, y0 + 0.05, p.z);
   let t = 0;
-  return { update(dt) { t += dt; onda.material.uniforms.uR.value = ease.saida(Math.min(1, t / 0.6)); onda.material.uniforms.uK.value = Math.max(0, 1 - t / 1.0); ctx.luz(V(p.x, y0 + 1, p.z), op.cor || 0xb58cff, 30 * Math.max(0, 1 - t), R * 2); return t < 1.1; },
+  return { update(dt) { t += dt; onda.material.uniforms.uR.value = ease.saida(Math.min(1, t / 0.6)); onda.material.uniforms.uK.value = Math.max(0, 1 - t / 1.0); ctx.luz(V(p.x, y0 + 1, p.z), op.cor || 0xb58cff, 5 * Math.max(0, 1 - t), Math.min(R * 2, 8)); return t < 1.1; },
     parar() { remover(onda); } };
 };
 

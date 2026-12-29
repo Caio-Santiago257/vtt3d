@@ -129,7 +129,10 @@
   "familia": {
    "Kaira": "projetar"
   },
-  "gesto": {},
+  "gesto": {
+   "Kaira": "kaira_raio_gelo",
+   "Kaira_Asas": "asas_projetar"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -145,9 +148,9 @@
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
-   "impacto": "arcano"
+   "impacto": "gelo"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Mind Sliver": {
   "nome": "Lasca Mental",
@@ -191,8 +194,11 @@
    "Kaira": "canalizar",
    "Guy": "canalizar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Kaira": "kaira_maos_flamejantes",
+   "Kaira_Asas": "asas_varrer"
+  },
+  "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#ff8a3a "
@@ -206,8 +212,8 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_fogo",
+   "impacto": "sopro_elemental"
   },
   "fase": 1.5
  },
@@ -401,7 +407,10 @@
   "familia": {
    "Kaira": "abencoar"
   },
-  "gesto": {},
+  "gesto": {
+   "Kaira": "kaira_misseis",
+   "Kaira_Asas": "asas_projetar"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -417,9 +426,9 @@
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
-   "impacto": "arcano"
+   "impacto": "dardo"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Ice Knife": {
   "nome": "Faca de Gelo",
@@ -611,8 +620,11 @@
   "familia": {
    "Kaira": "canalizar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Kaira": "kaira_sopro",
+   "Kaira_Asas": "asas_varrer"
+  },
+  "saida": "cabeca",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#ffb347 "
@@ -626,10 +638,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_fogo",
+   "impacto": "sopro_elemental"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Scorching Ray": {
   "nome": "Raio Ardente",
@@ -735,6 +747,7 @@
   "nivel": "A",
   "gesto": {
    "Kaira": "kaira_bola_de_fogo",
+   "Kaira_Asas": "asas_projetar",
    "Guy": "guy_chama_do_altar"
   },
   "saida": {
@@ -770,8 +783,7 @@
   },
   "efk": [
    "/assets/magias/efk/02_Tktk03/ToonHit.efkefc"
-  ],
-  "asas": 1.5
+  ]
  },
  "Lightning Bolt": {
   "nome": "Relâmpago",
@@ -783,7 +795,10 @@
   "familia": {
    "Kaira": "canalizar"
   },
-  "gesto": {},
+  "gesto": {
+   "Kaira": "kaira_relampago",
+   "Kaira_Asas": "asas_varrer"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -799,9 +814,9 @@
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
-   "impacto": "arcano"
+   "impacto": "trovao"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Fear": {
   "nome": "Medo",
@@ -845,8 +860,11 @@
    "Kaira": "emanar",
    "Guy": "emanar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Kaira": "kaira_padrao",
+   "Kaira_Asas": "asas_erguer"
+  },
+  "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#ff9ae6 "
@@ -861,7 +879,7 @@
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
-   "impacto": "arcano"
+   "impacto": "trama"
   },
   "fase": 1.5
  },
@@ -1117,7 +1135,9 @@
   "familia": {
    "Kaira": "abencoar"
   },
-  "gesto": {},
+  "gesto": {
+   "Kaira": "kaira_porta"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -1133,9 +1153,9 @@
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
-   "impacto": "arcano"
+   "impacto": "fenda"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Ice Storm": {
   "nome": "Tempestade de Gelo",
@@ -1147,8 +1167,11 @@
   "familia": {
    "Kaira": "invocar_do_ceu"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Kaira": "kaira_tempestade_gelo",
+   "Kaira_Asas": "asas_erguer"
+  },
+  "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#bfe3ff "
@@ -1163,9 +1186,9 @@
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
-   "impacto": "arcano"
+   "impacto": "granizo"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Vitriolic Sphere": {
   "nome": "Esfera Vitriólica",
@@ -1241,7 +1264,10 @@
    "Kaira": "comandar",
    "Guy": "comandar"
   },
-  "gesto": {},
+  "gesto": {
+   "Kaira": "kaira_muralha_fogo",
+   "Kaira_Asas": "asas_erguer"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -1256,8 +1282,8 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_fogo",
+   "impacto": "muralha"
   },
   "fase": 1.5
  },
@@ -1485,7 +1511,9 @@
    "Kaira": "abencoar",
    "Guy": "abencoar"
   },
-  "gesto": {},
+  "gesto": {
+   "Kaira": "kaira_porta"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -1501,7 +1529,7 @@
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
-   "impacto": "arcano"
+   "impacto": "fenda"
   },
   "fase": 1.5
  },
@@ -1515,8 +1543,10 @@
   "familia": {
    "Guy": "comandar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Guy": "guy_chama_sagrada"
+  },
+  "saida": "mao_e",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#ffe9a0"
@@ -1530,10 +1560,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "impacto": "coluna_luz"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Mending": {
   "nome": "Consertar",
@@ -1785,8 +1815,10 @@
   "familia": {
    "Guy": "projetar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Guy": "guy_bencao"
+  },
+  "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#b58cff"
@@ -1800,10 +1832,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "impacto": "cura"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Command": {
   "nome": "Comando",
@@ -2148,7 +2180,9 @@
   "familia": {
    "Guy": "abencoar"
   },
-  "gesto": {},
+  "gesto": {
+   "Guy": "guy_palavra_curativa"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -2163,10 +2197,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "impacto": "sino_luz"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Bane": {
   "nome": "Perdição",
@@ -2268,8 +2302,10 @@
   "familia": {
    "Guy": "projetar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Guy": "guy_raio_guia"
+  },
+  "saida": "mao_e",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#ffe9a0"
@@ -2283,10 +2319,11 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "lanca": "lanca_luz",
+   "impacto": "sino_luz"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Sanctuary": {
   "nome": "Santuário",
@@ -2388,7 +2425,9 @@
   "familia": {
    "Guy": "canalizar"
   },
-  "gesto": {},
+  "gesto": {
+   "Guy": "guy_arma_espiritual"
+  },
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
@@ -2403,10 +2442,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "impacto": "arma_luz"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Magic Weapon": {
   "nome": "Arma Mágica",
@@ -3258,8 +3297,10 @@
   "familia": {
    "Guy": "emanar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Guy": "guy_guardioes"
+  },
+  "saida": "mao_e",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#7a5aa0"
@@ -3273,10 +3314,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "impacto": "espiritos"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Tongues": {
   "nome": "Idiomas",
@@ -3498,8 +3539,10 @@
   "familia": {
    "Guy": "tocar"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Guy": "guy_revivificar"
+  },
+  "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#8fffb0"
@@ -3513,10 +3556,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "impacto": "revive"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Bestow Curse": {
   "nome": "Rogar Maldição",
@@ -3918,8 +3961,10 @@
   "familia": {
    "Guy": "invocar_do_ceu"
   },
-  "gesto": {},
-  "saida": "mao_d",
+  "gesto": {
+   "Guy": "guy_coluna_chamas"
+  },
+  "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
    "cor": "#ff8a3a"
@@ -3933,10 +3978,10 @@
   "tremor": 0,
   "pausa": 0,
   "som": {
-   "carga": "carga_arcana",
-   "impacto": "arcano"
+   "carga": "carga_luz",
+   "impacto": "coluna_fogo"
   },
-  "fase": 1.5
+  "fase": "1.5-efeito"
  },
  "Commune": {
   "nome": "Comunhão",

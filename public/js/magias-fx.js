@@ -149,7 +149,7 @@ export class Magias {
     if (this.onCamera && e.nivel === 'A' && m.por.key === (this.eu() || {}).key) this.onCamera(g.dur || c.soltar + 0.8);
   }
   escolherGesto(e, heroi, voando, ator) {
-    const tab = (this.gestos[heroi] && this.gestos[heroi].clipes) || {};
+    const tab = Object.assign({}, (this.gestos[heroi] && this.gestos[heroi].clipes) || {}, voando ? ((this.gestos[heroi + '_Asas'] || {}).clipes || {}) : {});
     let nome = e.gesto && (voando ? e.gesto[heroi + '_Asas'] || e.gesto[heroi] : e.gesto[heroi]);
     const ch = ator && ator.char;
     if (nome && ch && ch.has && !ch.has(nome)) nome = null;   // gestos ainda não chegaram: reserva
@@ -207,7 +207,7 @@ export class Magias {
     if (i && EFEITOS[i.efeito]) {
       const alvos = d.alvos && i.porAlvo ? d.alvos : [d.p];
       for (const p of alvos) {
-        const op = { ...i, p: p.clone(), raio: i.escalaPeloRaio && d.raio ? d.raio : i.raio, tremor: (c.leve && e.leve ? e.leve.tremor : null) ?? e.tremor, pausa: e.pausa, marca: e.marca === 'queimado' ? 25 : e.marca ? 15 : 0, alt: 2.4 };
+        const op = { ...i, p: p.clone(), raio: i.escalaPeloRaio && d.raio ? (i.efeito === 'reserva_pulso' && d.area && !['esfera', 'cilindro', 'cubo'].includes(d.area.forma) ? 3 : d.raio) : i.raio, tremor: (c.leve && e.leve ? e.leve.tremor : null) ?? e.tremor, pausa: e.pausa, marca: e.marca === 'queimado' ? 25 : e.marca ? 15 : 0, alt: 2.4 };
         op.chaoY = d.area ? d.area.y : this.chao(p.x, p.z, p.y + 1);
         c.fx.push(this.efeito(c, i.efeito, op));
       }

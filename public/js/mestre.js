@@ -852,7 +852,7 @@ function frame() {
   requestAnimationFrame(frame);
   clock.update(); const dt = Math.min(clock.getDelta(), 0.25);
   session.update(dt, null);
-  if (magiasGM.session) { for (const pl of session.players.values()) if (pl.char && pl.data) magiasGM.prepararPersonagem(pl.data.hero, pl.char); magiasGM.update(dt); }
+  if (magiasGM.session) { for (const pl of session.players.values()) if (pl.char && pl.data) { magiasGM.prepararPersonagem(pl.data.hero, pl.char); if (pl.form && pl.form.wings) magiasGM.prepararPersonagem('Kaira_Asas', pl.form.wings); } magiasGM.update(dt); }
   montaConveses();
   tickCanhao(dt);
   tickSopro(dt);

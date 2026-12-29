@@ -96,6 +96,21 @@ const RECEITAS = {
     for (const x of [r, lfo, n]) { x.start(t + 0.25); x.stop(t + 1.8); }
   },
   arcano: (a, o, t) => { tom(a, o, t, 0.6, 600, 200, 'triangle', 0.2, 0.005); sopro(a, o, t, 0.5, 3000, 500, 1.5, 0.4); },
+  // 1.5: resto das assinaturas
+  trovao: (a, o, t) => { sopro(a, o, t, 0.08, 6000, 2000, 0.6, 0.9); estalos(a, o, t, 0.25, 30, 0.35); tom(a, o, t + 0.05, 1.6, 70, 30, 'sine', 0.7, 0.01); sopro(a, o, t + 0.1, 1.8, 300, 60, 0.5, 0.5); },
+  gelo: (a, o, t) => { sino(a, o, t, [1568, 2093, 2637], 0.9, 0.05); sopro(a, o, t, 0.4, 5000, 2500, 3, 0.15); estalos(a, o, t + 0.1, 0.4, 10, 0.12); },
+  granizo: (a, o, t) => { estalos(a, o, t, 2.4, 140, 0.25); tom(a, o, t, 2.0, 90, 50, 'sine', 0.25, 0.3); sopro(a, o, t, 2.4, 900, 300, 0.6, 0.25); },
+  sopro_elemental: (a, o, t) => { sopro(a, o, t, 0.9, 600, 2600, 0.6, 0.6); sopro(a, o, t + 0.1, 0.8, 300, 900, 0.8, 0.3); estalos(a, o, t + 0.1, 0.8, 30, 0.12); },
+  muralha: (a, o, t) => { sopro(a, o, t, 1.6, 200, 1800, 0.6, 0.45); estalos(a, o, t + 0.3, 1.6, 40, 0.15); tom(a, o, t, 1.4, 55, 90, 'sine', 0.3, 0.3); },
+  fenda: (a, o, t) => { sopro(a, o, t, 0.5, 4000, 400, 4, 0.35); tom(a, o, t, 0.6, 880, 220, 'triangle', 0.08, 0.01); },
+  dardo: (a, o, t) => { tom(a, o, t, 0.25, 1200, 600, 'triangle', 0.08, 0.005); sopro(a, o, t, 0.2, 4000, 1500, 3, 0.1); },
+  trama: (a, o, t) => { for (let i = 0; i < 4; i++) tom(a, o, t + i * 0.3, 1.4, 330 * (1 + i * 0.25), 330 * (1 + i * 0.25) * 1.02, 'sine', 0.04, 0.3); },
+  sino_luz: (a, o, t) => { sino(a, o, t, [987.77, 1318.5], 1.4, 0.08); },
+  coluna_luz: (a, o, t) => { sino(a, o, t, [440, 659.25, 880], 1.6, 0.07); sopro(a, o, t, 0.6, 5000, 800, 1.2, 0.3); },
+  coluna_fogo: (a, o, t) => { sopro(a, o, t, 1.2, 4000, 200, 0.6, 0.7); tom(a, o, t, 1.6, 90, 35, 'sine', 0.7, 0.01); estalos(a, o, t + 0.2, 1.4, 40, 0.2); sino(a, o, t, [440, 659.25], 1.2, 0.05); },
+  espiritos: (a, o, t) => { sopro(a, o, t, 2.0, 700, 1400, 6, 0.15); sino(a, o, t + 0.2, [523.25, 783.99], 2.0, 0.05); },
+  arma_luz: (a, o, t) => { sino(a, o, t, [698.46, 1046.5], 1.0, 0.07); sopro(a, o, t, 0.3, 3000, 1200, 1.5, 0.2); },
+  revive: (a, o, t) => { sopro(a, o, t, 1.0, 300, 3000, 2, 0.15); sino(a, o, t + 1.0, [523.25, 659.25, 783.99, 1046.5, 1318.5], 2.4, 0.1); },
 };
 
 /** toca uma receita agora (ou daqui a 'atraso' s), na posição p (para a distância) */

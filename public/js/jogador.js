@@ -1447,6 +1447,8 @@ function frame() {
     // gestos das magias: cada herói recebe os dele (o próprio e os dos outros jogadores)
     const meuHeroi = !POSSESS && (myData() || {}).hero; if (meuHeroi && selfChar) magias.prepararPersonagem(meuHeroi, selfChar);
     for (const pl of session.players.values()) if (pl.char && pl.data) magias.prepararPersonagem(pl.data.hero, pl.char);
+    if (selfForm && selfForm.wings) magias.prepararPersonagem('Kaira_Asas', selfForm.wings);   // gestos com asas (1.5)
+    for (const pl of session.players.values()) if (pl.form && pl.form.wings) magias.prepararPersonagem('Kaira_Asas', pl.form.wings);
     magias.update(dt);
     tickLuzes(performance.now() / 1000);
     atualizaLuz(dt);

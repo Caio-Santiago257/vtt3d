@@ -250,7 +250,12 @@ def main(qa=False):
     print('triângulos', lib.tri_count(obj))
     H.exportar(obj, arm, os.path.join(OUT, 'char_kaira_modelo.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'kaira_v2_rig.blend'))
     import gestos as GE                      # 1.4: gestos das magias, num GLB à parte
-    GE.gravar(arm, 'Kaira', OUT, 'char_kaira_gestos.glb', [('kaira_bola_de_fogo', GE.kaira_bola_de_fogo, 54, 0.55, 'corpo')])
+    GE.gravar(arm, 'Kaira', OUT, 'char_kaira_gestos.glb', [('kaira_bola_de_fogo', GE.kaira_bola_de_fogo, 54, 0.55, 'corpo'),
+        ('kaira_sopro', GE.kaira_sopro, 40, 0.48, 'tronco'), ('kaira_maos_flamejantes', GE.kaira_maos_flamejantes, 34, 0.5, 'corpo'),
+        ('kaira_relampago', GE.kaira_relampago, 54, 0.52, 'corpo'), ('kaira_misseis', GE.kaira_misseis, 40, 0.5, 'tronco'),
+        ('kaira_raio_gelo', GE.kaira_raio_gelo, 24, 0.5, 'tronco'), ('kaira_tempestade_gelo', GE.kaira_tempestade_gelo, 60, 0.53, 'corpo'),
+        ('kaira_padrao', GE.kaira_padrao, 56, 0.5, 'tronco'), ('kaira_muralha_fogo', GE.kaira_muralha_fogo, 60, 0.55, 'corpo'),
+        ('kaira_porta', GE.kaira_porta, 42, 0.5, 'corpo')])
     if qa:
         H.vistas(obj, arm, '/tmp/qa_kaira.png', frames=[('attack', 1), ('attack', 8), ('attack', 11), ('attack', 14), ('attack', 18), ('walk', 8), ('idle', 30)])
 

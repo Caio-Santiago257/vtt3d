@@ -70,6 +70,29 @@ def reserva(d, quem):
             'luz': cor, 'tremor': 0, 'pausa': 0, 'som': {'carga': 'carga_arcana', 'impacto': 'arcano'}}
 
 GESTOS = json.load(open(os.path.join(ROOT, 'public/assets/magias/gestos.json'), encoding='utf8'))
+# 1.5: gesto, saída e som das assinaturas que faltavam. Os efeitos esperam os .efkefc do Caio (direção de 2026-12-29):
+# até lá elas usam o efeito de reserva, com o gesto e o som próprios.
+GESTOS_15 = {
+  "Dragon's Breath": ({'Kaira': 'kaira_sopro', 'Kaira_Asas': 'asas_varrer'}, 'cabeca', {'carga': 'carga_fogo', 'impacto': 'sopro_elemental'}),
+  'Burning Hands': ({'Kaira': 'kaira_maos_flamejantes', 'Kaira_Asas': 'asas_varrer'}, 'duas_maos', {'carga': 'carga_fogo', 'impacto': 'sopro_elemental'}),
+  'Lightning Bolt': ({'Kaira': 'kaira_relampago', 'Kaira_Asas': 'asas_varrer'}, 'mao_d', {'carga': 'carga_arcana', 'impacto': 'trovao'}),
+  'Magic Missile': ({'Kaira': 'kaira_misseis', 'Kaira_Asas': 'asas_projetar'}, 'mao_d', {'carga': 'carga_arcana', 'impacto': 'dardo'}),
+  'Ray of Frost': ({'Kaira': 'kaira_raio_gelo', 'Kaira_Asas': 'asas_projetar'}, 'mao_d', {'carga': 'carga_arcana', 'impacto': 'gelo'}),
+  'Ice Storm': ({'Kaira': 'kaira_tempestade_gelo', 'Kaira_Asas': 'asas_erguer'}, 'duas_maos', {'carga': 'carga_arcana', 'impacto': 'granizo'}),
+  'Hypnotic Pattern': ({'Kaira': 'kaira_padrao', 'Kaira_Asas': 'asas_erguer'}, 'duas_maos', {'carga': 'carga_arcana', 'impacto': 'trama'}),
+  'Wall of Fire': ({'Kaira': 'kaira_muralha_fogo', 'Kaira_Asas': 'asas_erguer'}, 'mao_d', {'carga': 'carga_fogo', 'impacto': 'muralha'}),
+  'Dimension Door': ({'Kaira': 'kaira_porta'}, 'mao_d', {'carga': 'carga_arcana', 'impacto': 'fenda'}),
+  'Blink': ({'Kaira': 'kaira_porta'}, 'mao_d', {'carga': 'carga_arcana', 'impacto': 'fenda'}),
+  'Healing Word': ({'Guy': 'guy_palavra_curativa'}, 'mao_d', {'carga': 'carga_luz', 'impacto': 'sino_luz'}),
+  'Sacred Flame': ({'Guy': 'guy_chama_sagrada'}, 'mao_e', {'carga': 'carga_luz', 'impacto': 'coluna_luz'}),
+  'Guiding Bolt': ({'Guy': 'guy_raio_guia'}, 'mao_e', {'carga': 'carga_luz', 'lanca': 'lanca_luz', 'impacto': 'sino_luz'}),
+  'Bless': ({'Guy': 'guy_bencao'}, 'duas_maos', {'carga': 'carga_luz', 'impacto': 'cura'}),
+  'Spirit Guardians': ({'Guy': 'guy_guardioes'}, 'mao_e', {'carga': 'carga_luz', 'impacto': 'espiritos'}),
+  'Spiritual Weapon': ({'Guy': 'guy_arma_espiritual'}, 'mao_d', {'carga': 'carga_luz', 'impacto': 'arma_luz'}),
+  'Flame Strike': ({'Guy': 'guy_coluna_chamas'}, 'duas_maos', {'carga': 'carga_luz', 'impacto': 'coluna_fogo'}),
+  'Revivify': ({'Guy': 'guy_revivificar'}, 'duas_maos', {'carga': 'carga_luz', 'impacto': 'revive'}),
+}
+
 def gestos_prontos(e):   # todos os gestos citados já gravados (estão em gestos.json); os da Kaira com asas entram no 1.5
     return all(c in GESTOS.get(h, {}).get('clipes', {}) for h, c in (e.get('gesto') or {}).items() if not h.endswith('_Asas'))
 
@@ -90,6 +113,12 @@ def main():
                 if e.get('nivel') != 'A': e['nivel'] = nivel
                 e.setdefault('familia', {})[quem] = familia(d)
                 e.update({k: v for k, v in reserva(d, quem).items() if k not in e}); e['fase'] = 2 if e['nivel'] != 'A' else 1.5
+                if en in GESTOS_15 and quem in GESTOS_15[en][0]:
+                    g15, sai, som = GESTOS_15[en]
+                    for h_, c_ in g15.items():
+                        if (h_ == quem or h_ == quem + '_Asas') and c_ in GESTOS.get(h_, {}).get('clipes', {}): e['gesto'][h_] = c_
+                    e['saida'] = sai if not isinstance(e.get('saida'), dict) else e['saida']; e['som'] = dict(som)
+                    e['fase'] = '1.5-efeito'   # gesto e som prontos; o efeito vem dos .efkefc do Caio
             cat[en] = e
     cat['Rage'] = {'nome': 'Fúria', 'circulo': 0, 'de': ['Ghultok'], 'nivel': 'A', **ASSINATURAS['Rage']}
     if not gestos_prontos(cat['Rage']): cat['Rage']['fase'] = 1.4

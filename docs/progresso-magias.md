@@ -10,8 +10,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
 | 1 | 1.4 Três provas (QA 1) | QA 1 reprovado (2,3), 1ª repetição (2,6), 2ª (2,75); diferenças entre telas e regressão corrigidas, o resto anotado nas pendências |
-| 1 | 1.5 Assinaturas (QA 2) | **próximo: gestos e sons; efeitos aguardando os .efkefc do Caio** |
-| 1 | 1.5 Assinaturas (QA 2) | a fazer |
+| 1 | 1.5 Assinaturas (QA 2) | **gestos e sons feitos** (2026-12-29); efeitos **aguardando os `.efkefc` do Caio**; QA 2 a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
@@ -347,6 +346,35 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 - Passaram: validador, `ws_magia.mjs`, `personagens.py` e o de sintaxe.
 - Várias telas (`telas.py`, mestre + Kaira + Guy, Poço da Lua à noite): a mesma origem e o mesmo destino nas três. Os tempos não valem aqui (cada quadro leva segundos), e as capturas dessa folha saem antes do efeito aparecer.
 
+## 1.5 Assinaturas (em andamento)
+
+**Pedido do Caio (2026-12-29, 16h02):** não começar os efeitos do 1.5. Ele vai mandar os efeitos do Effekseer já exportados (inclusive a bola de fogo aprovada no celular). Eles serão a base visual das magias; o three.js fica como complemento. Gestos e sons podiam seguir.
+
+**Gestos (feito)** — `fontes/blender/gestos.py`, gravados pelos scripts de cada herói:
+
+| Herói | Gestos novos | Magias |
+|---|---|---|
+| Kaira | `kaira_sopro`, `kaira_maos_flamejantes`, `kaira_relampago`, `kaira_misseis`, `kaira_raio_gelo`, `kaira_tempestade_gelo`, `kaira_padrao`, `kaira_muralha_fogo`, `kaira_porta` | Dragon's Breath, Burning Hands, Lightning Bolt, Magic Missile, Ray of Frost, Ice Storm, Hypnotic Pattern, Wall of Fire, Dimension Door e Blink |
+| Kaira com asas | `asas_projetar`, `asas_varrer`, `asas_erguer` (`char_kaira_asas_gestos.glb`, 111 KB, feito no esqueleto do próprio GLB) | as mesmas, menos Dimension Door e Blink (usam o gesto de tronco); a Bola de Fogo voando agora usa `asas_projetar` |
+| Guy | `guy_palavra_curativa`, `guy_chama_sagrada`, `guy_raio_guia`, `guy_bencao`, `guy_guardioes`, `guy_arma_espiritual`, `guy_coluna_chamas`, `guy_revivificar` | Healing Word, Sacred Flame, Guiding Bolt, Bless, Spirit Guardians, Spiritual Weapon, Flame Strike, Revivify |
+
+- A soltura de todos ficou entre 45% e 65% do clipe (o script recusa fora disso).
+- O catálogo (`GESTOS_15` em `gerar_catalogo.py`) dá a cada uma dessas 18 magias o gesto, o ponto de saída (mão direita, esquerda, as duas ou a cabeça) e o som. O efeito delas continua o de reserva, marcado `fase: 1.5-efeito`, até chegarem os do Caio.
+- Com asas, o diretor (`escolherGesto`) usa a tabela `Kaira_Asas` quando ela está voando.
+- **Nadando:** decisão minha — a magia usa o próprio gesto só no tronco (a camada `tronco` já vale para qualquer estado que não seja `Idle`). Não há gesto de nado separado.
+- Folhas de quadros (vista `perto`, de frente) em `docs/capturas/1.5/gestos_kaira.jpg` e `gestos_guy.jpg`. Olhei os quadros: as poses saem certas e nenhum eixo ficou invertido. **Não conferido:** como os gestos leem de longe e de lado, e os gestos com asas no jogo (só no teste de personagens).
+- A luz do efeito de reserva estourava a Kaira em branco nas magias de cone e linha: baixei de 30 para 5 e limitei o anel a 3 u em cones e linhas. É só a reserva; sai quando entrarem os efeitos do Caio.
+
+**Sons (feito)** — receitas novas em `public/js/magias/som.js`, sintetizadas como as do 1.4 (sem arquivos): trovão, gelo, granizo, sopro elemental, muralha, fenda, dardo, trama, sino de luz, coluna de luz, coluna de fogo, espíritos, arma de luz e revivificar. **Não ouvidas aqui** (o contêiner não tem som); só conferi que tocam sem erro.
+
+**Testes:** validador, sintaxe, `ws_magia.mjs` e `personagens.py` passaram; a folha rodou sem erro no console.
+
+**Próximo:** quando chegarem os `.efkefc` do Caio:
+1. criar o contexto do Effekseer só na primeira magia (com o script e o `.wasm` já baixados), porque o contexto ligado o tempo todo dobrava a rasterização (ver QA 1, 2ª repetição);
+2. medir `initRuntime` contra `createContext`, e soltar o contexto quando não houver efeito vivo;
+3. ligar os efeitos dele como base, com o three.js de complemento (luz, onda, marca no chão), e medir de novo contra a v46;
+4. depois, QA 2.
+
 ## Decisões
 
 - **2026-12-29 (1.2):** o editor do Effekseer que vem com a skill é x86-64 e este contêiner é ARM, sem emulador. Por isso não dá para exportar os `.efkproj` (FireBall, MagicHeal…). Os 38 `.efkefc` de exemplo o motor web lê direto, e eles são usados onde ficam bons (`Light`, `ToonHit`…). A bola de fogo, a explosão, a cura e a fúria são shaders próprios em three.js (como `sopro.js` e `aura.js`). Se um dia o editor rodar (num PC x86), os `.efkproj` podem entrar sem mudar o diretor.
@@ -360,9 +388,7 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 
 - **Sincronia entre telas:** com três telas WebGL em dois núcleos sem placa de vídeo, cada quadro leva segundos, então os tempos medidos aqui não valem. A mesma origem e o mesmo destino foram confirmados nas três telas. O atraso real (alvo: até 150 ms) precisa ser medido no PC do Caio ou numa máquina com placa de vídeo.
 - **Câmera de conjuração:** testada só por código. No jogo, o efeito em 3ª pessoa apareceu certo (`TERCEIRA=1`); a troca automática da 1ª para a 3ª pessoa ainda precisa ser vista no celular.
-- **Revelação Celestial no meio do gesto:** o diretor ainda não chama `interromper` quando o modelo troca (passo 1.5).
 - **Kaira com asas:** o rosto continua diferente (QA 1). Refazer pela etapa 1 do modelo, numa máquina com mais memória.
-- **`t0`:** uma tela atrasada não se acerta (os relógios das telas não estão sincronizados).
 
 ## Continuar em outro PC
 
