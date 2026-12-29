@@ -21,11 +21,11 @@ const DICAS = [
   'O botão MAPA abre Faerûn; ⚔ BATALHA volta para o grid.',
 ];
 const ETAPAS = {   // fatia da barra que cada etapa ocupa
-  mapa: [0, 0.06], arquivos: [0.06, 0.86], npcs: [0.86, 0.92], preparar: [0.92, 0.99], pronto: [1, 1],
+  mapa: [0, 0.06], arquivos: [0.06, 0.84], npcs: [0.84, 0.89], magias: [0.89, 0.95], preparar: [0.95, 0.99], pronto: [1, 1],
 };
 const TEXTO = {
   mapa: 'Buscando o mapa na mesa…', arquivos: 'Baixando o cenário…', npcs: 'Chamando os moradores…',
-  preparar: 'Acendendo as luzes e preparando a cena…', pronto: 'Pronto!',
+  magias: 'Preparando as magias…', preparar: 'Acendendo as luzes e preparando a cena…', pronto: 'Pronto!',
 };
 
 const fmtMB = (b) => (b / 1048576).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' MB';
@@ -112,7 +112,9 @@ class TelaCarregando {
     return tk;
   }
   setTitulo(t) { this.titulo = t || ''; }
-  etapa(nome) { if (ETAPAS[nome]) this.etapaAtual = nome; }
+  etapa(nome) { if (ETAPAS[nome]) { this.etapaAtual = nome; this.parcialF = 0; } }
+  /** andamento (0..1) dentro da etapa atual, para etapas sem arquivos do three (as magias) */
+  parcial(f) { this.parcialF = Math.max(this.parcialF || 0, Math.min(1, f)); }
   erro(msg, retry) {
     this._mostrar(); this.erroMsg = msg;
     const e = this.$('.cg-erro'); e.hidden = false; e.querySelector('span').textContent = msg;
@@ -160,6 +162,7 @@ class TelaCarregando {
       f = this.etapaAtual === 'arquivos' ? a + (b - a) * arq : a + (b - a) * Math.min(1, arq);
     } else if (this.etapaAtual === 'preparar') {
       f = a + (b - a) * Math.min(1, (performance.now() - (this._tPrep || (this._tPrep = performance.now()))) / 900);
+    } else if (this.etapaAtual === 'magias') { f = a + (b - a) * (this.parcialF || 0);
     } else if (this.etapaAtual === 'pronto') f = 1;
     if (this.etapaAtual !== 'preparar') this._tPrep = 0;
     // suaviza: anda rápido quando há salto, mas nunca para de todo enquanto espera

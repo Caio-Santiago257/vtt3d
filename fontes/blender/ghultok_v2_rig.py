@@ -15,6 +15,7 @@ Rodar: python3 fontes/blender/ghultok_v2_rig.py [-- qa]
 """
 import math, os, sys
 import bpy
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
@@ -22,6 +23,7 @@ import heroi_v2 as H
 from heroi_v2 import X, Y, Z
 from kaira import Pose
 import ghultok_2_rig as G      # idle, ataque, magia, dano e morte do Ghult'ok antigo (mesmos nomes de ossos)
+import acabamento as A
 
 SRC = os.path.join(H.ROOT, 'fontes', 'recebidos', 'ghultok_v2_recebido.glb')
 OUT = os.path.join(H.ROOT, 'public', 'assets', 'characters', 'ghultok')
@@ -151,21 +153,174 @@ def pose_attack(t):
     for i in (1, 2, 3): P.add(f'BackHair{i}', (X, (3 * wind + 10 * hit) * (0.5 + 0.25 * i)))
     return P
 
+# ---------------------------------------------------------------- 1.3: mais golpes (alternam no jogo) e golpe em fúria
+# Eixos (espaço do esqueleto): X negativo = braço para a frente; Z depois do X varre na horizontal (com side():
+# negativo = para dentro). Ghult'ok tem peso: antecipação longa, golpe curto, parada seca.
+def _fases(t, a0, a1, h0, h1, r0, r1):
+    wind = H.sm((t - a0) / (a1 - a0)) * (1 - H.sm((t - h0) / (h1 - h0)))
+    hit = H.sm((t - h0) / (h1 - h0)) * (1 - H.sm((t - r0) / (r1 - r0)))
+    return wind, hit
+
+def _punhos(P):
+    for s in (1, -1):
+        P.side(s, 'HandFingers1', (X, -70)); P.side(s, 'HandFingers2', (X, -70)); P.side(s, 'HandIndex1', (X, -65)); P.side(s, 'HandIndex2', (X, -65))
+
+def pose_attack2(t):
+    """gancho de baixo para cima com o punho direito: afunda e gira para a direita (o braço sai de baixo da capa),
+    explode subindo e girando o quadril para a esquerda; o punho sobe à frente do queixo do alvo."""
+    P = Pose(); wind, hit = _fases(t, 0.0, 0.32, 0.32, 0.44, 0.70, 1.0)
+    P.move('Hips', (0, 0.03 * wind - 0.06 * hit, -0.05 * wind + 0.01 * hit))
+    P.add('Hips', (Z, -14 * wind + 16 * hit), (X, 4 * wind - 2 * hit))
+    P.add('Spine', (Z, -6 * wind + 7 * hit), (X, 3 * wind - 4 * hit))
+    P.add('Spine1', (Z, -8 * wind + 10 * hit), (X, 4 * wind - 6 * hit)); P.add('Spine2', (Z, -5 * wind + 7 * hit), (X, 3 * wind - 4 * hit))
+    P.add('Neck', (Z, 8 * wind - 8 * hit)); P.add('Head', (Z, 8 * wind - 10 * hit), (X, 3 * wind - 4 * hit))
+    P.side(-1, 'Shoulder', (X, -4 * wind - 6 * hit))
+    P.side(-1, 'Arm', (X, 18 * wind - 58 * hit), (Z, -4 * wind - 26 * hit))
+    P.side(-1, 'ForeArm', (X, -70 * wind - 78 * hit))
+    P.side(-1, 'Hand', (X, 8 * wind - 10 * hit))
+    P.side(1, 'Arm', (X, -25 * (wind + hit)), (Y, 6 * (wind + hit))); P.side(1, 'ForeArm', (X, -75 * (wind + hit)))   # guarda
+    _punhos(P)
+    for s in (1, -1):
+        P.side(s, 'UpLeg', (X, -14 * wind + 4 * hit)); P.side(s, 'Leg', (X, 26 * wind - 6 * hit)); P.side(s, 'Foot', (X, -10 * wind + 2 * hit))
+    G.flaps(P, f=-4 * wind + 7 * hit, b=5 * wind + 4 * hit, wave=3 * hit)
+    for i in (1, 2, 3): P.add(f'BackHair{i}', (X, (6 * wind + 8 * hit) * (0.5 + 0.25 * i)))
+    return P
+
+def pose_attack3(t):
+    """agarra e dá cabeçada: as duas mãos vão à frente agarrar, o tronco e a cabeça vão para trás bem longe, e
+    tudo volta de uma vez para a frente (o golpe do Ghult'ok antigo, agora com os braços puxando)."""
+    P = Pose(); wind, hit = _fases(t, 0.0, 0.38, 0.38, 0.47, 0.72, 1.0)
+    P.move('Hips', (0, 0.04 * wind - 0.08 * hit, -0.02 * wind - 0.02 * hit))
+    for n, a, b in (('Spine', -6, 9), ('Spine1', -8, 12), ('Spine2', -6, 9)): P.add(n, (X, a * wind + b * hit))
+    P.add('Neck', (X, -14 * wind + 16 * hit)); P.add('Head', (X, -12 * wind + 18 * hit))
+    for s in (1, -1):
+        P.side(s, 'Arm', (X, -62 * wind - 40 * hit), (Z, -10 * wind - 18 * hit))
+        P.side(s, 'ForeArm', (X, -35 * wind - 85 * hit))
+        P.side(s, 'Hand', (X, -10 * wind + 10 * hit))
+        P.side(s, 'HandFingers1', (X, -30 * wind - 70 * hit)); P.side(s, 'HandFingers2', (X, -30 * wind - 70 * hit))
+        P.side(s, 'HandIndex1', (X, -25 * wind - 65 * hit)); P.side(s, 'HandIndex2', (X, -25 * wind - 65 * hit))
+    P.side(1, 'UpLeg', (X, 4 * wind - 20 * hit)); P.side(1, 'Leg', (X, 8 * wind + 18 * hit))
+    P.side(-1, 'UpLeg', (X, -4 * wind + 12 * hit)); P.side(-1, 'Leg', (X, 10 * wind + 4 * hit))
+    G.flaps(P, f=-4 * wind + 8 * hit, b=6 * wind + 5 * hit, wave=3 * hit)
+    for i in (1, 2, 3): P.add(f'BackHair{i}', (X, (-4 * wind + 14 * hit) * (0.5 + 0.25 * i)))
+    P.add('Hair1', (X, -6 * wind + 8 * hit))
+    return P
+
+def pose_attack_furia(t):
+    """golpe em fúria: ergue os dois punhos juntos bem acima da cabeça (antecipação longa, o corpo arqueia para
+    trás), desce com tudo à frente, afunda a base e para seco; um tremor curto no fim da pancada."""
+    P = Pose(); wind, hit = _fases(t, 0.0, 0.46, 0.46, 0.54, 0.80, 1.0)
+    trem = math.sin(TAU * 9 * t) * math.exp(-((t - 0.58) / 0.05) ** 2) * 2.0
+    P.move('Hips', (0, 0.02 * wind - 0.07 * hit, 0.02 * wind - 0.14 * hit))
+    for n, a, b in (('Spine', -6, 12), ('Spine1', -8, 16), ('Spine2', -7, 12)): P.add(n, (X, a * wind + b * hit + trem * 0.5))
+    P.add('Neck', (X, -6 * wind + 6 * hit)); P.add('Head', (X, -8 * wind + 4 * hit + trem))
+    for s in (1, -1):
+        P.side(s, 'Shoulder', (X, -6 * wind + 4 * hit))
+        P.side(s, 'Arm', (X, -150 * wind - 55 * hit), (Z, -22 * wind - 24 * hit))
+        P.side(s, 'ForeArm', (X, -70 * wind - 20 * hit))
+        P.side(s, 'Hand', (X, 15 * wind - 10 * hit))
+        P.side(s, 'UpLeg', (X, -6 * wind - 42 * hit), (Y, 4 * hit)); P.side(s, 'Leg', (X, 10 * wind + 70 * hit)); P.side(s, 'Foot', (X, -4 * wind - 28 * hit))
+    _punhos(P)
+    G.flaps(P, f=-6 * wind + 10 * hit, b=6 * wind + 10 * hit, wave=4 * hit)
+    for i in (1, 2, 3): P.add(f'BackHair{i}', (X, (-6 * wind + 18 * hit) * (0.5 + 0.25 * i)))
+    P.add('Hair1', (X, -8 * wind + 10 * hit))
+    return P
+
 def animar(arm):
     bpy.context.scene.render.fps = H.FPS
     H.gravar(arm, 'idle', G.pose_idle, 120)
     H.gravar(arm, 'walk', lambda t: pose_move(t, False), 30)
     H.gravar(arm, 'run', lambda t: pose_move(t, True), 20)
     H.gravar(arm, 'attack', pose_attack, 28, loop=False)
+    H.gravar(arm, 'attack2', pose_attack2, 26, loop=False)         # 1.3: os três se alternam no jogo
+    H.gravar(arm, 'attack3', pose_attack3, 28, loop=False)
+    H.gravar(arm, 'attack_furia', pose_attack_furia, 40, loop=False)
     H.gravar(arm, 'cast', G.pose_cast, 48, loop=False)
     H.gravar(arm, 'hit', G.pose_hit, 18, loop=False)
     H.gravar(arm, 'death', G.pose_death, 50, loop=False)
     H.gravar_nado(arm, E, J)                     # v44: nadando e boiando
 
+def ilhas(obj):
+    """índice da peça solta (ilha de malha ligada) de cada vértice, e o tamanho de cada peça."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(obj.data); bm.verts.ensure_lookup_table()
+    il = [-1] * len(bm.verts); n = []
+    for v in bm.verts:
+        if il[v.index] >= 0: continue
+        st = [v]; il[v.index] = len(n); c = 0
+        while st:
+            a = st.pop(); c += 1
+            for e in a.link_edges:
+                o = e.other_vert(a)
+                if il[o.index] < 0: il[o.index] = len(n); st.append(o)
+        n.append(c)
+    bm.free()
+    return il, n
+
+def corrigir_bracos(raw, cls, il, tam):
+    """1.3: o lado de fora das braçadeiras ficava longe demais do osso e ia para a cintura ou o tronco (a braçadeira
+    esquerda rasgava quando o braço subia), as fivelas soltas ficavam meio braço, meio tronco, e a ponta do pelo da
+    cintura junto ao punho ia para a mão. Agora:
+      - peça pequena (fivela, tira) cujo centro está no braço: a peça inteira é braço;
+      - peça grande que não é o corpo (tanga e pelo da cintura): nada nela é braço;
+      - no corpo, o que está mais para fora que a cintura (|x| > 0,185) e perto do braço é braço (a capa caída no
+        ombro direito continua capa)."""
+    import numpy as np
+    P = np.array(raw); corpo = int(np.argmax(tam)); out = list(cls)
+    def dbraco(p):
+        s = 1 if p[0] > 0 else -1
+        el = (J['el'][0] * s,) + J['el'][1:]; hd = (J['hand'][0] * s,) + J['hand'][1:]; sh = (J['sh'][0] * s,) + J['sh'][1:]
+        return min(_dseg(p, el, hd), _dseg(p, sh, el))
+    parte = lambda z: 'mao' if z < 0.495 else 'braco'
+    fora = lambda p: 'cintura' if p[2] < 0.56 else 'tronco'
+    centros = {}
+    for i, k in enumerate(il): centros.setdefault(k, []).append(i)
+    mud = 0
+    for k, vs in centros.items():
+        c = P[vs].mean(0)
+        if k != corpo and tam[k] < 200 and abs(c[0]) > 0.12 and 0.40 < c[2] < 0.84 and dbraco(c) < 0.07:
+            for i in vs:
+                if out[i] != parte(c[2]): out[i] = parte(c[2]); mud += 1
+        elif k != corpo and tam[k] >= 200:
+            for i in vs:
+                if out[i] in ('mao', 'braco'): out[i] = fora(raw[i]); mud += 1
+        elif k == corpo:
+            for i in vs:
+                x, y, z = raw[i]
+                if out[i] in ('cintura', 'tronco') and abs(x) > 0.185 and 0.40 < z < 0.84 and dbraco(raw[i]) < 0.09:
+                    out[i] = parte(z); mud += 1
+    print('braços corrigidos (1.3):', mud, 'vértices')
+    return out
+
+# ---------------------------------------------------------------- acabamento de textura (1.3)
+def _cor(px, Hs, ctx):
+    """abre os valores: pele e couro estavam escuros demais para o rosto ler no celular. Sobe os escuros e meios-tons
+    (curva tipo gama 0,8, que some acima de 0,85), um pouco mais no rosto; o cabelo sobe menos, para ficar escuro."""
+    h, s, v = Hs
+    rosto = A.borrar(ctx['regiao'](['cabeca', 'topo']).astype(np.float32), 8)
+    g = 0.8 - 0.08 * rosto
+    v2 = np.where(v < 0.85, v ** g * (1 - np.clip((v - 0.7) / 0.15, 0, 1)) + v * np.clip((v - 0.7) / 0.15, 0, 1), v)
+    s2 = s * (1 - 0.06 * rosto)
+    return A.de_hsv(h, s2, np.clip(v2, 0, 1))
+
+def _classes(px, Hs, ctx):
+    h, s, v = Hs
+    cab = ctx['regiao'](['cabeca', 'topo'])
+    vermelho = ((h < 12) | (h > 340)) & (s > 0.6)
+    cabelo = cab & (v < 0.36) & ~vermelho
+    metal = (s < 0.2) & (v > 0.35)
+    pelo = ~cab & (v > 0.66) & (s < 0.5) & (h > 18) & (h < 42)
+    couro = (v < 0.5) & ~cabelo & ~vermelho & ~metal
+    pele = ~pelo & ~couro & ~cabelo & ~vermelho & ~metal & (h > 4) & (h < 30) & (s > 0.28)
+    return {'pele': pele, 'metal': metal, 'cabelo': cabelo, 'pelo': pelo, 'tecido': vermelho, 'couro': couro}
+
+RELEVO = {'couro': 0.9, 'pelo': 1.0, 'tecido': 0.5, 'metal': 0.6, 'cabelo': 0.8, 'pele': 0.2, 'resto': 0.5}
+
 def main(qa=False):
     obj = H.importar(SRC, 'ghultok')
     raw = [tuple(v.co) for v in obj.data.vertices]
-    cls = classificar(raw, H.cores_por_vertice(obj) ** (1 / 2.2))
+    il, tam = ilhas(obj)
+    cls = corrigir_bracos(raw, classificar(raw, H.cores_por_vertice(obj) ** (1 / 2.2)), il, tam)
     n, forca = H.soltar(obj, cls, {'mao', 'braco'})            # braços soltos da capa de pele e da cintura
     raw = [tuple(v.co) for v in obj.data.vertices]
     cls = classificar(raw, H.cores_por_vertice(obj) ** (1 / 2.2))
@@ -183,11 +338,15 @@ def main(qa=False):
     H.suavizar_malha(obj, iters=4)
     lib.bind(obj, arm)
     H.material_jogo(obj, 'ghultok')
+    A.normais(obj, cls)                                          # só une as normais nas costuras da UV
+    A.acabar(obj, arm, 'ghultok', cls=cls, cor=_cor, classes=_classes, relevo=RELEVO)
     animar(arm)
     print('triângulos', lib.tri_count(obj))
     H.exportar(obj, arm, os.path.join(OUT, 'char_ghultok.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'ghultok_v2_rig.blend'))
+    import gestos as GE                      # 1.4: gestos das magias, num GLB à parte
+    GE.gravar(arm, 'Ghultok', OUT, 'char_ghultok_gestos.glb', [('ghultok_furia', GE.ghultok_furia, 48, 0.5, 'corpo')])
     if qa:
-        H.vistas(obj, arm, '/tmp/qa_ghultok.png', frames=[('walk', 1), ('walk', 8), ('walk', 16), ('run', 5), ('idle', 30), ('attack', 14), ('cast', 25)])
+        H.vistas(obj, arm, '/tmp/qa_ghultok.png', frames=[('attack2', 9), ('attack2', 13), ('attack3', 11), ('attack3', 14), ('attack_furia', 19), ('attack_furia', 23), ('attack_furia', 30)])
 
 if __name__ == '__main__':
     main(qa='qa' in sys.argv)

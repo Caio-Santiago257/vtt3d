@@ -1,0 +1,143 @@
+{
+ "_leia": "gestos das magias por herói: arquivo com os clipes (só esqueleto e animação) e, por clipe, o tempo da soltura (s), a duração e a camada ('tronco' ou 'corpo'). Gerado por fontes/blender/gestos.py, chamado pelo script de cada herói (fontes/blender/<herói>_v2_rig.py)",
+ "Kaira": {
+  "arquivo": "/assets/characters/kaira/char_kaira_gestos.glb",
+  "clipes": {
+   "kaira_bola_de_fogo": {
+    "soltar": 0.99,
+    "dur": 1.8,
+    "camada": "corpo"
+   },
+   "kaira_sopro": {
+    "soltar": 0.64,
+    "dur": 1.333,
+    "camada": "tronco"
+   },
+   "kaira_maos_flamejantes": {
+    "soltar": 0.567,
+    "dur": 1.133,
+    "camada": "corpo"
+   },
+   "kaira_relampago": {
+    "soltar": 0.936,
+    "dur": 1.8,
+    "camada": "corpo"
+   },
+   "kaira_misseis": {
+    "soltar": 0.667,
+    "dur": 1.333,
+    "camada": "tronco"
+   },
+   "kaira_raio_gelo": {
+    "soltar": 0.4,
+    "dur": 0.8,
+    "camada": "tronco"
+   },
+   "kaira_tempestade_gelo": {
+    "soltar": 1.06,
+    "dur": 2.0,
+    "camada": "corpo"
+   },
+   "kaira_padrao": {
+    "soltar": 0.933,
+    "dur": 1.867,
+    "camada": "tronco"
+   },
+   "kaira_muralha_fogo": {
+    "soltar": 1.1,
+    "dur": 2.0,
+    "camada": "corpo"
+   },
+   "kaira_porta": {
+    "soltar": 0.7,
+    "dur": 1.4,
+    "camada": "corpo"
+   }
+  }
+ },
+ "Kaira_Asas": {
+  "arquivo": "/assets/characters/kaira/char_kaira_asas_gestos.glb",
+  "clipes": {
+   "asas_projetar": {
+    "soltar": 0.8,
+    "dur": 1.6,
+    "camada": "tronco"
+   },
+   "asas_varrer": {
+    "soltar": 0.8,
+    "dur": 1.6,
+    "camada": "tronco"
+   },
+   "asas_erguer": {
+    "soltar": 0.954,
+    "dur": 1.8,
+    "camada": "tronco"
+   }
+  }
+ },
+ "Guy": {
+  "arquivo": "/assets/characters/guy/char_guy_gestos.glb",
+  "clipes": {
+   "guy_curar_ferimentos": {
+    "soltar": 0.6,
+    "dur": 1.2,
+    "camada": "tronco"
+   },
+   "guy_chama_do_altar": {
+    "soltar": 0.9,
+    "dur": 1.667,
+    "camada": "tronco"
+   },
+   "guy_palavra_curativa": {
+    "soltar": 0.467,
+    "dur": 0.933,
+    "camada": "tronco"
+   },
+   "guy_chama_sagrada": {
+    "soltar": 0.4,
+    "dur": 0.8,
+    "camada": "tronco"
+   },
+   "guy_raio_guia": {
+    "soltar": 0.636,
+    "dur": 1.2,
+    "camada": "tronco"
+   },
+   "guy_bencao": {
+    "soltar": 0.6,
+    "dur": 1.2,
+    "camada": "tronco"
+   },
+   "guy_guardioes": {
+    "soltar": 1.1,
+    "dur": 2.0,
+    "camada": "corpo"
+   },
+   "guy_arma_espiritual": {
+    "soltar": 0.567,
+    "dur": 1.133,
+    "camada": "tronco"
+   },
+   "guy_coluna_chamas": {
+    "soltar": 1.08,
+    "dur": 2.0,
+    "camada": "corpo"
+   },
+   "guy_revivificar": {
+    "soltar": 1.1,
+    "dur": 2.0,
+    "camada": "corpo"
+   }
+  }
+ },
+ "Ghultok": {
+  "arquivo": "/assets/characters/ghultok/char_ghultok_gestos.glb",
+  "clipes": {
+   "ghultok_furia": {
+    "soltar": 0.8,
+    "dur": 1.6,
+    "camada": "corpo"
+   }
+  }
+ }
+}

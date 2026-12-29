@@ -1,7 +1,7 @@
 // Tela do jogador: primeira pessoa, pensada para celular.
 import * as THREE from 'three';
 import { AreaTool, GRIMORIOS, PRESETS, SHAPES, fmtArea } from './area.js';
-import { areaCreatures, HEROES, MONSTERS, Session, makeRenderer, makeCharacter, sizeOf, ACT_CLIPS, animFor, updateAirMark, WALL_H } from './common.js';
+import { areaCreatures, HEROES, MONSTERS, Session, makeRenderer, makeCharacter, sizeOf, ACT_CLIPS, golpeDe, animFor, updateAirMark, WALL_H } from './common.js';
 import { glowTexture } from './gfx.js';
 import { CelestialForm, hasRevelation } from './revelacao.js';
 import { ReguaTool, RulerDraw, makeLabel, medir, toScreen } from './regua.js';
@@ -15,6 +15,8 @@ import { sbreak, cutin } from './lendaria.js';
 import { CanhaoTool, disparo, tickCanhao, textoDisparo } from './canhao.js';
 import { soproDaArea, tickSopro } from './sopro.js';
 import { tickAura } from './aura.js';
+import { Magias } from './magias-fx.js';
+import { MedidorFPS } from './magias/qualidade.js';
 import { avisoNavio, cartaoDanoNavio } from './navio-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +27,7 @@ const POSSESS = Number(new URLSearchParams(location.search).get('possuir')) || 0
 const COMP = !!POSSESS && new URLSearchParams(location.search).get('comp') === '1';
 if (POSSESS) document.body.classList.add('modo-possuir');
 if (COMP) document.body.classList.add('modo-luna');
+let selfPassoX = null, selfPassoZ = null;
 let EYE = 1.8, SPEED = 4.2, SIZE = 1, BODY_R = 0.45;
 // ---- voo: altura em unidades do mundo (0 = no chão)
 let posY = 0, flyUp = false, flyDown = false;
@@ -132,6 +135,18 @@ scene.add(torch);
 // ---- iluminação dinâmica: mapa de luz (paredes cortam a luz) e passada final do horário
 const lightmap = new LightMap();
 const night = new NightPass(renderer, { mobile });
+// ---- magias animadas (magias-fx.js): a mesma magia_fx em todas as telas; gesto, efeito, som, luz e tremor
+const magias = new Magias({ renderer, cenaJogo: scene, cam: () => camera, session: null, night,
+  eu: () => ({ key: myKey(), char: selfChar, holder: selfHolder, hero: POSSESS ? '' : (myData() || {}).hero, form: selfForm }) });
+window.__magias = magias;
+let magiasProntas = null;
+const medidor = new MedidorFPS(); window.__fps = medidor;
+// câmera de conjuração: em 1ª pessoa, a magia de assinatura passa para a 3ª pessoa e volta (desliga em vtt.camMagia = 0)
+let camMagiaAte = 0;
+magias.onCamera = (dur) => {
+  let on = true; try { on = localStorage.getItem('vtt.camMagia') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* */ }
+  if (on) camMagiaAte = performance.now() + (dur + 0.6) * 1000;
+};
 let luzTimer = 0, segTimer = 0, ultimaHora = '';
 const minhaLuz = () => (POSSESS ? '' : (myData() || {}).luz || '');
 function visaoNoEscuro() {   // metros
@@ -201,7 +216,7 @@ $('revelar').onclick = () => {
   if (!d.rev) { selfForm && selfForm.preload(); toast('Asas reveladas por 1 minuto. Suba (▲ ou Espaço) para levantar voo.'); }
 };
 let viewOverride = null; // null = automático (3ª pessoa em combate)
-const view = () => viewOverride || (POSSESS || (session && session.combat.active) ? '3p' : '1p');
+const view = () => (performance.now() < camMagiaAte && viewOverride !== '3p' ? '3p' : viewOverride || (POSSESS || (session && session.combat.active) ? '3p' : '1p'));
 $('vista').onclick = () => { viewOverride = view() === '3p' ? '1p' : '3p'; };
 
 // marcador dourado sobre quem está agindo
@@ -324,8 +339,17 @@ function entrar() {
     scene, role: COMP ? 'comp' : POSSESS ? 'gm' : 'player', cam: camera,
     // pré-compila os shaders da cena nova enquanto a tela de carregamento está na frente
     preparar: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
+    magias: async (prog) => {
+      magiasProntas = magiasProntas || magias.carregar(prog); await magiasProntas;
+      const ficam = magias.pessoais();   // a Fúria vai junto com quem a usa
+      magias.limpar();   // mapa novo: nada das magias do mapa anterior fica
+      const ids = new Set(); for (const x of [...ficam, ...(session.magiasIniciais || [])]) if (!ids.has(x.id)) { ids.add(x.id); magias.receber(x, true); }
+      session.magiasIniciais = [];
+    },
     hello: () => (COMP ? { token, comp: POSSESS } : POSSESS ? {} : { name: nome, hero, token }),
     on: {
+      magia(m) { magias.receber(m); },
+      magiaFim(m) { magias.encerrar(m.id); },
       init(m) {
         updateFsBtn();
         if (m.me) { pos.set(m.me.x, 0, m.me.z); posY = m.me.y || 0; pisoInicial(m.me.fy); }
@@ -386,7 +410,7 @@ function entrar() {
       clog(e) {
         if (e.investida) { banner('turn', 'INVESTIDA!', `${e.who} ▸ ${e.target}: teste de Força CD 14 ou fica Caído (se a mordida acertar)`); chime('turn'); }
         toast(logText(e), e.cid === myCid() ? 'vez' : '');
-        if (e.cid === myCid() && selfChar && ACT_CLIPS[e.id]) selfChar.once(ACT_CLIPS[e.id]);
+        if (e.cid === myCid() && selfChar && ACT_CLIPS[e.id] && !e.fx) selfChar.once(golpeDe(selfChar, ACT_CLIPS[e.id], e));
       },
       cfx(fx, m) {
         if (fx === 'start') { viewOverride = null; banner('start', 'COMBATE!', 'Role a iniciativa'); chime('start'); }
@@ -643,7 +667,7 @@ function subPanel(title, onBack) {
 const LUNA_PODE = new Set(['mordida', 'latido', 'dash', 'disengage', 'dodge', 'help', 'hide', 'search', 'instinto', 'opportunity', 'readied', 'other']);
 const quemSou = () => (POSSESS ? hero : (myData() || {}).hero);
 function openSub(slot) {
-  castSpell = '';
+  castSpell = ''; limpaMagia();
   const grid = subPanel(SLOT_NOME[slot].toUpperCase());
   sub.dataset.slot = slot;
   const eu = quemSou(), luna = eu === 'Luna';
@@ -680,6 +704,7 @@ function openSub(slot) {
     if (luna && a.id === 'mordida') { const inv = investidaInfo(); if (inv.ok) { const tg = document.createElement('span'); tg.className = 'tag-inv'; tg.textContent = '⚡ INVESTIDA'; b.querySelector('b').appendChild(tg); } }
     if (a.id === 'luna' && minhaLuna()) b.querySelector('small').textContent = 'A Luna já está no mapa: ela reaparece no ponto escolhido, a até 9 m';
     if (bloqueio) { b.classList.add('indisp'); b.onclick = () => toast(bloqueio, 'neg'); }
+    else if (a.furia) b.onclick = () => { castSpell = 'Fúria'; castEn = 'Rage'; castCirc = 0; castConj = novoConj(); declare(slot, a, 0); };
     else b.onclick = () => (a.id === 'luna' ? beginSummon({ slot, a }) : a.id === 'magic' || (a.id === 'spell' && slot === 'bonus') ? openArea({ slot, a }) : a.alvo ? openTargets(slot, a) : declare(slot, a, 0));   // magia: pergunta a área antes
     grid.appendChild(b);
   }
@@ -733,13 +758,18 @@ function openTargets(slot, a) {
 }
 let castSpell = '';   // nome da magia escolhida no grimório (vai para o registro do combate)
 let castSlot = 0;     // espaço de magia que a magia escolhida vai gastar (0 = truque ou sem ficha)
+// magia animada (magia_fx): o 'en' da magia, o círculo usado e o id da conjuração, que vai no act e no aoe juntos
+let castEn = '', castCirc = 0, castConj = '', castTipo = '';
+const novoConj = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function fxDaMagia() { return castEn && castConj ? { conj: castConj, en: castEn, circ: castCirc, tipo: castTipo || undefined } : {}; }
+function limpaMagia() { castEn = ''; castCirc = 0; castConj = ''; castTipo = ''; }
 function declare(slot, a, target) {
   pending[slot] = true;
-  session.send({ t: 'act', slot, id: a.id, target, as: myCid(), spell: castSpell || undefined });
+  session.send({ t: 'act', slot, id: a.id, target, as: myCid(), spell: castSpell || undefined, ...fxDaMagia() });
   if (castSlot) ficha.gastar(castSlot);
   if (castSpell === 'Luz') session.send({ t: 'luz_pessoal', luz: 'luz' });
   if (castSpell === 'Luz do Dia') session.send({ t: 'luz_pessoal', luz: 'dia' });
-  castSpell = ''; castSlot = 0;
+  castSpell = ''; castSlot = 0; limpaMagia();
   setTimeout(() => { if (pending[slot]) { pending[slot] = false; buildMenu(); } }, 1500); // se o servidor recusar, o botão volta
   closeSub(); buildMenu();
 }
@@ -763,12 +793,12 @@ const areaTool = new AreaTool({
     if (summonFrom !== null) { confirmSummon(a, hit); return; }
     const by = POSSESS ? (session.ents.get(POSSESS) ? (meItem() || {}).name || 'Monstro' : 'Monstro') : undefined;
     const yA = Math.max(groundY(a.ox, a.oz), session.world && session.world.waterTop ? session.world.waterTop(a.ox, a.oz) : -999);   // no mar, a área fica na superfície
-    session.send({ t: 'aoe', area: { ...a, y: yA, fx: castFx }, por: by }); castFx = '';
-    if (areaFrom) declare(areaFrom.slot, areaFrom.a, 0); else { if (castSlot) ficha.gastar(castSlot); castSpell = ''; castSlot = 0; }
+    session.send({ t: 'aoe', area: { ...a, y: yA, fx: castFx }, por: by, ...fxDaMagia() }); castFx = '';
+    if (areaFrom) declare(areaFrom.slot, areaFrom.a, 0); else { if (castSlot) ficha.gastar(castSlot); castSpell = ''; castSlot = 0; limpaMagia(); }
     toast(`${a.nome || SHAPES[a.forma].nome}: área enviada ao mestre` + (hit.length ? ` · ${hit.length} na área` : ''));
     areaFrom = null;
   },
-  onCancel: () => { castSpell = ''; castSlot = 0; castFx = ''; $('tatico').hidden = true; if (summonFrom !== null) { const f = summonFrom; summonFrom = null; if (f) { buildMenu(); openSub(f.slot); } return; } if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
+  onCancel: () => { castSpell = ''; castSlot = 0; castFx = ''; limpaMagia(); $('tatico').hidden = true; if (summonFrom !== null) { const f = summonFrom; summonFrom = null; if (f) { buildMenu(); openSub(f.slot); } return; } if (areaFrom) { const f = areaFrom; areaFrom = null; buildMenu(); openSub(f.slot); } },
 });
 let areaFrom = null;   // {slot, a} quando a magia veio do menu de combate
 let castFx = '';      // efeito especial da área (sopro de vapor)
@@ -967,7 +997,8 @@ function openArea(from) {
     if (fx && fx.hero === 'Guy' && !book.some((p) => p.circ > 0)) body.appendChild(Object.assign(document.createElement('p'), { className: 'ae-aviso', textContent: 'Nenhuma magia preparada. Abra a FICHA ▸ MAGIAS fora de combate para preparar.' }));
     for (let c = 0; c <= 9; c++) {
       // em combate, as de 1 minuto ou mais não cabem num turno; a área fora de combate só mostra as de área
-      const list = book.filter((p) => p.circ === c && (!tempo || p.tempo === tempo) && (p.forma || areaFrom) && (!areaFrom || ['action', 'bonus', 'reaction'].includes(p.tempo)));
+      // fora de combate também entram as magias sem área (1.4): escolhe-se o alvo numa lista de quem está perto
+      const list = book.filter((p) => p.circ === c && (!tempo || p.tempo === tempo) && (p.forma || areaFrom || p.en) && (!areaFrom || ['action', 'bonus', 'reaction'].includes(p.tempo)));
       if (!list.length) continue;
       const g = sec(`${fx && fx.hero === 'Guy' ? 'MAGIAS PREPARADAS' : 'FEITIÇOS'} DE ${quem} · ${c ? CIRC_NOME[c].toUpperCase() : 'TRUQUES'}`);
       for (const p of list) {
@@ -976,7 +1007,9 @@ function openArea(from) {
         const desc = (p.forma ? fmtArea(p) : p.alvo ? `alvo · alcance ${m2txt(p.alvo)}` : p.pessoal ? 'pessoal' : 'alvo · toque') + (ef ? ' · ' + ef : '') + (p.dominio ? ' · domínio' : '') + (p.conc ? ' · concentração' : '');
         const go = (slotLv) => {
           castSlot = slotLv || 0;
+          castEn = p.en || ''; castCirc = slotLv || p.circ || 0; castConj = castEn ? novoConj() : '';
           if (p.forma) { castSpell = p.nome; beginArea({ ...p, cor: p.cor || 0xffe9a0 }); return; }
+          if (!areaFrom) { castSpell = p.nome; alvoForaDeCombate(p); return; }
           closeArea(); const f = areaFrom; areaFrom = null; castSpell = p.nome; openTargets(f.slot, f.a);
         };
         const b = opt(p.forma ? SHAPES[p.forma].icone : '◇', p.nome, livre ? desc : 'SEM ESPAÇOS DE MAGIA · ' + desc, () => {
@@ -992,8 +1025,54 @@ function openArea(from) {
     const g1 = sec(book ? 'OUTRAS MAGIAS PRONTAS' : 'MAGIAS PRONTAS');
     for (const p of PRESETS) g1.appendChild(opt(SHAPES[p.forma].icone, p.nome, fmtArea(p), () => { castSpell = p.nome; castSlot = 0; beginArea(p); }));
   }
+  // Ghult'ok fora de combate: a Fúria (em combate ela é a ação bônus do menu de ações)
+  if (!areaFrom && !POSSESS && myData() && myData().hero === 'Ghultok') {
+    const gf = sec('FÚRIA');
+    gf.appendChild(opt('✊', 'Fúria', 'Bate no peito, finca os pés e urra', () => {
+      closeArea(); session.send({ t: 'magia', conj: novoConj(), en: 'Rage', circ: 0 }); toast('Fúria!', 'vez');
+    }));
+  }
   const g2 = sec(fx ? 'ITEM MÁGICO OU OUTRA FONTE' : 'OUTRA MAGIA');
   g2.appendChild(opt('✎', 'Escolher forma e tamanho', 'Esfera, cone, cubo, cilindro, linha ou emanação', () => openCustom()));
+}
+// fora de combate, magia sem área (1.4): lista quem está ao alcance (você, os outros jogadores e as criaturas
+// visíveis), do mais perto ao mais longe. Gasta o espaço como a área fora de combate. O efeito é só visual: o app
+// não rola dados nem diz se funcionou.
+function alvoForaDeCombate(p) {
+  const body = areaPanel(`${p.nome.toUpperCase()} ▸ ALVO`);
+  const alc = p.pessoal ? 0 : p.toque || !p.alvo ? 1.5 : p.alvo;
+  const g = document.createElement('div'); g.className = 'ae-lista'; body.appendChild(g);
+  const quem = [];
+  quem.push({ key: myKey(), nome: 'Você', d: 0 });
+  if (!p.pessoal) {
+    for (const x of session.players.values()) {
+      if (x.data.id === session.myId || !x.holder) continue;
+      quem.push({ key: 'p' + x.data.id, nome: x.data.name || x.data.hero, d: Math.hypot(x.holder.position.x - pos.x, x.holder.position.z - pos.z) / M2U });
+    }
+    for (const e of session.ents.values()) {
+      if (!e.holder || !e.holder.visible || (e.data.kind !== 'monster' && e.data.kind !== 'npc')) continue;
+      quem.push({ key: 'm' + e.data.id, nome: e.data.name || e.data.model, d: Math.hypot(e.holder.position.x - pos.x, e.holder.position.z - pos.z) / M2U });
+    }
+  }
+  quem.sort((a, b) => a.d - b.d);
+  let n = 0;
+  for (const q of quem) {
+    const longe = q.d > alc + 0.8;
+    if (longe && q.d > alc * 3 + 10) continue;
+    const b = document.createElement('button'); b.className = 'ae-op unico' + (longe ? ' sem-espaco' : '');
+    b.innerHTML = '<i></i><span><b></b><small></small></span>';
+    b.querySelector('i').textContent = q.key === myKey() ? '◉' : '◇'; b.querySelector('b').textContent = q.nome;
+    b.querySelector('small').textContent = q.key === myKey() ? 'em você' : `${fmtM(Math.round(q.d * 2) / 2)}` + (longe ? ` · fora do alcance (${m2txt(alc)})` : '');
+    b.onclick = () => {
+      if (longe) { toast(`${q.nome} está fora do alcance (${m2txt(alc)}).`, 'neg'); return; }
+      closeArea();
+      session.send({ t: 'magia', alvo: q.key, conj: castConj || novoConj(), en: castEn, circ: castCirc });
+      if (castSlot) ficha.gastar(castSlot);
+      castSpell = ''; castSlot = 0; limpaMagia();
+    };
+    g.appendChild(b); n++;
+  }
+  if (!n) body.appendChild(Object.assign(document.createElement('p'), { className: 'ae-aviso', textContent: 'Ninguém ao alcance.' }));
 }
 // magia de 1º círculo ou mais: escolhe o espaço (o menor livre já vem marcado; maior = mais dano ou cura)
 function pickSlot(p, fx, go) {
@@ -1325,6 +1404,10 @@ function frame() {
     if (selfChar) {
       const d = myData();
       const c = selfForm ? selfForm.update(dt, !!(d && d.rev) && inAir()) : selfChar;
+      if (c.mover && dt > 0) {   // velocidade real (para o passo não escorregar)
+        const vx = pos.x - (selfPassoX ?? pos.x), vz = pos.z - (selfPassoZ ?? pos.z);
+        selfPassoX = pos.x; selfPassoZ = pos.z; c.mover(Math.hypot(vx, vz) / dt, dt);
+      }
       c.play(animFor(c, inAir(), moving && len > 0.08, swim && !inAir())); c.mixer.update(dt * (selfForm ? selfForm.timeScale : 1));
     }
     updateAirMark(selfAir, scene, pos.x, pos.z, posY, false, SIZE, standY);
@@ -1360,6 +1443,13 @@ function frame() {
     }
     if (POSSESS) { const e = session.ents.get(POSSESS); if (e) { e.hidden = true; e.holder.position.set(pos.x, posY, pos.z); } }
     session.update(dt, pos);
+    if (magias.session !== session) magias.session = session;
+    // gestos das magias: cada herói recebe os dele (o próprio e os dos outros jogadores)
+    const meuHeroi = !POSSESS && (myData() || {}).hero; if (meuHeroi && selfChar) magias.prepararPersonagem(meuHeroi, selfChar);
+    for (const pl of session.players.values()) if (pl.char && pl.data) magias.prepararPersonagem(pl.data.hero, pl.char);
+    if (selfForm && selfForm.wings) magias.prepararPersonagem('Kaira_Asas', selfForm.wings);   // gestos com asas (1.5)
+    for (const pl of session.players.values()) if (pl.form && pl.form.wings) magias.prepararPersonagem('Kaira_Asas', pl.form.wings);
+    magias.update(dt);
     tickLuzes(performance.now() / 1000);
     atualizaLuz(dt);
     updateCombatHUD(dt, performance.now() / 1000);
@@ -1370,9 +1460,13 @@ function frame() {
   // com o mapa do mundo ou uma imagem cobrindo a tela, a cena 3D não precisa ser desenhada (poupa a bateria)
   if (!document.body.classList.contains('mesa-cobre')) {
     const hora = horaAtual();
+    const tremor = magias.tremorCamera(dt); if (tremor) camera.position.add(tremor);   // tremor da magia: só a câmera, só neste quadro
     if (session && session.world) night.render(scene, camera, hora, lightmap, { amb: Math.max(0.022, session.world.luar || 0), ceu: !!session.world.ceuAberto, dv: hora === 'noite' && visaoNoEscuro() > 0 });
     else renderer.render(scene, camera);
+    magias.desenhar(camera);   // efeitos depois da noite: a luz da magia não escurece, e a profundidade da cena os esconde atrás das paredes
+    if (tremor) camera.position.sub(tremor);
   }
+  medidor.quadro(dt);
 }
 frame();
-window.__dbg = { gl: renderer, area: areaTool, regua, ficha, mundo, imagem, lightmap, night, openArea, form: () => selfForm, posY: () => posY, flySpeed: () => flySpeed(), pos, setYaw: (v) => { yaw = v; }, setPitch: (v) => { pitch = v; }, turnUsed: () => turnUsed, view, cam: camera, self: selfHolder, torch, scene, hemi, size: () => SIZE, biome: () => lastBiome };
+window.__dbg = { char: () => selfForm ? selfForm.char || selfChar : selfChar, gl: renderer, area: areaTool, regua, ficha, mundo, imagem, lightmap, night, openArea, form: () => selfForm, posY: () => posY, flySpeed: () => flySpeed(), pos, setYaw: (v) => { yaw = v; }, setPitch: (v) => { pitch = v; }, turnUsed: () => turnUsed, view, cam: camera, self: selfHolder, torch, scene, hemi, size: () => SIZE, biome: () => lastBiome };

@@ -374,12 +374,15 @@ export class NightPass {
         tColor: { value: this.rt.texture }, tDepth: { value: this.rt.depthTexture }, tLuz: { value: null }, tDV: { value: null },
         uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
         uMapa: { value: new THREE.Vector4(0, 0, 1, 1) }, uHora: { value: 0 }, uAmb: { value: 0.025 }, uDV: { value: 0 }, uCeu: { value: 0 }, uT: luzTempo,
+        // luz de uma magia (v. magias-fx.js): posição e raio, cor já multiplicada pela força (0 = apagada)
+        uMagiaP: { value: new THREE.Vector4(0, 0, 0, 1) }, uMagiaC: { value: new THREE.Vector3() },
       },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `
         uniform sampler2D tColor, tDepth, tLuz, tDV;
         uniform mat4 uInvProj, uCamWorld; uniform vec3 uCam; uniform vec4 uMapa;
         uniform float uHora, uAmb, uDV, uCeu, uT;
+        uniform vec4 uMagiaP; uniform vec3 uMagiaC;
         varying vec2 vUv;
         vec3 sat(vec3 c, float s){ float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); return mix(vec3(l), c, s); }
         void main(){
@@ -396,6 +399,8 @@ export class NightPass {
             vec2 uv = (sxz - uMapa.xy) / uMapa.zw;
             bool fora = d >= 0.99999 || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0;
             vec3 luz = fora ? vec3(0.0) : texture2D(tLuz, uv).rgb;
+            // a luz da magia também acende o escuro (sem passar pelo mapa de luz)
+            if (uMagiaC.r + uMagiaC.g + uMagiaC.b > 0.001 && d < 0.99999) { float q = smoothstep(0.0, 1.0, 1.0 - clamp(distance(wp, uMagiaP.xyz) / uMagiaP.w, 0.0, 1.0)); luz = max(luz, uMagiaC * q * q * q); }   // QA 1: q² cortava num disco de borda dura
             float dv = (fora || uDV < 0.5) ? 0.0 : texture2D(tDV, uv).r;
             float lvl = max(luz.r, max(luz.g, luz.b));
             vec3 tint = lvl > 0.001 ? luz / lvl : vec3(1.0);
@@ -422,15 +427,19 @@ export class NightPass {
             col = sat(col, 1.18) * 1.03;
           }
           gl_FragColor = vec4(col, 1.0);
+          // a profundidade da cena vai para a tela: os efeitos das magias, desenhados depois, ficam atrás das paredes
+          gl_FragDepth = d;
           #include <colorspace_fragment>
         }`,
-      depthTest: false, depthWrite: false,
+      depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true,
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad); this.cam = new THREE.Camera();
   }
   setSize(w, h) { this.rt.setSize(w, h); }
   // hora: 'manha' | 'tarde' | 'noite'; lm: LightMap; opts: { amb, dv }
+  /** luz da magia: p (Vector3), raio, cor (Color) × força; força 0 apaga */
+  luzMagia(p, raio, cor, forca) { const u = this.mat.uniforms; if (!forca) { u.uMagiaC.value.set(0, 0, 0); return; } u.uMagiaP.value.set(p.x, p.y, p.z, raio); u.uMagiaC.value.set(cor.r * forca, cor.g * forca, cor.b * forca); }
   render(scene, camera, hora, lm, { amb = 0.025, dv = false, ceu = false } = {}) {
     const r = this.renderer, s = r.getDrawingBufferSize(new THREE.Vector2());
     if (this.rt.width !== s.x || this.rt.height !== s.y) this.rt.setSize(s.x, s.y);

@@ -1,0 +1,80 @@
+{
+ "poco-da-lua_manha": {
+  "download_MB": 15.4,
+  "render_ms_mediana": 3.5,
+  "render_ms_p95": 6.4,
+  "pior_ms": 6.4,
+  "desenhos_quadro": 348,
+  "triangulos_quadro": 418759,
+  "heap_MB": 60,
+  "erros": []
+ },
+ "poco-da-lua_noite": {
+  "download_MB": 15.5,
+  "render_ms_mediana": 4.1,
+  "render_ms_p95": 7.9,
+  "pior_ms": 7.9,
+  "desenhos_quadro": 350,
+  "triangulos_quadro": 431210,
+  "heap_MB": 37,
+  "erros": []
+ },
+ "navio_manha": {
+  "download_MB": 28.8,
+  "render_ms_mediana": 4,
+  "render_ms_p95": 6.5,
+  "pior_ms": 6.5,
+  "desenhos_quadro": 304,
+  "triangulos_quadro": 562224,
+  "heap_MB": 70,
+  "erros": []
+ },
+ "navio_noite": {
+  "download_MB": 29.1,
+  "render_ms_mediana": 5.2,
+  "render_ms_p95": 8.5,
+  "pior_ms": 8.5,
+  "desenhos_quadro": 306,
+  "triangulos_quadro": 574674,
+  "heap_MB": 63,
+  "erros": []
+ },
+ "clipes_Kaira": [
+  "idle",
+  "walk",
+  "run",
+  "cast",
+  "hit",
+  "death",
+  "swim",
+  "swim_idle"
+ ],
+ "clipes_Kaira_Asas": [
+  "revelar",
+  "fly_idle",
+  "fly",
+  "recolher"
+ ],
+ "clipes_Guy": [
+  "idle",
+  "walk",
+  "run",
+  "cast",
+  "attack",
+  "hit",
+  "death",
+  "swim",
+  "swim_idle"
+ ],
+ "clipes_Ghultok": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "cast",
+  "hit",
+  "death",
+  "swim",
+  "swim_idle"
+ ]
+}

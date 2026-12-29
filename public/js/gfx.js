@@ -58,6 +58,35 @@ export function addRimSpec(mat, { rim = 0, spec = 0, specSize = 0.9, rimColor = 
   return mat;
 }
 
+// Máscara de material dos heróis (passo 1.3 das magias): R = pele, G = aspereza, B = metal, gravada no GLB como
+// metallicRoughnessTexture e lida só nos materiais com a propriedade extra "mascara". Metal ganha um brilho curto e
+// forte, cabelo um brilho largo e fraco, pele um calor leve na borda. O resto do jogo não passa por aqui.
+export function addMascara(mat, tex) {
+  if (!tex || !mat.map) return mat;
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (shader, r) => {
+    prev && prev(shader, r);
+    shader.uniforms.uMascara = { value: tex };
+    shader.fragmentShader = 'uniform sampler2D uMascara;\n' +
+      shader.fragmentShader.replace('#include <opaque_fragment>', `
+        {
+          vec4 mk = texture2D(uMascara, vMapUv);
+          float metal = mk.b, pele = mk.r * (1.0 - metal), cab = smoothstep(0.55, 0.4, mk.g) * (1.0 - metal);
+          vec3 Vm = normalize(vViewPosition);
+          float ndvm = clamp(dot(normal, Vm), 0.0, 1.0);
+          outgoingLight += vec3(1.0, 0.55, 0.42) * pele * pow(1.0 - ndvm, 3.0) * 0.14 * (0.4 + diffuseColor.rgb);
+          #if NUM_DIR_LIGHTS > 0
+            vec3 Lm = directionalLights[0].direction;
+            float hm = clamp(dot(normal, normalize(Lm + Vm)), 0.0, 1.0);
+            outgoingLight += directionalLights[0].color * (smoothstep(0.93, 0.95, hm) * metal * 0.9 + smoothstep(0.86, 0.92, hm) * cab * 0.12) * (0.45 + diffuseColor.rgb);
+          #endif
+        }
+        #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '-mascara';
+  return mat;
+}
+
 export const wind = { value: 0 }; // tempo compartilhado; quem desenha a cena avança
 // Faz o material balançar com o vento: quanto mais alto o vértice, mais ele se move.
 export function windify(mat, factor) {

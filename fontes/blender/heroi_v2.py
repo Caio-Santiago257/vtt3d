@@ -209,12 +209,39 @@ def gravar(arm, nome, fn, quadros, loop=True):
     return act
 
 
+def medir_passo(arm, nome):
+    """velocidade (m/s) do pé de apoio no clipe de andar/correr: é a velocidade em que o corpo tem de andar para o pé
+    não escorregar. O jogo lê isto (extras do esqueleto, 'passo') e escolhe o clipe e o ritmo pela velocidade real."""
+    act = bpy.data.actions.get(nome)
+    if not act or not arm.animation_data: return None
+    ad = arm.animation_data; mudos = [t.mute for t in ad.nla_tracks]
+    for t in ad.nla_tracks: t.mute = True
+    ad.action = act
+    sc = bpy.context.scene; fps = sc.render.fps; f0, f1 = (int(x) for x in act.frame_range)
+    pos = {s: [] for s in ('Left', 'Right')}
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        for s in pos: pos[s].append(np.array((arm.matrix_world @ arm.pose.bones[s + 'ToeBase'].head)[:]))
+    vs = []
+    for s, A in pos.items():
+        A = np.array(A); zmin = A[:, 2].min()
+        for i in range(1, len(A)):
+            if A[i, 2] < zmin + 0.015 and A[i - 1, 2] < zmin + 0.015: vs.append(np.linalg.norm((A[i] - A[i - 1])[:2]) * fps)
+    ad.action = None
+    for t, m in zip(ad.nla_tracks, mudos): t.mute = m
+    sc.frame_set(1)
+    return round(float(np.median(vs)), 3) if vs else None
+
+
 def exportar(obj, arm, glb, blend):
+    passo = {n: medir_passo(arm, n) for n in ('walk', 'run')}
+    passo = {k: v for k, v in passo.items() if v}
+    if passo: arm['passo'] = passo; print('passo (m/s do pé de apoio):', passo)
     for o in bpy.context.scene.objects: o.select_set(o in (obj, arm))
     bpy.ops.export_scene.gltf(
         filepath=glb, export_format='GLB', use_selection=True,
         export_extras=True, export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
-        export_skins=True, export_def_bones=False, export_image_format='JPEG', export_jpeg_quality=88)
+        export_skins=True, export_def_bones=False, export_tangents=any(m and m.get('mascara') for m in obj.data.materials), export_image_format='JPEG', export_jpeg_quality=88)
     bpy.ops.wm.save_as_mainfile(filepath=blend)
 
 

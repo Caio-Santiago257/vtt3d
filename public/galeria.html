@@ -26,10 +26,15 @@
   #g-rotulos span { flex: 1; text-align: center; font: 15px 'Anton', sans-serif; letter-spacing: .08em; color: #fff; text-shadow: 1px 1px 0 #000, 0 0 6px rgba(0,0,0,.7); }
   #g-titulo { position: fixed; left: 256px; top: 52px; z-index: 4; font: 30px 'Anton', sans-serif; letter-spacing: .04em; color: #ffdf9e; text-shadow: 2px 2px 0 #000; pointer-events: none; }
   #g-titulo small { display: block; font: 600 13px system-ui, sans-serif; letter-spacing: 0; color: #cfcbc2; }
+  .g-abas { display: flex; gap: 6px; margin: 0 0 8px; } .g-abas a { flex: 1; text-align: center; padding: 5px; border: 1px solid #34343f; border-radius: 7px; color: #cfcbc2; text-decoration: none; font: 13px 'Anton', sans-serif; letter-spacing: .08em; }
+  body:not(.aba-magias) .g-abas a:first-child, body.aba-magias .g-abas a:last-child { border-color: #e0a84a; color: #ffdf9e; background: #33290f; }
+  body.aba-magias #g-barra > :not(.gm) { display: none; } body.aba-magias #g-rotulos { display: none; }
+  #gm-lista button .nv { float: right; font-size: 10px; color: #807c74; } #gm-lista button .nv.A { color: #ffb04a; }
+  #gm-fps { font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body class="galeria">
-<aside id="g-lista"><h1>GALERIA</h1></aside>
+<aside id="g-lista"><h1>GALERIA</h1><nav class="g-abas"><a href="/galeria.html">MODELOS</a><a href="/galeria.html?aba=magias">MAGIAS</a></nav></aside>
 <canvas id="c"></canvas>
 <div id="g-barra">
   <button id="g-modo">Turnaround</button>
@@ -42,6 +47,11 @@
 <div id="g-titulo"></div>
 <div id="g-rotulos" hidden><span>FRENTE</span><span>3/4 FRENTE</span><span>LATERAL</span><span>3/4 COSTAS</span><span>COSTAS</span></div>
 <div id="g-info"></div>
-<script type="module" src="/js/galeria.js"></script>
+<script type="module">
+  // aba: modelos (padrão) ou magias (?aba=magias): cada uma é um módulo próprio
+  const magias = new URLSearchParams(location.search).get('aba') === 'magias';
+  document.body.classList.toggle('aba-magias', magias);
+  import(magias ? '/js/galeria-magias.js' : '/js/galeria.js');
+</script>
 </body>
 </html>

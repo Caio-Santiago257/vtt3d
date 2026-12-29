@@ -658,7 +658,76 @@ setInterval(() => {
   }
   if (mudou) sendFolego();
 }, 1000);
-const sendAoes = () => broadcast({ t: 'aoes', list: aoes });
+const sendAoes = () => { broadcast({ t: 'aoes', list: aoes }); fimDasMagias(); };
+// QA 1: a magia que dura acaba nas telas quando a área some (antes só quem entrava depois deixava de ver) ou quando
+// passa o tempo dela (Fúria: 10 minutos; uma Fúria nova do mesmo bárbaro troca a anterior)
+const DURA_SEM_AREA = { Rage: 600 };
+function fimDasMagias() {
+  if (typeof magiasVivas === 'undefined') return;
+  const agora = Date.now();
+  const fica = magiasVivas.filter((g) => (g.area ? aoes.some((a) => a.id === g.area.id) : agora < g.ate));
+  for (const g of magiasVivas) if (!fica.includes(g)) broadcast({ t: 'magia_fim', id: g.id });
+  magiasVivas = fica;
+}
+setInterval(fimDasMagias, 5000);
+
+// ---------------------------------------------------------------- magia_fx (fase 1 das magias animadas)
+// Uma conjuração = uma mensagem para todas as telas, montada só com o que o servidor já aceitou (act e aoe).
+// O cliente manda junto do act e do aoe um id de conjuração (conj) e o "en" da magia; o servidor confere se a magia
+// é do personagem, espera ~90 ms para juntar as duas partes e manda magia_fx com origem, alvos, área, tipo, semente e
+// instante. O efeito nunca decide regra: se a tela não tiver o efeito, a magia vale do mesmo jeito.
+const MAGIAS_DE = (() => {
+  const de = {};
+  try {
+    const area = fs.readFileSync(path.join(__dirname, 'public', 'js', 'area.js'), 'utf8');
+    const i = area.indexOf('GRIMORIO_FEITICEIRO = ['), j = area.indexOf('\n];', i);
+    de.Kaira = new Set([...area.slice(i, j).matchAll(/F\(\d+, '[^']*', (?:'([^']*)'|"([^"]*)")/g)].map((x) => x[1] || x[2]));
+    const dd = fs.readFileSync(path.join(__dirname, 'public', 'js', 'dnd-dados.js'), 'utf8');
+    de.Guy = new Set(JSON.parse(dd.match(/MAGIAS_CLERIGO = (\[.*?\]);\n/s)[1]).map((x) => x.en));
+  } catch (e) { console.error('magias: não li os grimórios', e.message); }
+  de.Ghultok = new Set(['Rage']);   // Fúria: não é magia, mas tem gesto e efeito próprios
+  return de;
+})();
+const TIPOS_DANO = new Set(['acido', 'frio', 'fogo', 'eletrico', 'trovao', 'veneno', 'psiquico', 'necrotico', 'radiante', 'energia']);
+const conjs = new Map();          // conj -> rascunho enquanto as partes chegam
+let magiasVivas = [];             // magia_fx que duram (com área que ainda existe): quem entra no meio recebe
+let nextMagia = 1;
+function magiaParte(me, m, parte) {
+  if (!me || !m || typeof m.conj !== 'string' || !/^[a-z0-9]{4,24}$/i.test(m.conj)) return;
+  const en = String(m.en || '').slice(0, 60), lista = MAGIAS_DE[me.hero];
+  if (!lista || !lista.has(en)) return;
+  let r = conjs.get(m.conj);
+  if (!r) {
+    r = { id: nextMagia++, conj: m.conj, por: { key: 'p' + me.id, id: me.id, hero: me.hero, nome: me.name }, en,
+      circ: Math.max(0, Math.min(9, Math.round(Number(m.circ) || 0))), tipo: TIPOS_DANO.has(m.tipo) ? m.tipo : '',
+      origem: { x: me.x, y: (me.fy || 0) + (me.y || 0), z: me.z }, alvos: [], area: null, seed: (Math.random() * 2 ** 31) | 0 };
+    conjs.set(m.conj, r);
+    r.timer = setTimeout(() => emitirMagia(r), 90);
+  }
+  if (parte.alvo && !r.alvos.some((a) => a.key === parte.alvo.key)) r.alvos.push(parte.alvo);
+  if (parte.area) r.area = parte.area;
+}
+function emitirMagia(r) {
+  conjs.delete(r.conj);
+  const msg = { t: 'magia_fx', id: r.id, por: r.por, en: r.en, circ: r.circ, tipo: r.tipo, origem: r.origem, alvos: r.alvos,
+    area: r.area ? { id: r.area.id, forma: r.area.forma, tam: r.area.tam, larg: r.area.larg, cx: r.area.cx, cz: r.area.cz, ox: r.area.ox, oz: r.area.oz, vx: r.area.vx, vz: r.area.vz, y: r.area.y, dir: r.area.dir, half: r.area.half, dono: r.area.dono, cor: r.area.cor } : null,
+    seed: r.seed, t0: Date.now() };
+  if (!msg.area && DURA_SEM_AREA[msg.en]) msg.ate = msg.t0 + DURA_SEM_AREA[msg.en] * 1000;   // antes do envio: todas as telas contam o mesmo tempo
+  broadcast(msg);
+  if (msg.area) { magiasVivas.push(msg); if (magiasVivas.length > 16) magiasVivas.shift(); }
+  else if (DURA_SEM_AREA[msg.en]) {
+    for (const g of magiasVivas) if (!g.area && g.en === msg.en && g.por.key === msg.por.key) g.ate = 0;   // a nova troca a anterior
+    magiasVivas.push(msg); fimDasMagias();
+  }
+}
+// as que duram ficam enquanto a área existir
+const magiasAtivas = () => (magiasVivas = magiasVivas.filter((g) => (g.area ? aoes.some((a) => a.id === g.area.id) : Date.now() < g.ate)));
+// alvo de um act: a posição do participante agora
+function alvoDe(it) {
+  if (!it) return null;
+  if (it.kind === 'player') { const p = playerById(it.ref); return p ? { key: 'p' + p.id, x: p.x, y: (p.fy || 0) + (p.y || 0), z: p.z } : null; }
+  const e = ents.find((x) => x.id === it.ref); return e ? { key: 'm' + e.id, x: e.x, y: (e.fy || 0) + (e.y || 0), z: e.z } : null;
+}
 // a aura (emanação com fx 'aura') anda junto com a criatura
 function seguirAura(e) {
   if (!e) return;
@@ -1171,6 +1240,12 @@ function handleAct(it, m, ws) {
   }
   if (id === 'revelacao') setRevelacao(playerById(it.ref), true, true);
   const entry = { cid: it.cid, who: it.name, slot, id, target: noNavio ? 'o navio' : target ? target.name : '', tcid: target ? target.cid : 0, spell: m.spell ? String(m.spell).slice(0, 40) : '' };
+  // magia com efeito próprio (magia_fx): as telas não tocam o 'cast' genérico
+  if (m.conj && it.kind === 'player') { const p = playerById(it.ref); if (p && MAGIAS_DE[p.hero] && MAGIAS_DE[p.hero].has(String(m.en || ''))) entry.fx = 1; }
+  // só para a animação (1.3 das magias): número do golpe deste combatente (os heróis alternam os clipes de ataque) e se
+  // ele declarou Fúria neste combate (o Ghult'ok usa o golpe em fúria). Não muda nenhuma regra.
+  if (id === 'attack' || id === 'offhand' || id === 'opportunity') { it.golpes = (it.golpes || 0) + 1; entry.golpe = it.golpes; if (it.furia) entry.furia = 1; }
+  if (id === 'class' && String(m.en || '') === 'Rage') it.furia = 1;
   if (noNavio) broadcastGM({ t: 'navio_ataque', who: it.name, acao: entry.spell || id });
   if (c && c.lend && isTurn && slot !== 'reaction') { entry.lendaria = true; if (!entry.spell) entry.spell = c.lendNome; }
   if (id === 'luna') invocarLuna(playerById(it.ref), extra.x, extra.z);
@@ -1199,6 +1274,7 @@ function handleAct(it, m, ws) {
   addLog(entry);
   broadcast({ t: 'clog', ...entry });
   sendCombat();
+  return true;
 }
 
 // Movimento de quem está em combate: só no próprio turno e até o limite de deslocamento.
@@ -1268,7 +1344,7 @@ wss.on('connection', (ws) => {
         for (const it of combat.list) if (it.kind === 'player' && it.ref === me.id) { it.name = me.name; it.model = me.hero; }
         players.set(ws, me);
       }
-      send(ws, { t: 'init', id: me ? me.id : 0, me, version: map.version, ents, doors, frozen, players: playerList(), aoes, agora: Date.now() });
+      send(ws, { t: 'init', id: me ? me.id : 0, me, version: map.version, ents, doors, frozen, players: playerList(), aoes, magias: magiasAtivas(), agora: Date.now() });
       send(ws, combatView(ws.role === 'gm'));
       send(ws, { t: 'fichas', fichas });
       send(ws, { t: 'folego', f: folego });
@@ -1319,6 +1395,7 @@ wss.on('connection', (ws) => {
         if (area.fx === 'aura') { area.fixa = true; area.ateTurno = area.dono; aoes = aoes.filter((x) => !(x.fx === 'aura' && x.dono === area.dono)); }
         aoes.push(area); if (aoes.length > 12) aoes.shift();
         sendAoes();
+        if (me && m.conj) magiaParte(me, m, { area });
         break;
       }
       case 'revelacao': {
@@ -1415,10 +1492,22 @@ wss.on('connection', (ws) => {
       case 'act': {
         // o mestre age por um monstro (visão do monstro): "as" é o participante do combate
         const it = me ? itemOfPlayer(me) : ws.role === 'comp' ? itemOfEnt(ws.comp) : ws.role === 'gm' ? combat.list.find((x) => x.cid === m.as && x.kind === 'monster') : null;
-        handleAct(it, m, ws);
+        if (handleAct(it, m, ws) && me && m.conj) magiaParte(me, m, { alvo: alvoDe(combat.list.find((x) => x.cid === m.target)) });
         break;
       }
       case 'canhao': canhaoMsg(ws, m); break;
+      case 'magia': {   // conjuração fora de combate sem área (em combate, a ação passa por act)
+        if (!me || (combat.active && combat.list.some((x) => x.kind === 'player' && x.ref === me.id))) break;
+        let alvo = null;
+        if (typeof m.alvo === 'string' && /^[pm]\d+$/.test(m.alvo)) {
+          const id = Number(m.alvo.slice(1));
+          if (m.alvo[0] === 'p') { const p = playerById(id); if (p) alvo = { key: 'p' + p.id, x: p.x, y: (p.fy || 0) + (p.y || 0), z: p.z }; }
+          else { const e = ents.find((x) => x.id === id); if (e) alvo = { key: 'm' + e.id, x: e.x, y: (e.fy || 0) + (e.y || 0), z: e.z }; }
+          if (alvo && Math.hypot(alvo.x - me.x, alvo.z - me.z) > 200) alvo = null;   // 150 m + folga
+        }
+        magiaParte(me, m, { alvo });
+        break;
+      }
       case 'passagem': passagemMsg(ws, m); break;
       case 'end_turn': {
         const cur = curItem();
