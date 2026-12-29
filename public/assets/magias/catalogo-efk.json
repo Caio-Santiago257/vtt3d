@@ -1,0 +1,1027 @@
+{
+ "Fireball": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "fogo_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_fogo",
+     "esc": 0.11
+    }
+   ],
+   "tam": 1
+  },
+  "projetil": {
+   "efeito": "efk_projetil",
+   "reserva": "fogo_bola",
+   "arco": 1.1,
+   "lista": [
+    {
+     "f": "pierre/bola_fogo",
+     "esc": 0.4,
+     "luz": {
+      "cor": "#ff8a3c",
+      "forca": 22,
+      "raio": 7
+     }
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "reserva": "fogo_explosao",
+   "escalaPeloRaio": true,
+   "lista": [
+    {
+     "f": "pierre/explosao_fogo",
+     "fLeve": "pierre/explosao_leve_fogo",
+     "escR": 0.07,
+     "y": 1.2,
+     "luz": {
+      "cor": "#ff8a3c",
+      "forca": 140,
+      "raio": 20,
+      "dur": 1
+     }
+    },
+    {
+     "f": "tktk/golpe_fogo",
+     "escR": 0.1,
+     "y": 2,
+     "vel": 1.25
+    }
+   ]
+  }
+ },
+ "Cure Wounds": {
+  "impacto": {
+   "efeito": "efk_impacto",
+   "reserva": "cura_luz",
+   "porAlvo": true,
+   "lista": [
+    {
+     "f": "tktk/pilar_luz_ja",
+     "esc": 0.5,
+     "vel": 1.2,
+     "luz": {
+      "cor": "#ffd78a",
+      "forca": 14,
+      "raio": 6,
+      "dur": 2.4
+     }
+    },
+    {
+     "f": "nextsoft/cura_circulo_branco",
+     "esc": 0.3,
+     "vel": 1.6,
+     "cor": [
+      255,
+      214,
+      120,
+      255
+     ]
+    }
+   ]
+  }
+ },
+ "Rage": {
+  "permanece": {
+   "efeito": "efk_permanece",
+   "reserva": "furia_aura",
+   "dur": 600,
+   "alt": 2.9,
+   "lista": [
+    {
+     "f": "v16/aura_furia",
+     "esc": 0.9,
+     "repete": 2.1,
+     "cor": [
+      255,
+      150,
+      110,
+      170
+     ],
+     "luz": {
+      "cor": "#ff3a1a",
+      "forca": 1.2,
+      "raio": 3,
+      "fixa": true
+     }
+    }
+   ]
+  }
+ },
+ "Ray of Frost": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_gelo",
+     "esc": 0.07
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "basico/feixe_gelo",
+     "esc": 0.16,
+     "em": "mao",
+     "eixo": "alvo",
+     "frente": "z",
+     "comp": 20,
+     "vel": 1.4
+    },
+    {
+     "f": "tktk/golpe_gelo",
+     "esc": 0.18,
+     "y": 1.3,
+     "vel": 1.5,
+     "t": 0.12,
+     "luz": {
+      "cor": "#8fdcff",
+      "forca": 26,
+      "raio": 6,
+      "dur": 0.6
+     }
+    },
+    {
+     "f": "pierre/explosao_gelo",
+     "fLeve": "pierre/explosao_leve_gelo",
+     "esc": 0.075,
+     "y": 1.2,
+     "t": 0.15
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Burning Hands": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_fogo",
+     "esc": 0.1
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "nextsoft/jato_loop_fogo",
+     "esc": 0.85,
+     "em": "mao",
+     "eixo": "dir",
+     "frente": "x",
+     "leque": {
+      "n": 3,
+      "graus": 40
+     },
+     "fim": 0.5,
+     "luz": {
+      "cor": "#ff8a3a",
+      "forca": 40,
+      "raio": 8,
+      "dur": 1.1
+     }
+    },
+    {
+     "f": "pierre/explosao_leve_fogo",
+     "esc": 0.05,
+     "t": 0.05,
+     "frenteU": 1.6,
+     "em": "mao",
+     "vel": 1.7
+    },
+    {
+     "f": "pierre/explosao_leve_fogo",
+     "esc": 0.075,
+     "t": 0.1,
+     "frenteU": 2.8,
+     "em": "mao",
+     "vel": 1.7
+    },
+    {
+     "f": "pierre/explosao_leve_fogo",
+     "esc": 0.1,
+     "t": 0.17,
+     "frenteU": 4.1,
+     "em": "mao",
+     "vel": 1.7
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Dragon's Breath": {
+  "porTipo": {
+   "fogo": "fogo",
+   "frio": "gelo",
+   "acido": "acido",
+   "eletrico": "raio",
+   "veneno": "veneno"
+  },
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_fogo",
+     "esc": 0.08
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "nextsoft/jato_loop_fogo",
+     "esc": 0.85,
+     "em": "mao",
+     "eixo": "dir",
+     "frente": "x",
+     "leque": {
+      "n": 4,
+      "graus": 42,
+      "dt": 0.16
+     },
+     "fim": 0.45,
+     "luz": {
+      "cor": "#ffb347",
+      "forca": 44,
+      "raio": 8,
+      "dur": 1.5
+     }
+    },
+    {
+     "f": "pierre/explosao_leve_fogo",
+     "esc": 0.05,
+     "t": 0.05,
+     "frenteU": 1.8,
+     "em": "mao",
+     "vel": 1.7
+    },
+    {
+     "f": "pierre/explosao_leve_fogo",
+     "esc": 0.075,
+     "t": 0.18,
+     "frenteU": 3,
+     "em": "mao",
+     "vel": 1.7
+    },
+    {
+     "f": "pierre/explosao_leve_fogo",
+     "esc": 0.1,
+     "t": 0.32,
+     "frenteU": 4.3,
+     "em": "mao",
+     "vel": 1.7
+    },
+    {
+     "f": "pierre/explosao_leve_fogo",
+     "esc": 0.11,
+     "t": 0.55,
+     "frenteU": 4.6,
+     "em": "mao",
+     "vel": 1.7
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Magic Missile": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_arcano",
+     "esc": 0.07
+    }
+   ],
+   "tam": 1
+  },
+  "projetil": {
+   "efeito": "efk_projetil",
+   "n": 3,
+   "dt": 0.16,
+   "arco": 1.6,
+   "dur": 0.55,
+   "lista": [
+    {
+     "f": "pierre/bola_arcano",
+     "esc": 0.2,
+     "luz": {
+      "cor": "#b58cff",
+      "forca": 14,
+      "raio": 5
+     }
+    }
+   ],
+   "cada": {
+    "f": "tktk/golpe_arcano",
+    "esc": 0.15,
+    "vel": 1.7
+   },
+   "reserva": "reserva_pulso",
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "pierre/explosao_arcano",
+     "fLeve": "pierre/explosao_leve_arcano",
+     "esc": 0.07,
+     "y": 1.2,
+     "t": 0.3,
+     "luz": {
+      "cor": "#b58cff",
+      "forca": 26,
+      "raio": 6,
+      "dur": 0.7
+     }
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Lightning Bolt": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "basico/relampago_carga",
+     "esc": 0.1,
+     "repete": 0.5
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "tktk/golpe_raio",
+     "esc": 0.16,
+     "y": 0,
+     "vel": 1.5,
+     "em": "mao",
+     "luz": {
+      "cor": "#7fd8ff",
+      "forca": 120,
+      "raio": 20,
+      "dur": 0.5
+     }
+    },
+    {
+     "f": "nextsoft/raio_linha",
+     "t": 0,
+     "esc": 0.8,
+     "em": "mao",
+     "eixo": "dir",
+     "frente": "y",
+     "comp": 30,
+     "compU": 20.5,
+     "frenteU": 10.2
+    },
+    {
+     "f": "nextsoft/raio_linha",
+     "t": 0.03,
+     "esc": 0.8,
+     "em": "mao",
+     "eixo": "dir",
+     "frente": "y",
+     "comp": 30,
+     "compU": 20.5,
+     "frenteU": 30.2
+    },
+    {
+     "f": "nextsoft/raio_linha",
+     "t": 0.14,
+     "esc": 0.4,
+     "em": "mao",
+     "eixo": "dir",
+     "frente": "y",
+     "comp": 30,
+     "compU": 20.5,
+     "frenteU": 10.2
+    },
+    {
+     "f": "nextsoft/raio_linha",
+     "t": 0.17,
+     "esc": 0.4,
+     "em": "mao",
+     "eixo": "dir",
+     "frente": "y",
+     "comp": 30,
+     "compU": 20.5,
+     "frenteU": 30.2
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Hypnotic Pattern": {
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "pierre/nevoa_rosa",
+     "escR": 0.085,
+     "y": 3.5,
+     "vel": 1,
+     "luz": {
+      "cor": "#ff9ae6",
+      "forca": 50,
+      "raio": 14,
+      "dur": 2.5
+     }
+    }
+   ],
+   "reserva": "reserva_pulso",
+   "escalaPeloRaio": true
+  },
+  "permanece": {
+   "efeito": "efk_permanece",
+   "segue": false,
+   "lista": [
+    {
+     "f": "andrew/galaxia",
+     "escR": 0.15,
+     "y": 3.2,
+     "repete": 3.2,
+     "cor": [
+      255,
+      150,
+      235,
+      255
+     ]
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Blink": {
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "pierre/nevoa_arcana",
+     "esc": 0.11,
+     "y": 1.2,
+     "vel": 1.6,
+     "luz": {
+      "cor": "#b58cff",
+      "forca": 40,
+      "raio": 7,
+      "dur": 0.9
+     },
+     "em": "origem"
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Dimension Door": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_arcano",
+     "esc": 0.08
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "basico/portal_arcano",
+     "esc": 0.42,
+     "em": "origem",
+     "eixo": "dir",
+     "frente": "z",
+     "fim": 1.6
+    },
+    {
+     "f": "basico/portal_arcano",
+     "t": 0.35,
+     "esc": 0.42,
+     "eixo": "dir",
+     "frente": "z",
+     "fim": 1.9,
+     "luz": {
+      "cor": "#b58cff",
+      "forca": 40,
+      "raio": 8,
+      "dur": 2
+     }
+    },
+    {
+     "f": "pierre/explosao_leve_arcano",
+     "t": 0.4,
+     "esc": 0.09,
+     "y": 1.4
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Ice Storm": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_gelo",
+     "esc": 0.12
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "escalaPeloRaio": true,
+   "lista": [
+    {
+     "f": "nextsoft/neve_chao",
+     "esc": 0.75,
+     "vel": 1.5,
+     "espalha": {
+      "n": 9,
+      "dt": 0.11,
+      "dentro": 0.75
+     }
+    },
+    {
+     "f": "pierre/explosao_gelo",
+     "fLeve": "pierre/explosao_leve_gelo",
+     "t": 0.75,
+     "escR": 0.052,
+     "y": 0.8,
+     "luz": {
+      "cor": "#bfe3ff",
+      "forca": 90,
+      "raio": 18,
+      "dur": 1.2
+     }
+    },
+    {
+     "f": "tktk/golpe_gelo",
+     "t": 0.6,
+     "esc": 0.3,
+     "y": 0.8,
+     "vel": 1.4,
+     "espalha": {
+      "n": 5,
+      "dt": 0.16,
+      "dentro": 0.7
+     }
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Wall of Fire": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_fogo",
+     "esc": 0.1
+    }
+   ],
+   "tam": 1
+  },
+  "permanece": {
+   "efeito": "efk_permanece",
+   "segue": false,
+   "lista": [
+    {
+     "f": "nextsoft/jato_loop_fogo",
+     "esc": 0.85,
+     "eixo": "cima",
+     "frente": "x",
+     "linha": {
+      "n": 17,
+      "comp": 24,
+      "dt": 0.05
+     },
+     "luz": {
+      "cor": "#ff8a3a",
+      "forca": 40,
+      "raio": 12,
+      "fixa": true
+     }
+    }
+   ],
+   "reserva": "reserva_pulso"
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "andrew/estouro_chao",
+     "esc": 0.35,
+     "linha": {
+      "n": 7,
+      "comp": 24,
+      "dt": 0.09
+     }
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Sacred Flame": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.07
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "porAlvo": true,
+   "lista": [
+    {
+     "f": "basico/feixe_radiante",
+     "esc": 0.22,
+     "y": 9,
+     "eixo": "baixo",
+     "frente": "z",
+     "comp": 20,
+     "compU": 9,
+     "vel": 1.4,
+     "luz": {
+      "cor": "#ffe9a0",
+      "forca": 46,
+      "raio": 8,
+      "dur": 0.9
+     }
+    },
+    {
+     "f": "pierre/explosao_radiante",
+     "fLeve": "pierre/explosao_leve_radiante",
+     "esc": 0.12,
+     "y": 0.9,
+     "t": 0.16
+    },
+    {
+     "f": "tktk/golpe_radiante",
+     "esc": 0.2,
+     "y": 1.3,
+     "vel": 1.5,
+     "t": 0.08
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Bless": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.06
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "porAlvo": true,
+   "lista": [
+    {
+     "f": "nextsoft/cura_circulo_branco",
+     "esc": 0.28,
+     "vel": 2,
+     "cor": [
+      255,
+      214,
+      120,
+      255
+     ],
+     "luz": {
+      "cor": "#ffe08a",
+      "forca": 18,
+      "raio": 6,
+      "dur": 1.6
+     }
+    },
+    {
+     "f": "nextsoft/forca_radiante",
+     "esc": 1,
+     "vel": 1.3
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Healing Word": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.05
+    }
+   ],
+   "tam": 1
+  },
+  "projetil": {
+   "efeito": "efk_projetil",
+   "arco": 0.5,
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.17,
+     "cor": [
+      190,
+      255,
+      150,
+      255
+     ],
+     "luz": {
+      "cor": "#8fffb0",
+      "forca": 10,
+      "raio": 4
+     }
+    }
+   ],
+   "reserva": "reserva_pulso",
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "porAlvo": true,
+   "lista": [
+    {
+     "f": "nextsoft/cura_circulo_verde",
+     "esc": 0.32,
+     "vel": 1.9,
+     "cor": [
+      120,
+      255,
+      140,
+      255
+     ],
+     "luz": {
+      "cor": "#8fffb0",
+      "forca": 16,
+      "raio": 6,
+      "dur": 1.6
+     }
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Guiding Bolt": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.09
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "basico/feixe_radiante",
+     "esc": 0.24,
+     "em": "mao",
+     "eixo": "alvo",
+     "frente": "z",
+     "comp": 20,
+     "vel": 1.3
+    },
+    {
+     "f": "pierre/bencao_luz",
+     "t": 0.05,
+     "esc": 0.1,
+     "y": 1.3,
+     "vel": 1.2,
+     "luz": {
+      "cor": "#ffe9a0",
+      "forca": 60,
+      "raio": 8,
+      "dur": 1.2
+     }
+    },
+    {
+     "f": "nextsoft/forca_radiante",
+     "t": 0.6,
+     "esc": 1
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Spiritual Weapon": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.08
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "lista": [
+    {
+     "f": "nextsoft/espada_luz",
+     "esc": 0.9,
+     "y": 2.7,
+     "luz": {
+      "cor": "#e8d8ff",
+      "forca": 50,
+      "raio": 8,
+      "dur": 1
+     }
+    },
+    {
+     "f": "tktk/golpe_radiante",
+     "esc": 0.2,
+     "y": 1.3,
+     "vel": 1.5,
+     "t": 0.05
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Spirit Guardians": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.08
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "escalaPeloRaio": true,
+   "lista": [
+    {
+     "f": "pierre/penas",
+     "escR": 0.05,
+     "y": 1,
+     "vel": 1.2
+    }
+   ],
+   "reserva": "reserva_pulso"
+  },
+  "permanece": {
+   "efeito": "efk_permanece",
+   "escalaPeloRaio": true,
+   "lista": [
+    {
+     "f": "nextsoft/redemoinho_branco_leve",
+     "escR": 0.14,
+     "achata": 0.5,
+     "cor": [
+      255,
+      190,
+      90,
+      120
+     ]
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Revivify": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_radiante",
+     "esc": 0.08
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "porAlvo": true,
+   "lista": [
+    {
+     "f": "tktk/pilar_luz_ja",
+     "esc": 0.6,
+     "vel": 1.1
+    },
+    {
+     "f": "nextsoft/cura_circulo_branco",
+     "esc": 0.36,
+     "vel": 1.8,
+     "cor": [
+      255,
+      214,
+      120,
+      255
+     ]
+    },
+    {
+     "f": "pierre/penas",
+     "t": 1,
+     "esc": 0.13,
+     "y": 1
+    },
+    {
+     "f": "pierre/bencao_luz",
+     "t": 0.95,
+     "esc": 0.11,
+     "y": 1,
+     "luz": {
+      "cor": "#ffe9b0",
+      "forca": 80,
+      "raio": 10,
+      "dur": 1.6
+     }
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ },
+ "Flame Strike": {
+  "carga": {
+   "efeito": "efk_carga",
+   "reserva": "reserva_carga",
+   "lista": [
+    {
+     "f": "pierre/bola_fogo",
+     "esc": 0.12
+    }
+   ],
+   "tam": 1
+  },
+  "impacto": {
+   "efeito": "efk_impacto",
+   "escalaPeloRaio": true,
+   "lista": [
+    {
+     "f": "tktk/coluna_fogo",
+     "escR": 0.095,
+     "vel": 1.5
+    },
+    {
+     "f": "pierre/explosao_fogo",
+     "fLeve": "pierre/explosao_leve_fogo",
+     "t": 0.42,
+     "escR": 0.07,
+     "y": 1,
+     "luz": {
+      "cor": "#ffb04a",
+      "forca": 150,
+      "raio": 16,
+      "dur": 1.3
+     }
+    },
+    {
+     "f": "pierre/explosao_leve_radiante",
+     "t": 0.5,
+     "escR": 0.05,
+     "y": 3
+    }
+   ],
+   "reserva": "reserva_pulso"
+  }
+ }
+}

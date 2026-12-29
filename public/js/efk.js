@@ -29,6 +29,14 @@ export function comPrazo(p, ms, nome) {
 }
 
 export class Efk {
+  /** baixa o script e prepara o wasm (sem tocar no WebGL): a primeira magia só cria o contexto */
+  static async preparar() {
+    const r = await comPrazo(fetch(BASE + 'effekseer.wasm', { method: 'HEAD' }), 6000, 'effekseer.wasm');
+    if (!r.ok) throw new Error('effekseer.wasm: HTTP ' + r.status);
+    await comPrazo(script(BASE + 'effekseer.min.js'), 10000, 'effekseer.min.js');
+    if (!carregando) carregando = comPrazo(new Promise((ok, no) => window.effekseer.initRuntime(BASE + 'effekseer.wasm', ok, no)), 12000, 'initRuntime');
+    await carregando;
+  }
   /** cria (uma vez por renderer) o contexto do Effekseer. Devolve null se o motor não carregar: o jogo segue sem ele. */
   static async criar(renderer) {
     try {
@@ -43,6 +51,7 @@ export class Efk {
       e.x.init(renderer.getContext(), { instanceMaxCount: 2400, squareMaxCount: 6000 });
       e.x.setRestorationOfStatesFlag(false);
       e.ef = new Map(); e.vivos = new Set();
+      renderer.resetState();   // o init mexe no estado do WebGL; o three.js precisa saber
       return e;
     } catch (err) { console.warn('[magias] Effekseer indisponível:', err.message); return null; }
   }
@@ -56,6 +65,11 @@ export class Efk {
     });
     this.ef.set(url, reg);
     return reg.pronto;
+  }
+  /** solta o contexto e os efeitos (a rasterização volta à de antes; v. Magias.update) */
+  liberar() {
+    try { this.pararTudo(); for (const r of this.ef.values()) if (r.efeito) this.x.releaseEffect(r.efeito); window.effekseer.releaseContext(this.x); } catch (err) { console.warn('[magias] liberar Effekseer', err.message); }
+    this.ef.clear(); this.R.resetState();
   }
   pronto(url) { const r = this.ef.get(url); return !!(r && r.efeito); }
   /** toca um efeito já carregado; o: { escala, velocidade, giro (rad em y), cor: [r,g,b,a] 0..255 } */

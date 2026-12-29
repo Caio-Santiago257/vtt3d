@@ -13,14 +13,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#9bff4a "
+   "cor": "#9bff4a"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#9bff4a ",
+   "cor": "#9bff4a",
    "escalaPeloRaio": true
   },
-  "luz": "#9bff4a ",
+  "luz": "#9bff4a",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -43,14 +43,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#9fb8ff "
+   "cor": "#9fb8ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#9fb8ff ",
+   "cor": "#9fb8ff",
    "escalaPeloRaio": true
   },
-  "luz": "#9fb8ff ",
+  "luz": "#9fb8ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -149,8 +149,7 @@
   "som": {
    "carga": "carga_arcana",
    "impacto": "gelo"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Mind Sliver": {
   "nome": "Lasca Mental",
@@ -201,21 +200,20 @@
   "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#ff8a3a "
+   "cor": "#ff8a3a"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#ff8a3a ",
+   "cor": "#ff8a3a",
    "escalaPeloRaio": true
   },
-  "luz": "#ff8a3a ",
+  "luz": "#ff8a3a",
   "tremor": 0,
   "pausa": 0,
   "som": {
    "carga": "carga_fogo",
    "impacto": "sopro_elemental"
-  },
-  "fase": 1.5
+  }
  },
  "Color Spray": {
   "nome": "Spray de Cores",
@@ -231,14 +229,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#ff9ae6 "
+   "cor": "#ff9ae6"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#ff9ae6 ",
+   "cor": "#ff9ae6",
    "escalaPeloRaio": true
   },
-  "luz": "#ff9ae6 ",
+  "luz": "#ff9ae6",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -261,14 +259,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#9fb8ff "
+   "cor": "#9fb8ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#9fb8ff ",
+   "cor": "#9fb8ff",
    "escalaPeloRaio": true
   },
-  "luz": "#9fb8ff ",
+  "luz": "#9fb8ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -291,14 +289,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#c8b8ff "
+   "cor": "#c8b8ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#c8b8ff ",
+   "cor": "#c8b8ff",
    "escalaPeloRaio": true
   },
-  "luz": "#c8b8ff ",
+  "luz": "#c8b8ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -321,14 +319,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#c9b26a "
+   "cor": "#c9b26a"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#c9b26a ",
+   "cor": "#c9b26a",
    "escalaPeloRaio": true
   },
-  "luz": "#c9b26a ",
+  "luz": "#c9b26a",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -351,14 +349,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#b8c4d0 "
+   "cor": "#b8c4d0"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#b8c4d0 ",
+   "cor": "#b8c4d0",
    "escalaPeloRaio": true
   },
-  "luz": "#b8c4d0 ",
+  "luz": "#b8c4d0",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -427,8 +425,7 @@
   "som": {
    "carga": "carga_arcana",
    "impacto": "dardo"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Ice Knife": {
   "nome": "Faca de Gelo",
@@ -474,14 +471,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#c9a8ff "
+   "cor": "#c9a8ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#c9a8ff ",
+   "cor": "#c9a8ff",
    "escalaPeloRaio": true
   },
-  "luz": "#c9a8ff ",
+  "luz": "#c9a8ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -504,14 +501,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#dfe6f0 "
+   "cor": "#dfe6f0"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#dfe6f0 ",
+   "cor": "#dfe6f0",
    "escalaPeloRaio": true
   },
-  "luz": "#dfe6f0 ",
+  "luz": "#dfe6f0",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -534,14 +531,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#e8e8e8 "
+   "cor": "#e8e8e8"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#e8e8e8 ",
+   "cor": "#e8e8e8",
    "escalaPeloRaio": true
   },
-  "luz": "#e8e8e8 ",
+  "luz": "#e8e8e8",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -564,14 +561,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#5a4a7a "
+   "cor": "#5a4a7a"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#5a4a7a ",
+   "cor": "#5a4a7a",
    "escalaPeloRaio": true
   },
-  "luz": "#5a4a7a ",
+  "luz": "#5a4a7a",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -594,14 +591,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#cfefff "
+   "cor": "#cfefff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#cfefff ",
+   "cor": "#cfefff",
    "escalaPeloRaio": true
   },
-  "luz": "#cfefff ",
+  "luz": "#cfefff",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -627,21 +624,20 @@
   "saida": "cabeca",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#ffb347 "
+   "cor": "#ffb347"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#ffb347 ",
+   "cor": "#ffb347",
    "escalaPeloRaio": true
   },
-  "luz": "#ffb347 ",
+  "luz": "#ffb347",
   "tremor": 0,
   "pausa": 0,
   "som": {
    "carga": "carga_fogo",
    "impacto": "sopro_elemental"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Scorching Ray": {
   "nome": "Raio Ardente",
@@ -802,21 +798,20 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#7fd8ff "
+   "cor": "#7fd8ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#7fd8ff ",
+   "cor": "#7fd8ff",
    "escalaPeloRaio": true
   },
-  "luz": "#7fd8ff ",
+  "luz": "#7fd8ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
    "impacto": "trovao"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Fear": {
   "nome": "Medo",
@@ -832,14 +827,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#8a6ab0 "
+   "cor": "#8a6ab0"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#8a6ab0 ",
+   "cor": "#8a6ab0",
    "escalaPeloRaio": true
   },
-  "luz": "#8a6ab0 ",
+  "luz": "#8a6ab0",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -867,21 +862,20 @@
   "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#ff9ae6 "
+   "cor": "#ff9ae6"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#ff9ae6 ",
+   "cor": "#ff9ae6",
    "escalaPeloRaio": true
   },
-  "luz": "#ff9ae6 ",
+  "luz": "#ff9ae6",
   "tremor": 0,
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
-  },
-  "fase": 1.5
+  }
  },
  "Slow": {
   "nome": "Lentidão",
@@ -897,14 +891,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#9fe6c8 "
+   "cor": "#9fe6c8"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#9fe6c8 ",
+   "cor": "#9fe6c8",
    "escalaPeloRaio": true
   },
-  "luz": "#9fe6c8 ",
+  "luz": "#9fe6c8",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -927,14 +921,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#d6e06a "
+   "cor": "#d6e06a"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#d6e06a ",
+   "cor": "#d6e06a",
    "escalaPeloRaio": true
   },
-  "luz": "#d6e06a ",
+  "luz": "#d6e06a",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -957,14 +951,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#bfe3ff "
+   "cor": "#bfe3ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#bfe3ff ",
+   "cor": "#bfe3ff",
    "escalaPeloRaio": true
   },
-  "luz": "#bfe3ff ",
+  "luz": "#bfe3ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -1154,8 +1148,7 @@
   "som": {
    "carga": "carga_arcana",
    "impacto": "fenda"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Ice Storm": {
   "nome": "Tempestade de Gelo",
@@ -1174,21 +1167,20 @@
   "saida": "duas_maos",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#bfe3ff "
+   "cor": "#bfe3ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#bfe3ff ",
+   "cor": "#bfe3ff",
    "escalaPeloRaio": true
   },
-  "luz": "#bfe3ff ",
+  "luz": "#bfe3ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
    "carga": "carga_arcana",
    "impacto": "granizo"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Vitriolic Sphere": {
   "nome": "Esfera Vitriólica",
@@ -1204,14 +1196,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#9bff4a "
+   "cor": "#9bff4a"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#9bff4a ",
+   "cor": "#9bff4a",
    "escalaPeloRaio": true
   },
-  "luz": "#9bff4a ",
+  "luz": "#9bff4a",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -1236,14 +1228,14 @@
   "saida": "mao_d",
   "carga": {
    "efeito": "reserva_carga",
-   "cor": "#d8a8ff "
+   "cor": "#d8a8ff"
   },
   "impacto": {
    "efeito": "reserva_pulso",
-   "cor": "#d8a8ff ",
+   "cor": "#d8a8ff",
    "escalaPeloRaio": true
   },
-  "luz": "#d8a8ff ",
+  "luz": "#d8a8ff",
   "tremor": 0,
   "pausa": 0,
   "som": {
@@ -1284,8 +1276,7 @@
   "som": {
    "carga": "carga_fogo",
    "impacto": "muralha"
-  },
-  "fase": 1.5
+  }
  },
  "Blight": {
   "nome": "Definhar",
@@ -1530,8 +1521,7 @@
   "som": {
    "carga": "carga_arcana",
    "impacto": "fenda"
-  },
-  "fase": 1.5
+  }
  },
  "Sacred Flame": {
   "nome": "Chama Sagrada",
@@ -1562,8 +1552,7 @@
   "som": {
    "carga": "carga_luz",
    "impacto": "coluna_luz"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Mending": {
   "nome": "Consertar",
@@ -1834,8 +1823,7 @@
   "som": {
    "carga": "carga_luz",
    "impacto": "cura"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Command": {
   "nome": "Comando",
@@ -2199,8 +2187,7 @@
   "som": {
    "carga": "carga_luz",
    "impacto": "sino_luz"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Bane": {
   "nome": "Perdição",
@@ -2322,8 +2309,7 @@
    "carga": "carga_luz",
    "lanca": "lanca_luz",
    "impacto": "sino_luz"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Sanctuary": {
   "nome": "Santuário",
@@ -2444,8 +2430,7 @@
   "som": {
    "carga": "carga_luz",
    "impacto": "arma_luz"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Magic Weapon": {
   "nome": "Arma Mágica",
@@ -3316,8 +3301,7 @@
   "som": {
    "carga": "carga_luz",
    "impacto": "espiritos"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Tongues": {
   "nome": "Idiomas",
@@ -3558,8 +3542,7 @@
   "som": {
    "carga": "carga_luz",
    "impacto": "revive"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Bestow Curse": {
   "nome": "Rogar Maldição",
@@ -3980,8 +3963,7 @@
   "som": {
    "carga": "carga_luz",
    "impacto": "coluna_fogo"
-  },
-  "fase": "1.5-efeito"
+  }
  },
  "Commune": {
   "nome": "Comunhão",

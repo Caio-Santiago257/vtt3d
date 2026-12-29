@@ -16,7 +16,7 @@ def kaira():
         g = lambda k: (re.search(k + r": ([^,}]+)", props) or [None, None])[1]
         d = {'nome': m.group(2), 'circ': int(m.group(1)), 'forma': (g('forma') or '').strip("' ") or None,
              'alvo': g('alvo'), 'tempo': (g('tempo') or "'action'").strip("' "), 'efeito': (re.search(r"efeito: '([^']*)'", props) or [None, ''])[1]}
-        cor = g('cor'); d['cor'] = '#' + cor[2:].rjust(6, '0') if cor and cor.startswith('0x') else None
+        cor = (g('cor') or '').strip(); d['cor'] = '#' + cor[2:].rjust(6, '0') if cor and cor.startswith('0x') else None
         out.setdefault(en, d)
     return out
 
@@ -93,6 +93,8 @@ GESTOS_15 = {
   'Revivify': ({'Guy': 'guy_revivificar'}, 'duas_maos', {'carga': 'carga_luz', 'impacto': 'revive'}),
 }
 
+VISUAL_EFK = set(json.load(open(os.path.join(ROOT, 'public/assets/magias/catalogo-efk.json'), encoding='utf8')))
+
 def gestos_prontos(e):   # todos os gestos citados já gravados (estão em gestos.json); os da Kaira com asas entram no 1.5
     return all(c in GESTOS.get(h, {}).get('clipes', {}) for h, c in (e.get('gesto') or {}).items() if not h.endswith('_Asas'))
 
@@ -118,10 +120,13 @@ def main():
                     for h_, c_ in g15.items():
                         if (h_ == quem or h_ == quem + '_Asas') and c_ in GESTOS.get(h_, {}).get('clipes', {}): e['gesto'][h_] = c_
                     e['saida'] = sai if not isinstance(e.get('saida'), dict) else e['saida']; e['som'] = dict(som)
-                    e['fase'] = '1.5-efeito'   # gesto e som prontos; o efeito vem dos .efkefc do Caio
+                    if en in VISUAL_EFK: e.pop('fase', None)   # o visual vem do Effekseer (catalogo-efk.json, mesclado na carga)
+                    else: e['fase'] = '1.5-efeito'
             cat[en] = e
     cat['Rage'] = {'nome': 'Fúria', 'circulo': 0, 'de': ['Ghultok'], 'nivel': 'A', **ASSINATURAS['Rage']}
     if not gestos_prontos(cat['Rage']): cat['Rage']['fase'] = 1.4
+    for en in VISUAL_EFK:   # visual do Effekseer pronto: o Guy usa nelas o gesto da família (domínio)
+        if en in cat and cat[en].get('fase') != 1.4: cat[en].pop('fase', None)
     cat['__reserva'] = {'nome': 'reserva', 'nivel': 'C', **reserva({}, '')}
     out = os.path.join(ROOT, 'public/assets/magias/catalogo.json')
     json.dump(cat, open(out, 'w', encoding='utf8'), ensure_ascii=False, indent=1)

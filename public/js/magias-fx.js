@@ -13,11 +13,14 @@
 import * as THREE from 'three';
 import { EFEITOS } from './magias/efeitos.js';
 import { Efk, comPrazo } from './efk.js';
+import { registrarEfk, urlsEfk, comElemento } from './magias/efk-receitas.js';
 import * as Som from './magias/som.js';
 import { qualidade } from './magias/qualidade.js';
 
 const CATALOGO = '/assets/magias/catalogo.json', GESTOS = '/assets/magias/gestos.json';
 const M2U = 4 / 3;
+registrarEfk(EFEITOS);
+const CATALOGO_EFK = '/assets/magias/catalogo-efk.json';   // o visual Effekseer entra por cima do catálogo gerado
 const _v = new THREE.Vector3();
 
 // semente -> números iguais em todas as telas
@@ -42,26 +45,42 @@ export class Magias {
 
   async carregar(progresso = () => {}) {
     const j = async (u) => { try { const r = await fetch(u); return r.ok ? await r.json() : {}; } catch { return {}; } };
-    [this.cat, this.gestos] = await Promise.all([j(CATALOGO), j(GESTOS)]);
+    let visual; [this.cat, this.gestos, visual] = await Promise.all([j(CATALOGO), j(GESTOS), j(CATALOGO_EFK)]);
+    for (const [en, v] of Object.entries(visual)) if (this.cat[en]) this.cat[en] = { ...this.cat[en], ...v };
     progresso(0.3);
     // nada aqui pode travar a tela de carregamento: o Effekseer tem prazo e, se falhar, o jogo segue sem ele
     // (os efeitos próprios em three.js não dependem dele)
-    try {
-      // QA 1 (2ª repetição): só ter o contexto do Effekseer no WebGL deixava a rasterização ~2x mais lenta, mesmo sem
-      // efeito nenhum (bisseção 2026-12-29: v46 2,1-2,8 ms; com o contexto 4,5-6,0; sem ele 2,7-3,7). Fica desligado;
-      // os efeitos próprios em three.js cobrem tudo. Para ligar (teste): localStorage vtt.efk = '1'.
-      let efkLigado = false; try { efkLigado = localStorage.getItem('vtt.efk') === '1'; } catch { /* sem armazenamento */ }
-      if (efkLigado && qualidade() !== 'leve') {
-        this.efk = await Efk.criar(this.renderer);
-        if (this.efk) {
-          const urls = new Set(); for (const e of Object.values(this.cat)) for (const u of e.efk || []) urls.add(u);
-          let n = 0; for (const u of urls) { await comPrazo(this.efk.carregar(u), 8000, u).catch(() => false); progresso(0.3 + 0.7 * (++n / urls.size)); }
-        }
-      }
-    } catch (err) { console.warn('[magias] seguindo sem Effekseer:', err.message); this.efk = null; }
+    // Effekseer: a base visual das magias (pedido do Caio, 2026-12-29); os shaders three.js complementam e são a reserva
+    // (qualidade leve, wasm que não carregou, ou localStorage vtt.efk = '0').
+    // QA 1 (2ª repetição) viu a rasterização ~2x mais lenta com o contexto. Medido de novo na mesma página, com e sem o
+    // contexto (2026-12-29, depois do resetState do Efk.criar): 3,7/3,0 · 3,5/3,6 · 5,0/3,9 ms, sem diferença.
+    // Criar o contexto só na primeira magia levava 6–12 s aqui (arquivos e texturas), e a primeira magia sairia
+    // diferente em cada tela: por isso ele nasce na tela de carregamento, com todos os arquivos.
+    let desligado = false; try { desligado = localStorage.getItem('vtt.efk') === '0'; } catch { /* sem armazenamento */ }
+    this.efkPode = !desligado && qualidade() !== 'leve';
+    { const u = new Set(); for (const e of Object.values(this.cat)) for (const x of [...(e.efk || []), ...urlsEfk(e)]) u.add(x); this.efkUrls = [...u]; }
+    if (this.efkPode) {
+      try { await Efk.preparar(); progresso(0.4); await this.ligarEfk((k) => progresso(0.4 + 0.6 * k)); }
+      catch (err) { console.warn('[magias] seguindo sem Effekseer:', err.message); this.efkPode = false; }
+    }
     progresso(1);
   }
 
+  /** contexto do Effekseer sob demanda (uma promessa por vez); this.efk só fica pronto depois dos arquivos */
+  ligarEfk(progresso) {
+    if (!this.efkPode) return null;
+    if (this.efk || this._efkP) return this._efkP || Promise.resolve(this.efk);
+    const t0 = performance.now();
+    this._efkP = (async () => {
+      const x = await Efk.criar(this.renderer);
+      if (!x) { this.efkPode = false; return null; }
+      let n = 0; await Promise.all(this.efkUrls.map((u) => comPrazo(x.carregar(u), 8000, u).catch(() => false).finally(() => progresso && progresso(++n / this.efkUrls.length))));
+      this.efkFalhou = this.efkUrls.filter((u) => !x.pronto(u)); if (this.efkFalhou.length) console.warn('[magias] Effekseer sem', this.efkFalhou);
+      this.efk = x; this.diag.efkLigar = Math.round(performance.now() - t0);
+      return x;
+    })().catch((err) => { console.warn('[magias] Effekseer:', err.message); this.efkPode = false; return null; }).finally(() => { this._efkP = null; });
+    return this._efkP;
+  }
   /** carrega os gestos do herói no personagem (uma vez por modelo) */
   prepararPersonagem(heroi, char) {
     const g = this.gestos[heroi]; if (!g || !char || !char.carregarGestos || char._gestos) return;
@@ -109,7 +128,8 @@ export class Magias {
   receber(m, atrasado = false) {
     this.diag.recebidas++; this.diag.ultima = m;
     if (this.encerrados.has(m.id)) return;
-    const e = this.cat[m.en] || this.cat.__reserva || {};
+    let e = this.cat[m.en] || this.cat.__reserva || {};
+    if (e.porTipo && e.porTipo[m.tipo]) e = comElemento(e, e.porTipo[m.tipo]);   // sopro do dragão: fogo, frio, ácido…
     const ator = this.ator(m.por.key);
     const heroi = (ator && ator.hero) || m.por.hero;
     const voando = !!(ator && ator.voando);
@@ -143,7 +163,13 @@ export class Magias {
       if (atraso > 0.12 && atraso < 5) { c.t = Math.min(atraso, c.soltar); if (c.acao) c.acao.time = Math.min(c.acao.time + c.t, c.acao.getClip().duration); }
     }
     if (e.som && e.som.carga) Som.tocar(e.som.carga, this.socket(ator, e.saida));
-    if (e.carga && EFEITOS[e.carga.efeito]) c.fx.push(c.carga = this.efeito(c, e.carga.efeito, { ...e.carga, p: () => this.socket(c.ator, e.saida), dur: c.soltar }));
+    const criarCarga = () => { if (!c.soltou && !c.fim && e.carga && EFEITOS[e.carga.efeito]) c.fx.push(c.carga = this.efeito(c, e.carga.efeito, { ...e.carga, p: () => this.socket(c.ator, e.saida), dur: Math.max(0.2, c.soltar - c.t) })); };
+    // a carga do Effekseer espera o contexto (até 0,35 s; depois sai a reserva three.js, só na primeira magia)
+    const espera = !this.efk && this.ligarEfk();
+    if (espera && String(e.carga && e.carga.efeito).startsWith('efk_')) {
+      let feito = false; const vai = () => { if (!feito) { feito = true; criarCarga(); } };
+      espera.then(vai); setTimeout(vai, 350);
+    } else criarCarga();
     this.vivos.push(c);
     this.marcar(c, 'preparar');
     if (this.onCamera && e.nivel === 'A' && m.por.key === (this.eu() || {}).key) this.onCamera(g.dur || c.soltar + 0.8);
@@ -159,7 +185,7 @@ export class Magias {
   efeito(c, nome, op) {
     const ctx = this.ctx(c);
     // QA 1: o Guy tem 1 m; a bola na mão e o projétil do tamanho da Kaira cobriam o corpo dele
-    const k = ESCALA_HEROI[c.heroi]; if (k && op && op.tam && (nome.endsWith('_carga') || nome.endsWith('_bola'))) op = { ...op, tam: op.tam * k };
+    const k = ESCALA_HEROI[c.heroi]; if (k && op && op.tam && (nome.endsWith('_carga') || nome.endsWith('_bola') || nome === 'efk_projetil')) op = { ...op, tam: op.tam * k };
     try { const f = EFEITOS[nome](ctx, op); f.nome = nome; return f; } catch (err) { console.warn('[magias] efeito', nome, err); return { update: () => false, parar() {} }; }
   }
   ctx(c) {
@@ -188,6 +214,7 @@ export class Magias {
     const e = c.e, d = this.destino(c), de = this.socket(c.ator, e.saida);
     if (c.carga && c.carga.soltar) c.carga.soltar();
     if (e.som && e.som.lanca) Som.tocar(e.som.lanca, de);
+    c.de = de;
     const impacto = (p) => this.impacto(c, d, p);
     if (e.projetil && EFEITOS[e.projetil.efeito] && !d.proprio) {
       const ate = d.p.clone(); if (!d.area) ate.y += 1.4;
@@ -208,6 +235,8 @@ export class Magias {
       const alvos = d.alvos && i.porAlvo ? d.alvos : [d.p];
       for (const p of alvos) {
         const op = { ...i, p: p.clone(), raio: i.escalaPeloRaio && d.raio ? (i.efeito === 'reserva_pulso' && d.area && !['esfera', 'cilindro', 'cubo'].includes(d.area.forma) ? 3 : d.raio) : i.raio, tremor: (c.leve && e.leve ? e.leve.tremor : null) ?? e.tremor, pausa: e.pausa, marca: e.marca === 'queimado' ? 25 : e.marca ? 15 : 0, alt: 2.4 };
+        const o = this.pes(c.ator) || new THREE.Vector3(c.m.origem.x, c.m.origem.y, c.m.origem.z);
+        op.de = c.de; op.origem = o; op.dir = d.area && d.area.dir !== undefined ? d.area.dir : Math.atan2(p.x - o.x, p.z - o.z);
         op.chaoY = d.area ? d.area.y : this.chao(p.x, p.z, p.y + 1);
         c.fx.push(this.efeito(c, i.efeito, op));
       }
@@ -218,7 +247,8 @@ export class Magias {
     const e = c.e, f = e.permanece; if (!f || !EFEITOS[f.efeito] || c.encerrada || this.encerrados.has(c.m.id)) return;
     this.marcar(c, 'permanecer');
     const segue = f.segue !== false;
-    const fx = this.efeito(c, f.efeito, { ...f, p: () => (segue && this.pes(this.ator(c.m.por.key))) || new THREE.Vector3(c.m.origem.x, c.m.origem.y, c.m.origem.z), alt: f.alt || 2.6 });
+    const d = this.destino(c), fixo = d.area && !segue ? new THREE.Vector3(d.p.x, d.area.y || 0, d.p.z) : null;
+    const fx = this.efeito(c, f.efeito, { ...f, raio: d.raio, dir: d.area && d.area.dir, p: () => fixo || (segue && this.pes(this.ator(c.m.por.key))) || new THREE.Vector3(c.m.origem.x, c.m.origem.y, c.m.origem.z), alt: f.alt || 2.6 });
     c.perm = fx; c.fx.push(fx);
     c.ateFim = f.dur ? f.dur : 600;   // segundos (ou até encerrar)
   }
@@ -266,7 +296,9 @@ export class Magias {
       if (c.soltou && !c.fx.length && !c.agenda) c.fim = true;
     }
     this.vivos = this.vivos.filter((c) => !c.fim);
-    if (this.efk) this.efk.update(dts);
+    if (this.efk) {
+      this.efk.update(dts);
+    }
     // luz: o pedido mais forte do quadro
     const L = this.pedidoLuz;
     if (L) { this.luzP.position.copy(L.p); this.luzP.color.set(L.cor); this.luzP.intensity = L.forca; this.luzP.distance = L.raio * 2.2; }

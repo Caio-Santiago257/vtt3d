@@ -151,6 +151,7 @@ window.__folha = async ({ en = magia, h = heroi, vistas = ['tras', 'lado'], temp
   livre = false;
   if (h !== heroi) await carregarHeroi(h);
   distAlvo = dist; posicionar(); noite = noiteF;
+  if (magias.ligarEfk) await magias.ligarEfk();   // o contexto do Effekseer nasce na primeira magia; a folha espera por ele
   const out = [];
   for (const v of vistas) {
     vista = v; magia = en; magias.limpar(); conj.pararGesto && conj.pararGesto(0); conj.mixer.update(0.5);

@@ -9,8 +9,8 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
-| 1 | 1.4 Três provas (QA 1) | QA 1 reprovado (2,3), 1ª repetição (2,6), 2ª (2,75); diferenças entre telas e regressão corrigidas, o resto anotado nas pendências |
-| 1 | 1.5 Assinaturas (QA 2) | **gestos e sons feitos** (2026-12-29); efeitos **aguardando os `.efkefc` do Caio**; QA 2 a fazer |
+| 1 | 1.4 Três provas (QA 1) | **encerrado** (2026-12-29, a pedido do Caio): 2,3 → 2,6 → 2,75; diferenças entre telas e regressão corrigidas, o resto ficou nas pendências |
+| 1 | 1.5 Assinaturas (QA 2) | gestos e sons feitos; **pacote Effekseer do Caio instalado** (21 magias); QA 2 em andamento |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
@@ -375,7 +375,18 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 3. ligar os efeitos dele como base, com o three.js de complemento (luz, onda, marca no chão), e medir de novo contra a v46;
 4. depois, QA 2.
 
-## Decisões
+## Pacote Effekseer do Caio (2026-12-29, 16h33)
+
+**Regras novas de teste (substituem as do prompt):** eu mesmo faço todos os testes, inclusive o QA 2; só o que mudou, em grupos de magias, sem repetir medições; porcentagem a cada grupo; refazer no máximo uma vez, e se não ficar bom, a melhor versão fica e vira pendência; se travar o jogo ou quebrar regra, volta para a versão que funcionava. Commit e envio ao fim de cada grupo.
+
+**Instalação**
+- `public/assets/magias/efk/vtt/` (118 efeitos, 8,9 MB), `catalogo-efk.json`, `public/js/magias/efk-receitas.js` e `fontes/effekseer/` copiados; o `integracao.patch` teve 2 conflitos com o que veio depois do `4d598f7` (magia já encerrada, anel da reserva) e foi juntado à mão, mantendo os dois lados.
+- O Effekseer volta a ser ligado por padrão. Desliga sozinho na qualidade leve ou se o wasm falhar; `localStorage vtt.efk = '0'` desliga para teste. Sem ele, cada parte usa a `reserva` three.js da receita.
+- **Desempenho (medido, mesma página, contexto ligado e solto em seguida, Poço manhã):** 3,7/3,0 · 3,5/3,6 · 5,0/3,9 ms, sem diferença. O que a 2ª repetição do QA 1 viu (2x) não se repete com o `renderer.resetState()` logo depois de criar o contexto. Criar o contexto só na primeira magia levava 6–12 s aqui, e a primeira magia sairia diferente em cada tela; por isso ele nasce na tela de carregamento. Download do Poço: 20,7 → 25,1 MB (os arquivos das 21 magias).
+- O validador mescla o `catalogo-efk.json` como o jogo, aceita `efk_*`, confere os arquivos da lista, a `reserva` e o `junto`.
+- O gerador do catálogo tirou o espaço do fim das cores (`"#ff9ae6 "` virava branco no three.js) e não marca mais como pendentes as 21 magias com visual do Effekseer.
+- Piscar: o efeito sai em quem conjura (`em: origem`).
+
 
 - **2026-12-29 (1.2):** o editor do Effekseer que vem com a skill é x86-64 e este contêiner é ARM, sem emulador. Por isso não dá para exportar os `.efkproj` (FireBall, MagicHeal…). Os 38 `.efkefc` de exemplo o motor web lê direto, e eles são usados onde ficam bons (`Light`, `ToonHit`…). A bola de fogo, a explosão, a cura e a fúria são shaders próprios em three.js (como `sopro.js` e `aura.js`). Se um dia o editor rodar (num PC x86), os `.efkproj` podem entrar sem mudar o diretor.
 - **2026-12-29 (1.2):** os efeitos são desenhados depois da passada do horário, e a `NightPass` grava a profundidade da cena na tela (`gl_FragDepth`). Assim os efeitos ficam atrás de paredes e árvores (testado no muro da galeria e nas árvores do Poço da Lua), e a noite não os apaga.

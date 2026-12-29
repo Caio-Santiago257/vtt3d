@@ -26,6 +26,7 @@ FRAMES = """() => new Promise((ok) => {
 
 async def entra(b, heroi):
     ctx = await b.new_context(viewport={'width': 960, 'height': 540})
+    if os.environ.get('EFK'): await ctx.add_init_script(f"try{{localStorage.setItem('vtt.efk','{os.environ['EFK']}')}}catch(e){{}}")   # EFK=0 desliga o Effekseer
     pg = await ctx.new_page(); pg.set_default_timeout(240000); bytes_ = [0]; errs = []
     pg.on('response', lambda r: bytes_.__setitem__(0, bytes_[0] + int(r.headers.get('content-length', '0') or 0)))
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
