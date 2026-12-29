@@ -658,7 +658,18 @@ setInterval(() => {
   }
   if (mudou) sendFolego();
 }, 1000);
-const sendAoes = () => broadcast({ t: 'aoes', list: aoes });
+const sendAoes = () => { broadcast({ t: 'aoes', list: aoes }); fimDasMagias(); };
+// QA 1: a magia que dura acaba nas telas quando a área some (antes só quem entrava depois deixava de ver) ou quando
+// passa o tempo dela (Fúria: 10 minutos; uma Fúria nova do mesmo bárbaro troca a anterior)
+const DURA_SEM_AREA = { Rage: 600 };
+function fimDasMagias() {
+  if (typeof magiasVivas === 'undefined') return;
+  const agora = Date.now();
+  const fica = magiasVivas.filter((g) => (g.area ? aoes.some((a) => a.id === g.area.id) : agora < g.ate));
+  for (const g of magiasVivas) if (!fica.includes(g)) broadcast({ t: 'magia_fim', id: g.id });
+  magiasVivas = fica;
+}
+setInterval(fimDasMagias, 5000);
 
 // ---------------------------------------------------------------- magia_fx (fase 1 das magias animadas)
 // Uma conjuração = uma mensagem para todas as telas, montada só com o que o servidor já aceitou (act e aoe).
@@ -703,9 +714,13 @@ function emitirMagia(r) {
     seed: r.seed, t0: Date.now() };
   broadcast(msg);
   if (msg.area) { magiasVivas.push(msg); if (magiasVivas.length > 16) magiasVivas.shift(); }
+  else if (DURA_SEM_AREA[msg.en]) {
+    for (const g of magiasVivas) if (!g.area && g.en === msg.en && g.por.key === msg.por.key) g.ate = 0;   // a nova troca a anterior
+    msg.ate = msg.t0 + DURA_SEM_AREA[msg.en] * 1000; magiasVivas.push(msg); fimDasMagias();
+  }
 }
 // as que duram ficam enquanto a área existir
-const magiasAtivas = () => (magiasVivas = magiasVivas.filter((g) => g.area && aoes.some((a) => a.id === g.area.id)));
+const magiasAtivas = () => (magiasVivas = magiasVivas.filter((g) => (g.area ? aoes.some((a) => a.id === g.area.id) : Date.now() < g.ate)));
 // alvo de um act: a posição do participante agora
 function alvoDe(it) {
   if (!it) return null;

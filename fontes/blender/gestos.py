@@ -146,17 +146,18 @@ def ghultok_furia(t):
     parada seca e volta."""
     import ghultok_2_rig as G
     from kaira import Pose
-    b1 = janela(t, 0.0, 0.08) * (1 - janela(t, 0.11, 0.17))        # direita no peito
-    b2 = janela(t, 0.12, 0.2) * (1 - janela(t, 0.23, 0.3))         # esquerda no peito
-    toque1 = math.exp(-((t - 0.09) / 0.02) ** 2); toque2 = math.exp(-((t - 0.21) / 0.02) ** 2)
-    afunda = janela(t, 0.26, 0.4) * (1 - janela(t, 0.5, 0.58))        # desce e segura embaixo antes do urro
+    # QA 1: os socos no peito não se liam. Agora cada um sobe longe (o cotovelo abre para fora), bate e segura
+    b1 = janela(t, 0.0, 0.1) * (1 - janela(t, 0.15, 0.21))         # direita no peito
+    b2 = janela(t, 0.16, 0.26) * (1 - janela(t, 0.31, 0.37))       # esquerda no peito
+    toque1 = math.exp(-((t - 0.11) / 0.025) ** 2); toque2 = math.exp(-((t - 0.27) / 0.025) ** 2)
+    afunda = janela(t, 0.33, 0.44) * (1 - janela(t, 0.5, 0.58))       # desce e segura embaixo antes do urro
     urra = janela(t, 0.5, 0.58) * (1 - janela(t, 0.82, 1.0))
     trem = math.sin(TAU * 11 * t) * urra * (1 - janela(t, 0.72, 0.8)) * 1.6
     P = Pose()
     # tronco
     P.move('Hips', (0, 0.03 * afunda - 0.02 * urra, -0.17 * afunda - 0.04 * urra))
     for n, k in (('Spine', 1.0), ('Spine1', 1.3), ('Spine2', 1.0)):
-        P.add(n, (X, k * (2 * (toque1 + toque2) + 7 * afunda - 9 * urra) + trem * 0.4))
+        P.add(n, (X, k * (5 * (toque1 + toque2) + 7 * afunda - 9 * urra) + trem * 0.4))
     P.add('Neck', (X, 6 * afunda - 12 * urra)); P.add('Head', (X, 10 * afunda - 20 * urra + trem), (Z, 3 * trem))
     for s in (1, -1):
         P.side(s, 'Shoulder', (X, -6 * urra), (Y, -6 * urra))
@@ -165,9 +166,9 @@ def ghultok_furia(t):
     # braços: punho no peito (cada um na sua vez), depois para baixo e para trás, depois abertos e dobrados
     def braco(s, bate):
         # (Y com side(): positivo fecha, negativo abre o braço para o lado)
-        sw = -55 * bate + 22 * afunda - 12 * urra
-        el = -120 * bate - 30 * afunda - 35 * urra
-        P.side(s, 'Arm', (Y, 6 + 6 * afunda - 58 * urra), (X, sw), (Z, -40 * bate))
+        sw = -72 * bate + 22 * afunda - 12 * urra
+        el = -138 * bate - 30 * afunda - 35 * urra
+        P.side(s, 'Arm', (Y, 6 - 34 * bate + 6 * afunda - 58 * urra), (X, sw), (Z, -58 * bate))
         P.side(s, 'ForeArm', (X, el)); P.side(s, 'Hand', (X, -10 * urra))
         P.side(s, 'HandFingers1', (X, -70)); P.side(s, 'HandFingers2', (X, -70)); P.side(s, 'HandIndex1', (X, -65)); P.side(s, 'HandIndex2', (X, -65))
     braco(-1, b1); braco(1, b2)

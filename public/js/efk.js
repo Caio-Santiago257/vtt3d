@@ -22,12 +22,21 @@ function script(src) {
   });
 }
 
+// promessa com prazo: o motor do Effekseer, quando falha no wasm, às vezes nunca chama nem o ok nem o erro
+// (QA 1: a tela ficava para sempre em "Preparando as magias…")
+export function comPrazo(p, ms, nome) {
+  return Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('tempo esgotado: ' + nome)), ms))]);
+}
+
 export class Efk {
   /** cria (uma vez por renderer) o contexto do Effekseer. Devolve null se o motor não carregar: o jogo segue sem ele. */
   static async criar(renderer) {
     try {
-      await script(BASE + 'effekseer.min.js');
-      if (!carregando) carregando = new Promise((ok, no) => window.effekseer.initRuntime(BASE + 'effekseer.wasm', ok, no));
+      // o wasm é conferido antes: se faltar (404) ou o servidor recusar, nem chama o motor (que aborta com erro de página)
+      const r = await comPrazo(fetch(BASE + 'effekseer.wasm', { method: 'HEAD' }), 6000, 'effekseer.wasm');
+      if (!r.ok) throw new Error('effekseer.wasm: HTTP ' + r.status);
+      await comPrazo(script(BASE + 'effekseer.min.js'), 10000, 'effekseer.min.js');
+      if (!carregando) carregando = comPrazo(new Promise((ok, no) => window.effekseer.initRuntime(BASE + 'effekseer.wasm', ok, no)), 12000, 'initRuntime');
       await carregando;
       const e = new Efk();
       e.R = renderer; e.x = window.effekseer.createContext();

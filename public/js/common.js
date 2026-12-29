@@ -178,7 +178,6 @@ export async function makeCharacter(model) {
     name = ritmo(name);
     wanted = name;
     if (locked || name === currentName) { if (!locked) ajustaRitmo(); return; }
-    if (locked || name === currentName) return;
     const clip = find(name) || find('Idle');
     if (!clip) return;
     const next = mixer.clipAction(clip);
@@ -190,6 +189,7 @@ export async function makeCharacter(model) {
   // toca um clipe uma vez (ataque, magia, dano) e volta ao que o jogo pedir depois; com hold, fica parado no fim (morte)
   function once(names, hold = false) {
     pararGesto(0.08);   // dano, morte: o gesto da magia acaba na hora
+    if (/hit|death/i.test(String([].concat(names)[0])) && api.aoInterromper) api.aoInterromper();   // e a magia que ainda não saiu
     const clip = [].concat(names).map(find).find(Boolean);
     if (!clip) return false;
     const next = mixer.clipAction(clip);
@@ -255,7 +255,8 @@ export async function makeCharacter(model) {
     const box = new THREE.Box3().setFromObject(obj), alt = Math.max(0.5, box.max.y - box.min.y);
     nado = { pescoco: nd.fundo !== undefined ? nd.fundo * M : alt * 0.8, boia: (nd.boia || 0) * M, altura: alt };
   }
-  return { obj, mixer, play, once, mover, corre, nado, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name), gesto, pararGesto, carregarGestos, gestoAtivo: () => gestoAtual, model };
+  const api = { obj, mixer, play, once, mover, estado: () => currentName, corre, nado, has: (n) => !!find(n), clips: gltf.animations.map((a) => a.name), gesto, pararGesto, carregarGestos, gestoAtivo: () => gestoAtual, model };
+  return api;
 }
 
 export async function makeProp(model) {

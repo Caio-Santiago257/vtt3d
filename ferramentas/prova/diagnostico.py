@@ -68,8 +68,8 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=ARGS)
         if not os.environ.get('SO_MAPAS'): await herois(b)
-        for mid in ('poco-da-lua', 'navio'):
-            for hora in ('manha', 'noite'): await mapa(b, mid, hora)
+        pares = [x.split(':') for x in os.environ['MAPAS'].split(',')] if os.environ.get('MAPAS') else [(m, h) for m in ('poco-da-lua', 'navio') for h in ('manha', 'noite')]
+        for mid, hora in pares: await mapa(b, mid, hora)   # MAPAS=poco-da-lua:manha,navio:noite para medir só alguns
         await b.close()
     if os.path.exists(f'{OUT}/medidas.json'): rel.update({k: v for k, v in json.load(open(f'{OUT}/medidas.json')).items() if k not in rel})
     json.dump(rel, open(f'{OUT}/medidas.json', 'w'), ensure_ascii=False, indent=1)

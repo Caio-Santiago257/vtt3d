@@ -400,7 +400,7 @@ export class NightPass {
             bool fora = d >= 0.99999 || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0;
             vec3 luz = fora ? vec3(0.0) : texture2D(tLuz, uv).rgb;
             // a luz da magia também acende o escuro (sem passar pelo mapa de luz)
-            if (uMagiaC.r + uMagiaC.g + uMagiaC.b > 0.001 && d < 0.99999) { float q = 1.0 - clamp(distance(wp, uMagiaP.xyz) / uMagiaP.w, 0.0, 1.0); luz = max(luz, uMagiaC * q * q); }
+            if (uMagiaC.r + uMagiaC.g + uMagiaC.b > 0.001 && d < 0.99999) { float q = smoothstep(0.0, 1.0, 1.0 - clamp(distance(wp, uMagiaP.xyz) / uMagiaP.w, 0.0, 1.0)); luz = max(luz, uMagiaC * q * q * q); }   // QA 1: q² cortava num disco de borda dura
             float dv = (fora || uDV < 0.5) ? 0.0 : texture2D(tDV, uv).r;
             float lvl = max(luz.r, max(luz.g, luz.b));
             vec3 tint = lvl > 0.001 ? luz / lvl : vec3(1.0);

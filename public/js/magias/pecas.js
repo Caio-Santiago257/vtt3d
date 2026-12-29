@@ -115,7 +115,8 @@ export const FRAG_CLARAO = `
 uniform float uT, uK; uniform vec3 uCor; varying vec2 vUv;
 void main(){ vec2 q = vUv * 2.0 - 1.0; float r = length(q);
   float disco = exp(-r * r * 6.0); float raios = exp(-abs(q.x) * 28.0) * exp(-abs(q.y) * 2.2) + exp(-abs(q.y) * 28.0) * exp(-abs(q.x) * 2.2);
-  float a = (disco + raios * 0.7) * uK; gl_FragColor = vec4(mix(uCor, vec3(1.0), disco) * a, a); }`;
+  float borda = 1.0 - smoothstep(0.7, 1.0, max(abs(q.x), abs(q.y)));   // QA 1: os raios chegavam à borda do quadro e o desenhavam
+  float a = (disco + raios * 0.7) * borda * uK; gl_FragColor = vec4(mix(uCor, vec3(1.0), disco) * a, a); }`;
 
 // ---------------------------------------------------------------- esfera de explosão: cresce, ferve e se desfaz
 const EXP_VERT = RUIDO + `
@@ -151,7 +152,7 @@ void main(){
   gl_FragColor = vec4(c, a);
 }`;
 export function esferaExplosao(cena, raio) {
-  const mat = new THREE.ShaderMaterial({ ...normal, uniforms: { uT: { value: 0 }, uK: { value: 1 }, uQueima: { value: 0 }, uDesl: { value: 0.35 } }, vertexShader: EXP_VERT, fragmentShader: cs(EXP_FRAG) });
+  const mat = new THREE.ShaderMaterial({ ...normal, uniforms: { uT: { value: 0 }, uK: { value: 1 }, uQueima: { value: 0 }, uDesl: { value: 0.32 } }, vertexShader: EXP_VERT, fragmentShader: cs(EXP_FRAG) });
   const m = new THREE.Mesh(new THREE.IcosahedronGeometry(raio, 4), mat); m.renderOrder = 31; m.frustumCulled = false; cena.add(m); return m;
 }
 
@@ -167,6 +168,7 @@ export function chao(cena, raio, frag, uniforms = {}, aditiva = true, ordem = 25
 export const FRAG_ONDA = RUIDO + `
 uniform float uT, uK, uR; uniform vec3 uCor; varying vec2 vUv;
 void main(){ vec2 q = vUv * 2.0 - 1.0; float r = length(q); float a = atan(q.y, q.x);
+  if (r > 1.0 || uR < 0.005) discard;   // QA 1: com uR = 0 o smoothstep de baixo acendia o quadrado inteiro
   float w = 0.06 + 0.05 * (1.0 - uR); float anel = exp(-pow((r - uR) / w, 2.0)) * (0.7 + 0.6 * vn(vec3(a * 6.0, uT * 4.0, 0.0)));
   float poeira = smoothstep(uR, uR * 0.4, r) * smoothstep(0.0, 0.3, r) * 0.25 * (1.0 - uR);
   float al = (anel + poeira) * uK; gl_FragColor = vec4(mix(uCor, vec3(1.0, 0.95, 0.8), anel * 0.5) * al, al); }`;

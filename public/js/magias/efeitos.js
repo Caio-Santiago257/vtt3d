@@ -33,7 +33,7 @@ EFEITOS.fogo_carga = (ctx, op) => {
         faiscas.emitir(V(p.x + d.x, p.y + d.y, p.z + d.z), d.clone().multiplyScalar(-2.2), 0.4, 0.07 + ctx.rng() * 0.05, cA, cB);
       }
       faiscas.update(dt, ctx.alturaTela());
-      ctx.luz(p, 0xff8a3c, 4 + 10 * k, 5);
+      ctx.luz(p, 0xff8a3c, 1.0 + 2.2 * k, 4);   // QA 1: 4 + 10k estourava quem conjura (a luz nasce colada no corpo)
       return !(fim && bola.material.uniforms.uK.value <= 0 && t > 0);
     },
     soltar() { fim = true; },
@@ -79,7 +79,7 @@ EFEITOS.fogo_explosao = (ctx, op) => {
   const leve = ctx.leve || ctx.qual === 'leve';
   const esfera = esferaExplosao(ctx.cena, 1); esfera.position.set(p.x, y0 + R * 0.25, p.z);
   const clarao = quadro(ctx.cena, FRAG_CLARAO, { uCor: { value: C(0xffb05a) } }, { ordem: 34 });
-  const onda = chao(ctx.cena, R * 1.25, FRAG_ONDA, { uR: { value: 0 }, uCor: { value: C(0xff7a2a) } }); onda.position.set(p.x, y0 + 0.06, p.z);
+  const onda = chao(ctx.cena, R, FRAG_ONDA, { uR: { value: 0 }, uCor: { value: C(0xff7a2a) } }); onda.position.set(p.x, y0 + 0.06, p.z);
   const queimado = chao(ctx.cena, R * 0.75, FRAG_QUEIMADO, { uFrio: { value: 0 } }, false, 24); queimado.position.set(p.x, y0 + 0.04, p.z); queimado.rotation.z = ctx.rng() * 6.28;
   const faiscas = new Particulas(ctx.cena, 260, { forma: 0, gravidade: 14, arrasto: 0.6 });
   const fumaca = new Particulas(ctx.cena, 48, { forma: 2, aditiva: false, gravidade: -1.0, arrasto: 0.8, ordem: 28 });
@@ -114,12 +114,12 @@ EFEITOS.fogo_explosao = (ctx, op) => {
       t += dt;
       // bola: cresce até o raio em 0,4 s, ferve e queima até 1,6 s
       const kc = ease.saida(Math.min(1, t / 0.4));
-      esfera.scale.setScalar(Math.max(0.05, R * (0.2 + 0.8 * kc)) * (leve ? 0.9 : 1));
+      esfera.scale.setScalar(Math.max(0.05, R * 0.82 * (0.2 + 0.8 * kc)) * (leve ? 0.9 : 1));   // com a deformação (até +16%) fica dentro do raio
       esfera.position.y = y0 + R * (0.18 + 0.12 * kc) + Math.max(0, t - 0.4) * 1.2;
       const u = esfera.material.uniforms; u.uT.value = t; u.uQueima.value = Math.min(1.05, Math.max(0, (t - 0.35) / 1.3)); u.uK.value = 1;
       esfera.visible = u.uQueima.value < 1.04;
       // clarão de abertura
-      clarao.position.set(p.x, y0 + R * 0.35, p.z); virar(clarao, ctx.cam()); clarao.scale.setScalar(R * 1.3 * (0.6 + 0.6 * Math.min(1, t / 0.08)));
+      clarao.position.set(p.x, y0 + R * 0.35, p.z); virar(clarao, ctx.cam()); clarao.scale.setScalar(R * 0.95 * (0.6 + 0.6 * Math.min(1, t / 0.08)));
       clarao.material.uniforms.uK.value = Math.max(0, 1 - t / 0.3) * 0.9;
       // onda no chão
       onda.material.uniforms.uR.value = Math.min(1, ease.saida(Math.min(1, t / 0.55)));
@@ -184,7 +184,7 @@ EFEITOS.cura_fio = (ctx, op) => {
 // luz dourada que sobe do alvo, pétalas de luz e um selo no chão; sem explosão (op.p = pés do alvo, op.alt = altura)
 EFEITOS.cura_luz = (ctx, op) => {
   const p = op.p.clone(), alt = op.alt || 2.4, y0 = op.chaoY ?? p.y;
-  const selo = chao(ctx.cena, 2.1, FRAG_SELO, { uCor: { value: C(0xffcf6a) } }); selo.position.set(p.x, y0 + 0.05, p.z);
+  const selo = chao(ctx.cena, 0.9, FRAG_SELO, { uCor: { value: C(0xffcf6a) } }); selo.position.set(p.x, y0 + 0.05, p.z);
   const petalas = new Particulas(ctx.cena, 90, { forma: 1, gravidade: -0.35, arrasto: 1.1 });
   const motas = new Particulas(ctx.cena, 120, { forma: 0, gravidade: -1.6, arrasto: 1.5 });
   const coluna = quadro(ctx.cena, `uniform float uT, uK; varying vec2 vUv;
@@ -219,7 +219,7 @@ EFEITOS.cura_luz = (ctx, op) => {
 // pancada no chão: anel de poeira e rachadura, terra que sobe (op.p = pés)
 EFEITOS.furia_pisada = (ctx, op) => {
   const p = op.p.clone(), y0 = op.chaoY ?? p.y;
-  const onda = chao(ctx.cena, 3.4, FRAG_ONDA, { uR: { value: 0 }, uCor: { value: C(0xc8783a) } }); onda.position.set(p.x, y0 + 0.05, p.z);
+  // QA 1: a Fúria não tem área, então não desenha anel no chão (fica a poeira e as pedras)
   const poeira = new Particulas(ctx.cena, 90, { forma: 2, aditiva: false, gravidade: -0.4, arrasto: 2.4, ordem: 27 });
   const pedras = new Particulas(ctx.cena, 60, { forma: 0, aditiva: false, gravidade: 18, arrasto: 0.5, ordem: 27 });
   for (let i = 0; i < quantos(ctx, 50); i++) {
@@ -234,11 +234,11 @@ EFEITOS.furia_pisada = (ctx, op) => {
   let t = 0;
   return {
     update(dt) {
-      t += dt; onda.material.uniforms.uR.value = ease.saida(Math.min(1, t / 0.45)); onda.material.uniforms.uK.value = Math.max(0, 1 - t / 0.8) * 0.8; onda.material.uniforms.uT.value = t;
+      t += dt;
       poeira.update(dt, ctx.alturaTela()); pedras.update(dt, ctx.alturaTela());
       return t < 2.2;
     },
-    parar() { remover(onda); poeira.remover(); pedras.remover(); },
+    parar() { poeira.remover(); pedras.remover(); },
   };
 };
 // aura vermelha no corpo: labaredas em volta, calor subindo; op.p() = pés a cada quadro, op.alt, op.forte (0..1)
@@ -256,16 +256,21 @@ EFEITOS.furia_aura = (ctx, op) => {
       const p = op.p(), cam = ctx.cam(), giro = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
       // as chamas ficam atrás do corpo (do ponto de vista de cada tela): o corpo tapa o meio e a aura aparece em
       // volta da silhueta, como nos animes, em vez de cobrir o personagem
-      const ax = p.x - cam.position.x, az = p.z - cam.position.z, al = Math.hypot(ax, az) || 1, atras = alt * 0.22;
-      for (const q of chamas) {
-        const a = q.userData.a + t * 0.6, r = 0.55;
-        q.position.set(p.x + (ax / al) * atras + Math.cos(a) * r * 0.5, p.y + alt * 0.5, p.z + (az / al) * atras + Math.sin(a) * r * 0.5);
-        q.rotation.set(0, giro, 0); q.scale.set(alt * 0.58, alt * 1.15, 1);
-        q.material.uniforms.uT.value = t + q.userData.f; q.material.uniforms.uK.value = k * 0.4;
-      }
+      // QA 1: atrás do corpo a aura sumia para quem está atrás dele (a 3ª pessoa de quem usa a Fúria). Agora as chamas
+      // ficam nos lados da silhueta, vistos de cada tela (e um pouco atrás), e uma sobre a cabeça: não cobrem o corpo
+      // e aparecem de qualquer ângulo
+      const ax = p.x - cam.position.x, az = p.z - cam.position.z, al = Math.hypot(ax, az) || 1, lx = az / al, lz = -ax / al, atras = alt * 0.08;
+      chamas.forEach((q, i) => {
+        const u = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, ond = Math.sin(t * 2.1 + q.userData.f) * 0.05 * alt;
+        const lado = i === Math.floor(n / 2) ? 0 : Math.sign(u) * (alt * 0.17 + Math.abs(u) * alt * 0.06) + ond;
+        const topo = i === Math.floor(n / 2);
+        q.position.set(p.x + lx * lado + (ax / al) * atras, p.y + (topo ? alt * 0.92 : alt * (0.38 + 0.1 * Math.abs(u))), p.z + lz * lado + (az / al) * atras);
+        q.rotation.set(0, giro, 0); q.scale.set(topo ? alt * 0.28 : alt * 0.2, topo ? alt * 0.45 : alt * (0.75 + 0.15 * (1 - Math.abs(u))), 1);
+        q.material.uniforms.uT.value = t + q.userData.f; q.material.uniforms.uK.value = k * 0.55;
+      });
       if (k > 0.2 && Math.random() < dt * 30 * k) brasas.emitir(V(p.x + (ctx.rng() - 0.5) * 1.2, p.y + ctx.rng() * alt, p.z + (ctx.rng() - 0.5) * 1.2), V(0, 1.2, 0), 0.8, 0.07, C(0xffb050), C(0xa01000));
       brasas.update(dt, ctx.alturaTela());
-      ctx.luz(V(p.x, p.y + alt * 0.6, p.z), 0xff3a1a, 3.2 * k, 4.0);   // fraca: a luz vermelha forte pintava o corpo inteiro de laranja
+      ctx.luz(V(p.x, p.y + alt * 0.6, p.z), 0xff3a1a, 1.2 * k, 3.0);   // fraca: a luz vermelha forte pintava o corpo inteiro de laranja (QA 1)
       return !(fim && k < 0.01);
     },
     soltar() { /* a aura já está acesa */ },

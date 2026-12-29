@@ -737,7 +737,11 @@
    "Kaira": "kaira_bola_de_fogo",
    "Guy": "guy_chama_do_altar"
   },
-  "saida": "duas_maos",
+  "saida": {
+   "Kaira": "mao_d",
+   "Guy": "duas_maos",
+   "_": "mao_d"
+  },
   "carga": {
    "efeito": "fogo_carga",
    "tam": 0.8

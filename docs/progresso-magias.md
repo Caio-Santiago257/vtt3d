@@ -9,7 +9,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
-| 1 | 1.4 Três provas (QA 1) | feito (commit `e4a06ce`); **QA 1 REPROVADO (média 2,3), correções a fazer** |
+| 1 | 1.4 Três provas (QA 1) | QA 1 reprovado (média 2,3); correções feitas, **repetição do QA 1 a seguir** |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
@@ -19,38 +19,55 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 
 O arquivo "estranho" que o QA viu aparecer (`fontes/blender/kaira_asas_4_gestos.py`) é rascunho meu do 1.5, escrito enquanto ele rodava.
 
-**Próximo passo exato:** fazer as correções do QA 1, nesta ordem.
-1. **Carregamento:**
-   - pôr prazo e tratar a falha do Effekseer em `efk.js` (`criar`/`initRuntime`). Sem o `.wasm`, o carregamento trava em "Preparando as magias…";
-   - `Magias.carregar` nunca pode travar a tela.
-2. **Formas fiéis à regra:**
-   - o `FRAG_ONDA` com `uR = 0` acende um quadrado (`pecas.js`, `smoothstep(uR, uR*0.4, r)`);
-   - a onda vai a 1,25 × R e a bola deformada passa do raio de 6 m: limitar as duas ao raio;
-   - tirar ou reduzir o anel da Fúria (2,55 m) e o selo da cura (1,6 m), que sugerem uma área que não existe.
-3. **Luz:**
-   - baixar a luz da carga da Bola de Fogo (`efeitos.js`, 4 + 10k), que estoura a Kaira e o Guy;
-   - tirar o disco de borda dura que a carga acende no chão à noite;
-   - na Fúria: sem o corpo laranja, e com a aura visível também de trás, em 3ª pessoa para quem a usa.
-4. **Gesto:**
-   - camada `tronco` sempre que o personagem anda, nada ou voa. O `userData.andando` nunca é ligado (`magias-fx.js`);
-   - a Bola de Fogo da Kaira sai da mão direita (`mao_d`), e não do meio das mãos;
-   - ligar `interromper` no dano e na troca de modelo (Revelação);
-   - não deixar duas conjurações dividirem a mesma ação, porque `clipAction` devolve a mesma para as duas;
-   - deixar os socos no peito do Ghult'ok legíveis.
-5. **Fúria e mesa:**
-   - fim da Fúria com `magia_fim`, e a Fúria guardada em `magiasVivas` para quem entra no meio;
-   - usar `t0` para acertar uma tela atrasada.
-6. **Desempenho:**
-   - a rasterização ficou 1,3 a 2,5 vezes mais lenta que a v46 (suspeitos: o `gl_FragDepth` da `NightPass` e o `addMascara`);
-   - a Bola de Fogo soma 50 chamadas de desenho e tem um pico de 130 ms.
-7. **Kaira com asas:** o rosto sai facetado e diferente, e o vestido mais branco. A troca só da textura não basta, e a solução depende de reduzir o modelo de 5,4 milhões de triângulos numa máquina com mais memória (pode ser o Blender do Caio).
-8. **Miúdos:**
-   - uma linha morta duplicada em `common.js` `play()`;
-   - a seção "Pendências" daqui está desatualizada (o menu fora de combate já mostra magias sem área);
-   - a "Chama do Altar" do Guy tem o mesmo efeito da Bola de Fogo da Kaira (só o gesto muda);
-   - o `telas.py` não lança a Fúria (`quem = None`).
+**Correções do QA 1 (feitas em 2026-12-29, à tarde)**
 
-Depois: chamar um agente de qualidade novo, só para os itens corrigidos (no máximo 2 repetições). Daí seguir para o 1.5.
+1. **Carregamento (feito):**
+   - o `effekseer.wasm` é conferido antes (HEAD); o script, o `initRuntime` e cada `.efkefc` têm prazo (`comPrazo`, em `efk.js`), e o `Magias.carregar` captura qualquer falha;
+   - testado com o `.wasm` bloqueado (404): o jogo carrega em 5 s, sem Effekseer, e só registra um aviso no console.
+2. **Formas (feito):**
+   - a onda da Bola de Fogo para no raio da regra (antes ia a 1,25 × R);
+   - a bola é escalada em 0,82, e com a deformação (até +16%) fica dentro do raio;
+   - o clarão encolheu para 0,95 × R e os raios dele somem antes da borda do quadro;
+   - o `FRAG_ONDA` descarta tudo com `uR` 0 e fora do círculo, o que tira o quadrado aceso;
+   - a Fúria ficou sem anel no chão (só poeira e pedras), e o selo da cura ficou do tamanho dos pés do alvo (0,9 u).
+3. **Luz (feito):**
+   - a luz da carga da Bola de Fogo foi de 4 + 10k para 1 + 2,2k;
+   - à noite, a luz da magia cai suave (curva cúbica, força até 1), sem o disco de borda dura;
+   - na Fúria, a luz foi de 3,2 para 1,2, e as chamas da aura ficam nos lados da silhueta e uma sobre a cabeça, vistas de cada tela. Assim não cobrem o corpo e aparecem também de costas.
+4. **Gesto (feito):**
+   - corpo inteiro só quando o personagem está parado de pé (`estado()` do personagem igual a `Idle`); andando, nadando ou voando, o gesto fica no tronco;
+   - a Bola de Fogo da Kaira sai da mão direita (`saida` por herói no catálogo: Kaira `mao_d`, Guy `duas_maos`);
+   - a soltura é contada no tempo da própria conjuração, e não na ação do mixer, então duas conjurações seguidas não se misturam;
+   - a troca de modelo no meio do gesto (Revelação) interrompe a magia que ainda não saiu;
+   - um `once` de dano ou de morte também interrompe. O jogo hoje não toca `hit` em lugar nenhum: fica pronto para quando tocar;
+   - os socos no peito do Ghult'ok ficaram maiores e mais longos, e o cotovelo abre para fora.
+5. **Fúria e mesa (feito):**
+   - o servidor manda `magia_fim` quando a área de uma magia some (antes não mandava nunca) e quando a Fúria acaba (10 minutos; uma Fúria nova troca a anterior);
+   - a Fúria fica em `magiasVivas`, então quem entra no meio a recebe;
+   - **não feito:** usar o `t0` para acertar uma tela atrasada (os relógios das telas não estão sincronizados).
+6. **Desempenho (medido, sem regressão clara):** medi a v46 e a versão atual na mesma hora, intercaladas (rasterização no swiftshader, mediana).
+
+   | Mapa e hora | v46 | Atual |
+   |---|---|---|
+   | Poço, manhã | 2,6 / 3,7 / 4,6 ms | 7,3 / 4,7 / 5,6 / 4,0 / 6,1 ms |
+   | Navio, noite | 3,5 / 3,7 ms | 4,9 / 3,9 ms |
+
+   - Tirar a máscara (6,0 / 4,6 / 6,1) ou o `gl_FragDepth` (10,8 / 4,5 / 9,4) não melhorou. O ruído desta máquina é de ±50%, então não dá para atribuir a diferença a nenhuma das duas.
+   - Chamadas de desenho: +5 no poço. Download do poço: 15,4 → 20,5 MB (os heróis ficaram com relevo, máscara e gestos).
+   - O número real precisa vir do celular (medidor na aba Magias).
+7. **Kaira com asas:** não refeita. Precisa reduzir o modelo original de 5,4 milhões de triângulos, e isso não cabe nos 8 GB daqui (dá para fazer no Blender do Caio).
+8. **Miúdos:**
+   - a linha morta de `common.js` `play()` saiu;
+   - a seção "Pendências" foi atualizada;
+   - o `diagnostico.py` aceita `MAPAS=poco-da-lua:manha,...`;
+   - a "Chama do Altar" do Guy ainda tem o efeito da Bola de Fogo da Kaira (fica para a fase 2);
+   - o `telas.py` com Fúria ficou como estava.
+
+**Testes depois das correções:** passaram validador, sintaxe, `ws_magia.mjs` e `personagens.py`. Pela tela, a Fúria do Ghult'ok fora de combate deu `magia_fx`, o gesto e a aura, sem erro no console. As folhas (`docs/capturas/1.4/qa1_*.jpg`) mostram: sem quadrado no impacto, a Kaira sem estourar, a aura visível de costas e os socos legíveis.
+
+**Próximo passo exato:**
+1. Repetição do QA 1: chamar um agente de qualidade novo, só para os itens corrigidos e o que eles podem ter quebrado.
+2. Depois, o 1.5.
 
 **Rascunhos do 1.5** (feitos enquanto o QA rodava; nada disso está ligado ao jogo nem foi testado):
 - `fontes/rascunhos_1.5/gestos_15.py`: os gestos que faltam da Kaira (sopro, mãos flamejantes, relâmpago, mísseis, raio de gelo, tempestade de gelo, padrão hipnótico, muralha de fogo, porta/piscar) e do Guy (palavra curativa, chama sagrada, raio guia, bênção, guardiões, arma espiritual, coluna de chamas, revivificar). Eles entram em `fontes/blender/gestos.py`.
@@ -275,7 +292,8 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 - **Sincronia entre telas:** com três telas WebGL em dois núcleos sem placa de vídeo, cada quadro leva segundos, então os tempos medidos aqui não valem. A mesma origem e o mesmo destino foram confirmados nas três telas. O atraso real (alvo: até 150 ms) precisa ser medido no PC do Caio ou numa máquina com placa de vídeo.
 - **Câmera de conjuração:** testada só por código. No jogo, o efeito em 3ª pessoa apareceu certo (`TERCEIRA=1`); a troca automática da 1ª para a 3ª pessoa ainda precisa ser vista no celular.
 - **Revelação Celestial no meio do gesto:** o diretor ainda não chama `interromper` quando o modelo troca (passo 1.5).
-- **Magia fora de combate sem área** (Curar Ferimentos, Fúria): o servidor aceita a mensagem `magia`, mas o menu fora de combate ainda só mostra magias de área (passo 1.4).
+- **Kaira com asas:** o rosto continua diferente (QA 1). Refazer pela etapa 1 do modelo, numa máquina com mais memória.
+- **`t0`:** uma tela atrasada não se acerta (os relógios das telas não estão sincronizados).
 
 ## Continuar em outro PC
 

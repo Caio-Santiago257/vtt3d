@@ -29,7 +29,7 @@ def guy():
 FOGO = {'carga': {'carga': 'carga_fogo', 'lanca': 'lanca_fogo', 'impacto': 'fogo_grande'}}
 # ---------------------------------------------------------------- nível A (assinatura): escritas à mão
 ASSINATURAS = {
-  'Fireball': {'gesto': {'Kaira': 'kaira_bola_de_fogo', 'Kaira_Asas': 'asas_projetar', 'Guy': 'guy_chama_do_altar'}, 'saida': 'duas_maos',
+  'Fireball': {'gesto': {'Kaira': 'kaira_bola_de_fogo', 'Kaira_Asas': 'asas_projetar', 'Guy': 'guy_chama_do_altar'}, 'saida': {'Kaira': 'mao_d', 'Guy': 'duas_maos', '_': 'mao_d'},   # QA 1: a Kaira arremessa com a direita
                'carga': {'efeito': 'fogo_carga', 'tam': 0.8}, 'projetil': {'efeito': 'fogo_bola', 'arco': 1.1, 'tam': 1.0},
                'impacto': {'efeito': 'fogo_explosao', 'escalaPeloRaio': True}, 'luz': '#ff8a3c', 'tremor': 0.8, 'pausa': 0.07, 'marca': 'queimado',
                'som': {'carga': 'carga_fogo', 'lanca': 'lanca_fogo', 'impacto': 'fogo_grande'}, 'leve': {'impacto': 'fogo_explosao', 'tremor': 0.4},

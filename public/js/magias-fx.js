@@ -12,7 +12,7 @@
 //   câmera: const o = magias.tremorCamera(dt) (soma na posição da câmera)
 import * as THREE from 'three';
 import { EFEITOS } from './magias/efeitos.js';
-import { Efk } from './efk.js';
+import { Efk, comPrazo } from './efk.js';
 import * as Som from './magias/som.js';
 import { qualidade } from './magias/qualidade.js';
 
@@ -42,13 +42,17 @@ export class Magias {
     const j = async (u) => { try { const r = await fetch(u); return r.ok ? await r.json() : {}; } catch { return {}; } };
     [this.cat, this.gestos] = await Promise.all([j(CATALOGO), j(GESTOS)]);
     progresso(0.3);
-    if (qualidade() !== 'leve') {
-      this.efk = await Efk.criar(this.renderer);
-      if (this.efk) {
-        const urls = new Set(); for (const e of Object.values(this.cat)) for (const u of e.efk || []) urls.add(u);
-        let n = 0; for (const u of urls) { await this.efk.carregar(u); progresso(0.3 + 0.7 * (++n / urls.size)); }
+    // nada aqui pode travar a tela de carregamento: o Effekseer tem prazo e, se falhar, o jogo segue sem ele
+    // (os efeitos próprios em three.js não dependem dele)
+    try {
+      if (qualidade() !== 'leve') {
+        this.efk = await Efk.criar(this.renderer);
+        if (this.efk) {
+          const urls = new Set(); for (const e of Object.values(this.cat)) for (const u of e.efk || []) urls.add(u);
+          let n = 0; for (const u of urls) { await comPrazo(this.efk.carregar(u), 8000, u).catch(() => false); progresso(0.3 + 0.7 * (++n / urls.size)); }
+        }
       }
-    }
+    } catch (err) { console.warn('[magias] seguindo sem Effekseer:', err.message); this.efk = null; }
     progresso(1);
   }
 
@@ -69,6 +73,7 @@ export class Magias {
     return null;
   }
   socket(ator, saida) {
+    if (saida && typeof saida === 'object') saida = saida[ator && ator.hero] || saida._ || 'mao_d';   // saída por herói
     const o = ator && ator.char && ator.char.obj, h = ator && ator.holder;
     const nomes = { mao_d: ['socket_hand_r'], mao_e: ['socket_hand_l'], duas_maos: ['socket_hand_l', 'socket_hand_r'], cabeca: ['socket_head'], peito: ['Spine2'], pes: [] }[saida] || ['socket_hand_r'];
     const pts = [];
@@ -95,7 +100,10 @@ export class Magias {
     const heroi = (ator && ator.hero) || m.por.hero;
     const voando = !!(ator && ator.form && ator.form.on);
     const g = this.escolherGesto(e, heroi, voando, ator);
-    const c = { m, e, ator, heroi, g, t: 0, fase: 'preparar', fx: [], soltou: false, ok: true, r: rng(m.seed) };
+    const c = { m, e, ator, heroi, g, t: 0, fase: 'preparar', fx: [], soltou: false, ok: true, r: rng(m.seed), charInicio: ator && ator.char };
+    if (ator && ator.char && !ator.char._magiaHit) {   // QA 1: dano ou morte no meio do gesto cancelam a magia que ainda não saiu
+      ator.char._magiaHit = true; ator.char.aoInterromper = () => { for (const x of this.vivos) if (x.charInicio === ator.char && !x.soltou) this.interromperC(x); };
+    }
     c.leve = this.vivos.filter((x) => x.grande && !x.fim).length >= 3;
     c.grande = !!(e.impacto && (e.impacto.efeito || '').match(/explosao|coluna|tempestade/));
     if (atrasado) {   // quem entrou no meio: só o que dura
@@ -106,7 +114,9 @@ export class Magias {
     // gesto (camada) e carga
     if (ator && ator.char) {
       const ch = ator.char;
-      const parado = !(ator.holder && ator.holder.userData && ator.holder.userData.andando);
+      // QA 1: corpo inteiro só parado de pé; andando, nadando ou voando o gesto fica no tronco (as pernas seguem o clipe)
+      const est = ch.estado ? ch.estado() : 'Idle';
+      const parado = est === 'Idle';
       const camada = g.camada === 'corpo' && parado ? 'corpo' : 'tronco';
       c.acao = g.clip && ch.gesto ? ch.gesto(g.clip, { camada }) : null;
       if (!c.acao && ch.once && ch.has && ch.has('cast')) { ch.once(['cast']); c.reserva = true; }
@@ -193,13 +203,12 @@ export class Magias {
   /** a magia que dura acabou (mensagem do servidor ou troca de mapa) */
   encerrar(id) { for (const c of this.vivos) if (c.m.id === id && c.perm) { c.perm.encerrar ? c.perm.encerrar() : (c.perm.dead = true); this.marcar(c, 'encerrar'); } }
   /** dano, morte, troca de modelo: o gesto e a carga somem sem deixar nada na mão */
-  interromper(key) {
-    for (const c of this.vivos) if (c.m.por.key === key && !c.soltou) {
-      c.soltou = true; c.cancelada = true;
-      if (c.carga) { c.carga.parar(); c.fx = c.fx.filter((f) => f !== c.carga); c.carga = null; }
-      const at = this.ator(key); if (at && at.char && at.char.pararGesto) at.char.pararGesto(0.1);
-      this.marcar(c, 'interrompida');
-    }
+  interromper(key) { for (const c of this.vivos) if (c.m.por.key === key && !c.soltou) this.interromperC(c); }
+  interromperC(c) {
+    c.soltou = true; c.cancelada = true;
+    if (c.carga) { c.carga.parar(); c.fx = c.fx.filter((f) => f !== c.carga); c.carga = null; }
+    const ch = c.charInicio || (c.ator && c.ator.char); if (ch && ch.pararGesto) ch.pararGesto(0.1);
+    this.marcar(c, 'interrompida');
   }
   /** fn daqui a s segundos do tempo da magia (anda junto com a câmera lenta e com a pausa de impacto) */
   agendar(c, s, fn) { (c.agenda = c.agenda || []).push({ t: (c.ta || 0) + s, fn }); }
@@ -214,9 +223,11 @@ export class Magias {
     this.pedidoLuz = null;
     for (const c of this.vivos) {
       c.t += dt;
+      if (!c.soltou && c.m.por) { const a = this.ator(c.m.por.key); if (a) c.ator = a; }
       if (!c.soltou) {
-        const tempo = c.acao ? c.acao.time : c.t;
-        if (tempo >= c.soltar || c.t > c.soltar + 1.5) this.soltar(c);
+        // QA 1: o tempo é o da própria conjuração (duas conjurações seguidas dividem a mesma ação do mixer)
+        if (c.ator && c.ator.char && c.charInicio && c.ator.char !== c.charInicio) { this.interromperC(c); continue; }   // trocou de modelo (Revelação)
+        if (c.t >= c.soltar) this.soltar(c);
       }
       if (c.ateFim !== undefined && c.t > c.ateFim && c.perm && !c.perm.encerrou) { c.perm.encerrou = true; c.perm.encerrar && c.perm.encerrar(); }
       // efeitos que nascem durante este passo (o impacto nasce quando o projétil chega) entram no fim da lista
@@ -232,7 +243,7 @@ export class Magias {
     const L = this.pedidoLuz;
     if (L) { this.luzP.position.copy(L.p); this.luzP.color.set(L.cor); this.luzP.intensity = L.forca; this.luzP.distance = L.raio * 2.2; }
     else this.luzP.intensity = 0;
-    if (this.night) this.night.luzMagia(L ? L.p : null, L ? L.raio * 1.6 : 1, L ? this.luzP.color : null, L ? Math.min(1.6, L.forca / 90) : 0);
+    if (this.night) this.night.luzMagia(L ? L.p : null, L ? L.raio * 1.6 : 1, L ? this.luzP.color : null, L ? Math.min(1.0, L.forca / 110) : 0);
     const eu = this.eu(); if (eu && eu.holder) Som.setOuvinte(eu.holder.getWorldPosition(_v));
   }
   /** deslocamento da câmera pelo tremor (trauma²), em tempo real; zera sozinho */
