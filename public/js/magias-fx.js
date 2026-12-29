@@ -24,6 +24,8 @@ const _v = new THREE.Vector3();
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 const reduzMovimento = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('vtt.tremor') === '0'; } catch { return false; } };
 
+const ESCALA_HEROI = { Guy: 0.55 };
+
 export class Magias {
   constructor({ renderer, cenaJogo, cam, session, night = null, eu = () => null, galeria = false }) {
     Object.assign(this, { renderer, cenaJogo, cam, session, night, eu, galeria });
@@ -64,7 +66,14 @@ export class Magias {
   }
 
   // ---------------------------------------------------------------- quem conjura, onde está a mão
-  ator(key) {
+  ator(key) { return this.visivel(this.atorBruto(key)); }
+  /** QA 1: com a Revelação, o modelo que aparece é o form.char (as asas); o resto do jogo guarda o de chão em char */
+  visivel(a) {
+    if (!a) return a;
+    const f = a.form, voando = !!(f && (f.on || f.state === 'asas' || f.state === 'subindo'));
+    return f && f.char && f.char !== a.char ? { ...a, char: f.char, charBase: a.char, voando } : { ...a, voando };
+  }
+  atorBruto(key) {
     const eu = this.eu();
     if (eu && eu.key === key) return eu;
     if (!this.session) return null;
@@ -98,7 +107,7 @@ export class Magias {
     const e = this.cat[m.en] || this.cat.__reserva || {};
     const ator = this.ator(m.por.key);
     const heroi = (ator && ator.hero) || m.por.hero;
-    const voando = !!(ator && ator.form && ator.form.on);
+    const voando = !!(ator && ator.voando);
     const g = this.escolherGesto(e, heroi, voando, ator);
     const c = { m, e, ator, heroi, g, t: 0, fase: 'preparar', fx: [], soltou: false, ok: true, r: rng(m.seed), charInicio: ator && ator.char };
     if (ator && ator.char && !ator.char._magiaHit) {   // QA 1: dano ou morte no meio do gesto cancelam a magia que ainda não saiu
@@ -106,9 +115,10 @@ export class Magias {
     }
     c.leve = this.vivos.filter((x) => x.grande && !x.fim).length >= 3;
     c.grande = !!(e.impacto && (e.impacto.efeito || '').match(/explosao|coluna|tempestade/));
-    if (atrasado) {   // quem entrou no meio: só o que dura
+    if (atrasado) {   // quem entrou no meio (ou trocou de mapa): só o que dura
       if (!e.permanece) return;
       c.soltou = true; c.fase = 'permanecer'; this.iniciarPermanencia(c);
+      if (m.ate && this.session && this.session.agora) c.ateFim = Math.max(0, (m.ate - this.session.agora() * 1000) / 1000);   // o tempo que ainda falta
       this.vivos.push(c); return;
     }
     // gesto (camada) e carga
@@ -122,6 +132,11 @@ export class Magias {
       if (!c.acao && ch.once && ch.has && ch.has('cast')) { ch.once(['cast']); c.reserva = true; }
     }
     c.soltar = c.acao ? g.soltar : g.soltar || 0.5;
+    // QA 1: tela que recebeu atrasada (rede, carga) adianta a magia pelo relógio do servidor (session.agora)
+    if (m.t0 && this.session && this.session.agora && this.session.clockOff !== undefined) {
+      const atraso = this.session.agora() - m.t0 / 1000;
+      if (atraso > 0.12 && atraso < 5) { c.t = Math.min(atraso, c.soltar); if (c.acao) c.acao.time = Math.min(c.acao.time + c.t, c.acao.getClip().duration); }
+    }
     if (e.som && e.som.carga) Som.tocar(e.som.carga, this.socket(ator, e.saida));
     if (e.carga && EFEITOS[e.carga.efeito]) c.fx.push(c.carga = this.efeito(c, e.carga.efeito, { ...e.carga, p: () => this.socket(c.ator, e.saida), dur: c.soltar }));
     this.vivos.push(c);
@@ -138,6 +153,8 @@ export class Magias {
   }
   efeito(c, nome, op) {
     const ctx = this.ctx(c);
+    // QA 1: o Guy tem 1 m; a bola na mão e o projétil do tamanho da Kaira cobriam o corpo dele
+    const k = ESCALA_HEROI[c.heroi]; if (k && op && op.tam && (nome.endsWith('_carga') || nome.endsWith('_bola'))) op = { ...op, tam: op.tam * k };
     try { const f = EFEITOS[nome](ctx, op); f.nome = nome; return f; } catch (err) { console.warn('[magias] efeito', nome, err); return { update: () => false, parar() {} }; }
   }
   ctx(c) {
@@ -212,6 +229,8 @@ export class Magias {
   }
   /** fn daqui a s segundos do tempo da magia (anda junto com a câmera lenta e com a pausa de impacto) */
   agendar(c, s, fn) { (c.agenda = c.agenda || []).push({ t: (c.ta || 0) + s, fn }); }
+  /** magias que duram e acompanham uma pessoa (Fúria): sobrevivem à troca de mapa (QA 1: sumiam só em algumas telas) */
+  pessoais() { return this.vivos.filter((c) => c.perm && !c.fim && !c.cancelada && !c.m.area && c.e.permanece && c.e.permanece.segue !== false && !(c.perm.encerrou)).map((c) => c.m); }
   limpar() { for (const c of this.vivos) for (const f of c.fx) f.parar(); this.vivos = []; if (this.efk) this.efk.pararTudo(); }
   marcar(c, fase) { c.fase = fase; this.diag.eventos.push({ id: c.m.id, en: c.m.en, fase, t: performance.now(), relogio: Date.now() }); if (this.diag.eventos.length > 60) this.diag.eventos.shift(); }
 
@@ -256,7 +275,7 @@ export class Magias {
   desenhar(camera) {
     const r = this.renderer, ac = r.autoClear;
     if (this.cena.children.length) { r.autoClear = false; r.render(this.cena, camera); r.autoClear = ac; }
-    if (this.efk) this.efk.desenhar(camera);
+    if (this.efk && this.efk.vivos && this.efk.vivos.size) this.efk.desenhar(camera);   // sem efeito no ar, não desenha (QA 1: custo)
   }
   ativas() { return this.vivos.length; }
 }

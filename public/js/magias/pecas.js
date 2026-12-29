@@ -210,7 +210,7 @@ export class Rastro {
         fragmentShader: cs(RUIDO + `uniform vec3 uCor; uniform float uK, uT; varying vec2 vUv;
           void main(){ float cab = vUv.x; float lado = 1.0 - abs(vUv.y * 2.0 - 1.0);
             float n = vn(vec3(vUv.x * 9.0 - uT * 12.0, vUv.y * 3.0, uT));
-            float forma = smoothstep(0.0, 0.5, lado - (1.0 - cab) * 0.55 + (n - 0.5) * 0.5);
+            float forma = smoothstep(0.05, 0.75, lado - (1.0 - cab) * 0.5 + (n - 0.5) * 0.35);   // borda macia (QA 1: fitas chapadas)
             vec3 fumo = vec3(0.16, 0.1, 0.08), brasa = uCor * 0.9, miolo = vec3(1.0, 0.78, 0.32);
             vec3 c = mix(mix(fumo, brasa, smoothstep(0.15, 0.55, cab)), miolo, smoothstep(0.7, 1.0, cab) * lado);
             float a = forma * smoothstep(0.0, 0.35, cab) * (0.55 + 0.45 * cab) * uK;

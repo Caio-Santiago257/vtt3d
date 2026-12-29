@@ -79,7 +79,9 @@ const session = new Session({
   magias: async (prog) => {
     magiasGM.session = session; magiasGM.night = nightGM;
     magiasGMProntas = magiasGMProntas || magiasGM.carregar(prog); await magiasGMProntas;
-    magiasGM.limpar(); for (const x of session.magiasIniciais || []) magiasGM.receber(x, true); session.magiasIniciais = [];
+    const ficam = magiasGM.pessoais(); magiasGM.limpar();   // a Fúria vai junto com quem a usa
+    const ids = new Set(); for (const x of [...ficam, ...(session.magiasIniciais || [])]) if (!ids.has(x.id)) { ids.add(x.id); magiasGM.receber(x, true); }
+    session.magiasIniciais = [];
   },
   on: {
     magia(m) { magiasGM.receber(m); },

@@ -9,7 +9,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
-| 1 | 1.4 Três provas (QA 1) | QA 1 reprovado (média 2,3); correções feitas, **repetição do QA 1 a seguir** |
+| 1 | 1.4 Três provas (QA 1) | QA 1 reprovado (2,3); 1ª repetição reprovada (2,6); correções feitas, **2ª e última repetição a seguir** |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
@@ -65,9 +65,29 @@ O arquivo "estranho" que o QA viu aparecer (`fontes/blender/kaira_asas_4_gestos.
 
 **Testes depois das correções:** passaram validador, sintaxe, `ws_magia.mjs` e `personagens.py`. Pela tela, a Fúria do Ghult'ok fora de combate deu `magia_fx`, o gesto e a aura, sem erro no console. As folhas (`docs/capturas/1.4/qa1_*.jpg`) mostram: sem quadrado no impacto, a Kaira sem estourar, a aura visível de costas e os socos legíveis.
 
+**1ª repetição do QA 1 (commit `67230dc`): REPROVADA (média 2,6).** Relatório em `docs/qa/qa1_repeticao1.md`.
+
+**Correções da 1ª repetição**
+- **Fúria na troca de mapa** (diferença entre telas): o diretor guarda as magias que duram e acompanham uma pessoa (`pessoais()`) e as recria depois do `limpar()` do mapa novo, sem repetir o que vier no `init`. Vale no jogador e no mestre.
+  - Testado pela tela: Fúria no poço, troca para o navio, e ela continua `permanecer`, sem erro.
+  - Quem entra no meio recebe o tempo que falta (`ate` do servidor, com `session.agora()`).
+- **Revelação:** o diretor usa o modelo que aparece (`form.char`) e marca `voando` por `form.state` (`asas` ou `subindo`). Assim a troca de modelo no meio do gesto interrompe a magia, e o `voando` funciona no jogo, não só na galeria.
+- **`t0`:** a tela que recebe atrasada adianta a magia pelo relógio do servidor (`session.agora()` e `clockOff`, que já existiam), até a soltura.
+- **Luz na soltura:**
+  - a luz do projétil cresce ao se afastar da mão (22 só a 4 u);
+  - no Guy, a bola na mão e o projétil ficam a 0,55 do tamanho (`ESCALA_HEROI`);
+  - o rastro ficou mais longo, com borda macia;
+  - a bola da explosão sobe no máximo 0,12 × R.
+- **Socos no peito:** os ângulos saíram de uma busca no rig. O punho fica a 2 cm de um ponto 30 cm à frente do `Spine2`, na frente da capa.
+- **Desempenho:**
+  - o Effekseer só desenha quando há efeito no ar;
+  - fiz uma bisseção no poço de manhã, com v46, 1.2, 1.3 e atual, em servidores separados e intercalados. Resultado (mediana, ms): v46 3,7 e 3,2; 1.2 3,4 e 3,0; 1.3 3,5 e 5,0; atual 5,6 e 3,8. O ruído é da mesma ordem que a diferença;
+  - o número de triângulos muda de servidor para servidor (219 mil contra 282 mil), porque os jogadores que ficaram dos testes entram na cena. Comparações entre servidores diferentes não valem;
+  - **orçamento** (no swiftshader, contra a v46 na mesma hora): rasterização mediana até 1,5 vez a v46, chamadas de desenho até +10% parado, download até +35% por mapa. O número que vale é o do celular.
+
 **Próximo passo exato:**
-1. Repetição do QA 1: chamar um agente de qualidade novo, só para os itens corrigidos e o que eles podem ter quebrado.
-2. Depois, o 1.5.
+1. 2ª e última repetição do QA 1, com um agente novo.
+2. Se ainda reprovar, registrar as pendências e seguir para o 1.5, como manda a missão.
 
 **Rascunhos do 1.5** (feitos enquanto o QA rodava; nada disso está ligado ao jogo nem foi testado):
 - `fontes/rascunhos_1.5/gestos_15.py`: os gestos que faltam da Kaira (sopro, mãos flamejantes, relâmpago, mísseis, raio de gelo, tempestade de gelo, padrão hipnótico, muralha de fogo, porta/piscar) e do Guy (palavra curativa, chama sagrada, raio guia, bênção, guardiões, arma espiritual, coluna de chamas, revivificar). Eles entram em `fontes/blender/gestos.py`.

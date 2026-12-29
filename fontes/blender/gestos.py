@@ -166,9 +166,11 @@ def ghultok_furia(t):
     # braços: punho no peito (cada um na sua vez), depois para baixo e para trás, depois abertos e dobrados
     def braco(s, bate):
         # (Y com side(): positivo fecha, negativo abre o braço para o lado)
-        sw = -72 * bate + 22 * afunda - 12 * urra
-        el = -138 * bate - 30 * afunda - 35 * urra
-        P.side(s, 'Arm', (Y, 6 - 34 * bate + 6 * afunda - 58 * urra), (X, sw), (Z, -58 * bate))
+        # QA 1 (repetição): o punho subia à altura da cabeça. Ângulos achados por busca no rig (punho a 2 cm de um
+        # ponto 30 cm à frente do Spine2, na frente da capa)
+        sw = -30 * bate + 22 * afunda - 12 * urra
+        el = -90 * bate - 30 * afunda - 35 * urra
+        P.side(s, 'Arm', (Y, 6 - 36 * bate + 6 * afunda - 58 * urra), (X, sw), (Z, -80 * bate))
         P.side(s, 'ForeArm', (X, el)); P.side(s, 'Hand', (X, -10 * urra))
         P.side(s, 'HandFingers1', (X, -70)); P.side(s, 'HandFingers2', (X, -70)); P.side(s, 'HandIndex1', (X, -65)); P.side(s, 'HandIndex2', (X, -65))
     braco(-1, b1); braco(1, b2)

@@ -341,8 +341,9 @@ function entrar() {
     preparar: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
     magias: async (prog) => {
       magiasProntas = magiasProntas || magias.carregar(prog); await magiasProntas;
+      const ficam = magias.pessoais();   // a Fúria vai junto com quem a usa
       magias.limpar();   // mapa novo: nada das magias do mapa anterior fica
-      for (const x of session.magiasIniciais || []) magias.receber(x, true);
+      const ids = new Set(); for (const x of [...ficam, ...(session.magiasIniciais || [])]) if (!ids.has(x.id)) { ids.add(x.id); magias.receber(x, true); }
       session.magiasIniciais = [];
     },
     hello: () => (COMP ? { token, comp: POSSESS } : POSSESS ? {} : { name: nome, hero, token }),

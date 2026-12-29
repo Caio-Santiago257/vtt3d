@@ -44,7 +44,7 @@ EFEITOS.fogo_carga = (ctx, op) => {
 // projétil: a bola sai da mão e voa em arco até o ponto, com rastro e luz; chama op.chegou() na chegada
 EFEITOS.fogo_bola = (ctx, op) => {
   const bola = quadro(ctx.cena, FRAG_BOLA_FOGO, { uSobe: { value: 0.4 } });
-  const rastro = new Rastro(ctx.cena, ctx.qual === 'leve' ? 12 : 22, 0.6, C(0xff5a18), { pintado: true });
+  const rastro = new Rastro(ctx.cena, ctx.qual === 'leve' ? 16 : 32, 0.6 * (op.tam || 1), C(0xff5a18), { pintado: true });
   const brasas = new Particulas(ctx.cena, 160, { forma: 0, gravidade: 3, arrasto: 1.2 });
   const de = op.de.clone(), ate = op.ate.clone(), dist = de.distanceTo(ate);
   const dur = op.dur || 0.28 + dist * 0.012, arco = op.arco ?? 1.1, tam = op.tam || 0.9;
@@ -59,7 +59,7 @@ EFEITOS.fogo_bola = (ctx, op) => {
         bola.material.uniforms.uT.value += dt;
         rastro.update(p, ctx.cam(), dt);
         for (let i = 0; i < quantos(ctx, 3); i++) brasas.emitir(p.clone(), V((ctx.rng() - 0.5) * 2, (ctx.rng() - 0.2) * 1.5, (ctx.rng() - 0.5) * 2), 0.5 + ctx.rng() * 0.4, 0.08 + ctx.rng() * 0.06, cA, cB);
-        ctx.luz(p, 0xff8a3c, 22, 7);
+        ctx.luz(p, 0xff8a3c, 22 * Math.min(1, p.distanceTo(op.de) / 4), 7);   // QA 1: cresce ao se afastar da mão (colada, estourava quem lança)
         if (k >= 1) { chegou = true; bola.visible = false; op.chegou && op.chegou(p.clone()); }
       } else depois += dt;
       rastro.mat.uniforms.uK.value = chegou ? Math.max(0, 1 - depois * 5) : 1;
@@ -115,7 +115,7 @@ EFEITOS.fogo_explosao = (ctx, op) => {
       // bola: cresce até o raio em 0,4 s, ferve e queima até 1,6 s
       const kc = ease.saida(Math.min(1, t / 0.4));
       esfera.scale.setScalar(Math.max(0.05, R * 0.82 * (0.2 + 0.8 * kc)) * (leve ? 0.9 : 1));   // com a deformação (até +16%) fica dentro do raio
-      esfera.position.y = y0 + R * (0.18 + 0.12 * kc) + Math.max(0, t - 0.4) * 1.2;
+      esfera.position.y = y0 + R * (0.18 + 0.12 * kc) + Math.min(R * 0.12, Math.max(0, t - 0.4) * 1.2);   // sobe pouco: não passa da área
       const u = esfera.material.uniforms; u.uT.value = t; u.uQueima.value = Math.min(1.05, Math.max(0, (t - 0.35) / 1.3)); u.uK.value = 1;
       esfera.visible = u.uQueima.value < 1.04;
       // clarão de abertura
