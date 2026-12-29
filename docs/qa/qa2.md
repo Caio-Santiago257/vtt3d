@@ -15,3 +15,10 @@ Folhas de quadros na galeria (vistas `lado` a 12 m e `perto`), com o Effekseer l
   - **Muralha de Fogo** nascia em cima da Kaira (a magia não tem área; a permanência caía na origem). Agora fica no ponto do alvo, atravessada à linha de quem conjura (diretor, `iniciarPermanencia`). Luz 40 → 18.
   - **Luz dos cones e do raio** ficava em quem conjura: a receita ganhou `luz.frente` (fração do raio à frente). Mãos Flamejantes 40 → 16, Sopro 44 → 18, Relâmpago 120 → 40.
 - **Pendente:** na vista de perto, de frente, o próprio jato (aditivo) passa pela câmera e a Kaira fica amarela ou branca nesse quadro; de lado ainda dá um tom amarelo nela no início do jato. É a melhor versão das duas.
+
+## Grupo 3: resto da Kaira (Mísseis Mágicos, Raio de Gelo, Tempestade de Gelo, Padrão Hipnótico, Piscar, Porta Dimensional)
+- Mísseis (três dardos em curvas, golpe em cada), Raio de Gelo (feixe da mão ao alvo), Piscar (névoa em quem conjura) e Porta Dimensional (portal na saída e na chegada): ok, sem erro.
+- **Refeito 1x:**
+  - Tempestade de Gelo: a luz da explosão estourava de branco: 90 → 35. Ok.
+  - Padrão Hipnótico: luz 50 → 14, galáxia menor (escR 0,15 → 0,10) e mais transparente.
+- **Pendente:** o Padrão Hipnótico continua clareando a tela inteira de branco e rosa no começo (a névoa `nevoa_rosa`, escala pelo raio do cubo de 9 m) e a galáxia ainda vira um disco branco de dia. Fica a versão refeita; o próximo passo seria trocar a escala da névoa por um valor fixo (cerca de 0,4) e testar à noite.

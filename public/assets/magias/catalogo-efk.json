@@ -446,7 +446,7 @@
      "vel": 1,
      "luz": {
       "cor": "#ff9ae6",
-      "forca": 50,
+      "forca": 14,
       "raio": 14,
       "dur": 2.5
      }
@@ -461,14 +461,14 @@
    "lista": [
     {
      "f": "andrew/galaxia",
-     "escR": 0.15,
+     "escR": 0.1,
      "y": 3.2,
      "repete": 3.2,
      "cor": [
       255,
       150,
       235,
-      255
+      150
      ]
     }
    ],
@@ -577,7 +577,7 @@
      "y": 0.8,
      "luz": {
       "cor": "#bfe3ff",
-      "forca": 90,
+      "forca": 35,
       "raio": 18,
       "dur": 1.2
      }
