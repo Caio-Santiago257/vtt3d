@@ -11,6 +11,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
 | 1 | 1.4 Três provas (QA 1) | **encerrado** (2026-12-29, a pedido do Caio): 2,3 → 2,6 → 2,75; diferenças entre telas e regressão corrigidas, o resto ficou nas pendências |
 | 1 | 1.5 Assinaturas (QA 2) | **feito** (2026-12-29): gestos, sons, pacote Effekseer nas 21 magias; QA 2 em `docs/qa/qa2.md` (21/21, 4 pendências) |
+| 1 | Fim da fase 1 | etiqueta `fase-1-pronta` criada no `cc7b09f`, mas o envio dela ao GitHub foi recusado (HTTP 403 do proxy desta sessão; o ramo envia normalmente). Não tentei contornar. Clone limpo do ramo + `npm install` + servidor: ok |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
