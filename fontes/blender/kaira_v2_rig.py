@@ -249,6 +249,8 @@ def main(qa=False):
     animar(arm)
     print('triângulos', lib.tri_count(obj))
     H.exportar(obj, arm, os.path.join(OUT, 'char_kaira_modelo.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'kaira_v2_rig.blend'))
+    import gestos as GE                      # 1.4: gestos das magias, num GLB à parte
+    GE.gravar(arm, 'Kaira', OUT, 'char_kaira_gestos.glb', [('kaira_bola_de_fogo', GE.kaira_bola_de_fogo, 54, 0.55, 'corpo')])
     if qa:
         H.vistas(obj, arm, '/tmp/qa_kaira.png', frames=[('attack', 1), ('attack', 8), ('attack', 11), ('attack', 14), ('attack', 18), ('walk', 8), ('idle', 30)])
 

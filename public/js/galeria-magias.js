@@ -111,9 +111,9 @@ const vAlvo = new THREE.Vector3();
 function poeCamera() {
   const h = heroi === 'Ghultok' ? 2.8 : heroi === 'Guy' ? 1.35 : 2.4, d = distAlvo;
   vAlvo.set(0, h * 0.6, -d * 0.45);
-  const P = { tras: [2.2, h * 1.35, 5.2], frente: [1.5, h * 0.75, -4.5], lado: [9 + d * 0.35, h * 1.1, -d * 0.45], alto: [0.01, 14 + d * 0.6, -d * 0.45], alvo: [1.2, 2.2, -d - 3.5], olhos: [0, h * 0.93, -0.2] }[vista];
+  const P = { tras: [2.2, h * 1.35, 5.2], frente: [1.5, h * 0.75, -4.5], lado: [9 + d * 0.35, h * 1.1, -d * 0.45], alto: [0.01, 14 + d * 0.6, -d * 0.45], alvo: [1.2, 2.2, -d - 3.5], olhos: [0, h * 0.93, -0.2], perto: [h * 0.55, h * 0.7, -h * 1.5] }[vista];
   cam.position.set(...P);
-  if (vista === 'frente') cam.lookAt(0, h * 0.6, 0); else if (vista === 'olhos') cam.lookAt(0, h * 0.8, -d); else if (vista === 'alvo') cam.lookAt(0, 1.4, 0); else cam.lookAt(vAlvo);
+  if (vista === 'frente' || vista === 'perto') cam.lookAt(0, h * 0.55, 0); else if (vista === 'olhos') cam.lookAt(0, h * 0.8, -d); else if (vista === 'alvo') cam.lookAt(0, 1.4, 0); else cam.lookAt(vAlvo);
 }
 function resize() {
   const w = Math.max(1, innerWidth - SIDE), h = innerHeight;

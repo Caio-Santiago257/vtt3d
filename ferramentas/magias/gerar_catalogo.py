@@ -70,8 +70,8 @@ def reserva(d, quem):
             'luz': cor, 'tremor': 0, 'pausa': 0, 'som': {'carga': 'carga_arcana', 'impacto': 'arcano'}}
 
 GESTOS = json.load(open(os.path.join(ROOT, 'public/assets/magias/gestos.json'), encoding='utf8'))
-def gestos_prontos(e):   # todos os gestos citados já gravados (estão em gestos.json)
-    return all(c in GESTOS.get(h, {}).get('clipes', {}) for h, c in (e.get('gesto') or {}).items())
+def gestos_prontos(e):   # todos os gestos citados já gravados (estão em gestos.json); os da Kaira com asas entram no 1.5
+    return all(c in GESTOS.get(h, {}).get('clipes', {}) for h, c in (e.get('gesto') or {}).items() if not h.endswith('_Asas'))
 
 def main():
     K, G = kaira(), guy(); cat = {}
@@ -80,7 +80,10 @@ def main():
             e = cat.get(en) or {'nome': d['nome'], 'circulo': d['circ'], 'de': []}
             e['de'] = sorted(set(e['de'] + [quem]))
             if en in ASSINATURAS:
-                e.update({'nivel': 'A', **ASSINATURAS[en]})
+                e.update({'nivel': 'A', **json.loads(json.dumps(ASSINATURAS[en]))})
+                # gesto da Kaira com asas só entra no catálogo quando estiver gravado (1.5); até lá ela usa a reserva
+                for h_, c_ in list((e.get('gesto') or {}).items()):
+                    if h_.endswith('_Asas') and c_ not in GESTOS.get(h_, {}).get('clipes', {}): del e['gesto'][h_]; e['asas'] = 1.5
                 if not gestos_prontos(e): e['fase'] = 1.4
             else:
                 nivel = 'A' if en in A_PENDENTES.get(quem, []) else 'C' if DISCRETAS.search(en) else 'B'

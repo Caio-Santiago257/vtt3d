@@ -735,7 +735,6 @@
   "nivel": "A",
   "gesto": {
    "Kaira": "kaira_bola_de_fogo",
-   "Kaira_Asas": "asas_projetar",
    "Guy": "guy_chama_do_altar"
   },
   "saida": "duas_maos",
@@ -768,7 +767,7 @@
   "efk": [
    "/assets/magias/efk/02_Tktk03/ToonHit.efkefc"
   ],
-  "fase": 1.4
+  "asas": 1.5
  },
  "Lightning Bolt": {
   "nome": "Relâmpago",
@@ -1893,8 +1892,7 @@
   },
   "efk": [
    "/assets/magias/efk/02_Tktk03/Light.efkefc"
-  ],
-  "fase": 1.4
+  ]
  },
  "Detect Magic": {
   "nome": "Detectar Magia",
@@ -5401,8 +5399,7 @@
   "som": {
    "carga": "carga_furia",
    "impacto": "furia"
-  },
-  "fase": 1.4
+  }
  },
  "__reserva": {
   "nome": "reserva",

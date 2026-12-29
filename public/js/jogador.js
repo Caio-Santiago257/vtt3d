@@ -996,7 +996,8 @@ function openArea(from) {
     if (fx && fx.hero === 'Guy' && !book.some((p) => p.circ > 0)) body.appendChild(Object.assign(document.createElement('p'), { className: 'ae-aviso', textContent: 'Nenhuma magia preparada. Abra a FICHA ▸ MAGIAS fora de combate para preparar.' }));
     for (let c = 0; c <= 9; c++) {
       // em combate, as de 1 minuto ou mais não cabem num turno; a área fora de combate só mostra as de área
-      const list = book.filter((p) => p.circ === c && (!tempo || p.tempo === tempo) && (p.forma || areaFrom) && (!areaFrom || ['action', 'bonus', 'reaction'].includes(p.tempo)));
+      // fora de combate também entram as magias sem área (1.4): escolhe-se o alvo numa lista de quem está perto
+      const list = book.filter((p) => p.circ === c && (!tempo || p.tempo === tempo) && (p.forma || areaFrom || p.en) && (!areaFrom || ['action', 'bonus', 'reaction'].includes(p.tempo)));
       if (!list.length) continue;
       const g = sec(`${fx && fx.hero === 'Guy' ? 'MAGIAS PREPARADAS' : 'FEITIÇOS'} DE ${quem} · ${c ? CIRC_NOME[c].toUpperCase() : 'TRUQUES'}`);
       for (const p of list) {
@@ -1007,6 +1008,7 @@ function openArea(from) {
           castSlot = slotLv || 0;
           castEn = p.en || ''; castCirc = slotLv || p.circ || 0; castConj = castEn ? novoConj() : '';
           if (p.forma) { castSpell = p.nome; beginArea({ ...p, cor: p.cor || 0xffe9a0 }); return; }
+          if (!areaFrom) { castSpell = p.nome; alvoForaDeCombate(p); return; }
           closeArea(); const f = areaFrom; areaFrom = null; castSpell = p.nome; openTargets(f.slot, f.a);
         };
         const b = opt(p.forma ? SHAPES[p.forma].icone : '◇', p.nome, livre ? desc : 'SEM ESPAÇOS DE MAGIA · ' + desc, () => {
@@ -1022,8 +1024,54 @@ function openArea(from) {
     const g1 = sec(book ? 'OUTRAS MAGIAS PRONTAS' : 'MAGIAS PRONTAS');
     for (const p of PRESETS) g1.appendChild(opt(SHAPES[p.forma].icone, p.nome, fmtArea(p), () => { castSpell = p.nome; castSlot = 0; beginArea(p); }));
   }
+  // Ghult'ok fora de combate: a Fúria (em combate ela é a ação bônus do menu de ações)
+  if (!areaFrom && !POSSESS && myData() && myData().hero === 'Ghultok') {
+    const gf = sec('FÚRIA');
+    gf.appendChild(opt('✊', 'Fúria', 'Bate no peito, finca os pés e urra', () => {
+      closeArea(); session.send({ t: 'magia', conj: novoConj(), en: 'Rage', circ: 0 }); toast('Fúria!', 'vez');
+    }));
+  }
   const g2 = sec(fx ? 'ITEM MÁGICO OU OUTRA FONTE' : 'OUTRA MAGIA');
   g2.appendChild(opt('✎', 'Escolher forma e tamanho', 'Esfera, cone, cubo, cilindro, linha ou emanação', () => openCustom()));
+}
+// fora de combate, magia sem área (1.4): lista quem está ao alcance (você, os outros jogadores e as criaturas
+// visíveis), do mais perto ao mais longe. Gasta o espaço como a área fora de combate. O efeito é só visual: o app
+// não rola dados nem diz se funcionou.
+function alvoForaDeCombate(p) {
+  const body = areaPanel(`${p.nome.toUpperCase()} ▸ ALVO`);
+  const alc = p.pessoal ? 0 : p.toque || !p.alvo ? 1.5 : p.alvo;
+  const g = document.createElement('div'); g.className = 'ae-lista'; body.appendChild(g);
+  const quem = [];
+  quem.push({ key: myKey(), nome: 'Você', d: 0 });
+  if (!p.pessoal) {
+    for (const x of session.players.values()) {
+      if (x.data.id === session.myId || !x.holder) continue;
+      quem.push({ key: 'p' + x.data.id, nome: x.data.name || x.data.hero, d: Math.hypot(x.holder.position.x - pos.x, x.holder.position.z - pos.z) / M2U });
+    }
+    for (const e of session.ents.values()) {
+      if (!e.holder || !e.holder.visible || (e.data.kind !== 'monster' && e.data.kind !== 'npc')) continue;
+      quem.push({ key: 'm' + e.data.id, nome: e.data.name || e.data.model, d: Math.hypot(e.holder.position.x - pos.x, e.holder.position.z - pos.z) / M2U });
+    }
+  }
+  quem.sort((a, b) => a.d - b.d);
+  let n = 0;
+  for (const q of quem) {
+    const longe = q.d > alc + 0.8;
+    if (longe && q.d > alc * 3 + 10) continue;
+    const b = document.createElement('button'); b.className = 'ae-op unico' + (longe ? ' sem-espaco' : '');
+    b.innerHTML = '<i></i><span><b></b><small></small></span>';
+    b.querySelector('i').textContent = q.key === myKey() ? '◉' : '◇'; b.querySelector('b').textContent = q.nome;
+    b.querySelector('small').textContent = q.key === myKey() ? 'em você' : `${fmtM(Math.round(q.d * 2) / 2)}` + (longe ? ` · fora do alcance (${m2txt(alc)})` : '');
+    b.onclick = () => {
+      if (longe) { toast(`${q.nome} está fora do alcance (${m2txt(alc)}).`, 'neg'); return; }
+      closeArea();
+      session.send({ t: 'magia', alvo: q.key, conj: castConj || novoConj(), en: castEn, circ: castCirc });
+      if (castSlot) ficha.gastar(castSlot);
+      castSpell = ''; castSlot = 0; limpaMagia();
+    };
+    g.appendChild(b); n++;
+  }
+  if (!n) body.appendChild(Object.assign(document.createElement('p'), { className: 'ae-aviso', textContent: 'Ninguém ao alcance.' }));
 }
 // magia de 1º círculo ou mais: escolhe o espaço (o menor livre já vem marcado; maior = mais dano ou cura)
 function pickSlot(p, fx, go) {

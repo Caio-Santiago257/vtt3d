@@ -343,6 +343,8 @@ def main(qa=False):
     animar(arm)
     print('triângulos', lib.tri_count(obj))
     H.exportar(obj, arm, os.path.join(OUT, 'char_ghultok.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'ghultok_v2_rig.blend'))
+    import gestos as GE                      # 1.4: gestos das magias, num GLB à parte
+    GE.gravar(arm, 'Ghultok', OUT, 'char_ghultok_gestos.glb', [('ghultok_furia', GE.ghultok_furia, 48, 0.5, 'corpo')])
     if qa:
         H.vistas(obj, arm, '/tmp/qa_ghultok.png', frames=[('attack2', 9), ('attack2', 13), ('attack3', 11), ('attack3', 14), ('attack_furia', 19), ('attack_furia', 23), ('attack_furia', 30)])
 

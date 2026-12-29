@@ -9,7 +9,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
-| 1 | 1.4 Três provas (QA 1) | próximo |
+| 1 | 1.4 Três provas (QA 1) | feito; aguardando o QA 1 |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
@@ -172,6 +172,47 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 - revisão de `hit`, `death`, `swim` e `swim_idle`, de tecido atravessando a perna e da volta brusca;
 - as mãos da Kaira ainda puxam um pouco para o amarelo;
 - os retratos são a arte desenhada pelo Caio (`assets/retratos`), não fotos do modelo, então não foram refeitos.
+
+## 1.4 Três provas (feito, QA 1 a seguir)
+
+**Gestos** (`fontes/blender/gestos.py`, chamado pelo script de cada herói depois de exportar o modelo)
+- Cada herói tem o seu `char_<herói>_gestos.glb`, só com esqueleto e animação, sem os canais que não mudam: Kaira 90 KB, Guy 60 KB, Ghult'ok 48 KB.
+- O tempo da soltura, a duração e a camada de cada gesto ficam em `gestos.json`. A soltura fica entre 45% e 65% do clipe, e o script recusa fora disso.
+
+| Gesto | Duração | Soltura | Camada | O que faz |
+|---|---|---|---|---|
+| `kaira_bola_de_fogo` | 1,8 s | 0,99 s (55%) | corpo | Junta as mãos no quadril direito, o fogo cresce entre as palmas e o tronco enrola. Depois o quadril desenrola, o ombro e a mão vêm atrás, e o braço direito arremessa por cima com meio passo à frente. Cabelo, mangas e saia chegam atrasados. |
+| `guy_curar_ferimentos` | 1,2 s | 0,6 s (50%) | tronco | Mão no peito e cabeça baixa, depois a palma firme até o alvo. |
+| `guy_chama_do_altar` | 1,67 s | 0,9 s (54%) | tronco | Bola de Fogo do Guy (domínio): ergue as duas mãos juntas, arqueia e olha para cima, desce os braços à frente de uma vez. |
+| `ghultok_furia` | 1,6 s | 0,8 s (50%) | corpo | Dois socos no peito (direita, esquerda), afunda a base e segura, depois urra com os braços abertos em V e a cabeça para trás. Treme no urro e para seco. |
+
+**Efeitos**
+- **Bola de Fogo:**
+  - o rastro deixou de somar luz (de dia virava um risco branco no céu) e agora é pintado: fumaça na cauda, brasa no meio, cabeça amarela;
+  - a cúpula ganhou variação por dentro: bolsões claros, línguas de fogo e fuligem que cresce enquanto esfria, com o ruído preso à bola e não à tela.
+- **Curar Ferimentos:** as luzes baixaram. Perto do corpo, a luz estourava o Guy e o alvo em dourado.
+- **Fúria:**
+  - a luz vermelha baixou de 10 para 3,2, porque pintava o corpo inteiro de laranja;
+  - as chamas da aura foram para trás do corpo (do ponto de vista de cada tela), então o corpo tapa o meio e a aura aparece em volta da silhueta.
+
+**Fora de combate**
+- O menu de magia passou a listar também as magias sem área. Ao escolher uma, aparece a lista de quem está perto, do mais perto ao mais longe. Quem está fora do alcance aparece apagado.
+- O espaço de magia é gasto como na área fora de combate.
+- O Ghult'ok ganhou a opção Fúria nesse menu.
+- Testado pela tela: o Guy lança Curar Ferimentos em si mesmo, chega a `magia_fx` e o gesto toca. O Ghult'ok usa a Fúria e o gesto toca. Nenhum erro no console.
+
+**Kaira com asas:** o gesto `asas_projetar` fica para o 1.5. Até lá, o catálogo não o cita, e com asas a Bola de Fogo sai sem gesto próprio.
+
+**Galeria:** vista nova `perto` (de frente, mais perto) na aba Magias e na folha (`VISTAS=perto`).
+
+**Folhas** em `docs/capturas/1.4/`:
+- `folha_kaira_bola_de_fogo.jpg` e `folha_kaira_bola_de_fogo_impacto.jpg`;
+- `folha_guy_curar_ferimentos.jpg`, a 1,5 m, que é o alcance de toque;
+- `folha_ghultok_furia.jpg` e `folha_ghultok_furia_inteira.jpg`.
+
+**Testes**
+- Passaram: validador, `ws_magia.mjs`, `personagens.py` e o de sintaxe.
+- Várias telas (`telas.py`, mestre + Kaira + Guy, Poço da Lua à noite): a mesma origem e o mesmo destino nas três. Os tempos não valem aqui (cada quadro leva segundos), e as capturas dessa folha saem antes do efeito aparecer.
 
 ## Decisões
 

@@ -183,6 +183,9 @@ def main(qa=False):
     animar(arm)
     print('triângulos', lib.tri_count(obj))
     H.exportar(obj, arm, os.path.join(OUT, 'char_guy.glb'), os.path.join(H.ROOT, 'fontes', 'blender', 'guy_v2_rig.blend'))
+    import gestos as GE                      # 1.4: gestos das magias, num GLB à parte
+    GE.gravar(arm, 'Guy', OUT, 'char_guy_gestos.glb', [('guy_curar_ferimentos', GE.guy_curar_ferimentos, 36, 0.5, 'tronco'),
+                                                        ('guy_chama_do_altar', GE.guy_chama_do_altar, 50, 0.54, 'tronco')])
     if qa:
         H.vistas(obj, arm, '/tmp/qa_guy.png', frames=[('walk', 1), ('walk', 5), ('walk', 10), ('run', 4), ('idle', 30), ('attack', 14), ('cast', 25)])
 

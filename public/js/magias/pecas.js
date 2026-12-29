@@ -119,9 +119,9 @@ void main(){ vec2 q = vUv * 2.0 - 1.0; float r = length(q);
 
 // ---------------------------------------------------------------- esfera de explosão: cresce, ferve e se desfaz
 const EXP_VERT = RUIDO + `
-uniform float uT, uDesl; varying vec3 vN; varying vec3 vP; varying float vRuido;
+uniform float uT, uDesl; varying vec3 vN; varying vec3 vP; varying float vRuido; varying vec3 vO;
 void main(){
-  vec3 n = normalize(position);
+  vec3 n = normalize(position); vO = n;
   float r = fbm(n * 2.2 + vec3(0.0, -uT * 1.4, uT * 0.6));
   vRuido = r;
   vec3 p = position * (1.0 + (r - 0.5) * uDesl);
@@ -129,18 +129,25 @@ void main(){
   gl_Position = projectionMatrix * vec4(vP, 1.0);
 }`;
 const EXP_FRAG = RUIDO + RAMPA_FOGO + `
-uniform float uT, uK, uQueima; varying vec3 vN; varying vec3 vP; varying float vRuido;
+uniform float uT, uK, uQueima; varying vec3 vN; varying vec3 vP; varying float vRuido; varying vec3 vO;
 void main(){
   float fres = 1.0 - abs(dot(normalize(vN), normalize(-vP)));
-  float n = fbm(vec3(vP.xy * 0.35, uT * 1.3)) * 0.6 + vRuido * 0.4;
+  // ruído preso à bola (não à tela), subindo: bolsões quentes, línguas de fogo e fuligem que se move
+  vec3 q = vO * 3.2 + vec3(0.0, -uT * 1.6, uT * 0.4);
+  float n = fbm(q) * 0.65 + vRuido * 0.35;
   float corte = n - uQueima;                // erosão: a bola se desfaz em fiapos de fogo
   if (corte < 0.0) discard;
-  float t = clamp(1.05 - fres * 0.75 - uQueima * 0.9 + (n - 0.5) * 0.5, 0.0, 1.0);
+  float quente = smoothstep(0.42, 0.78, fbm(q * 1.7 + 4.0));                      // bolsões claros
+  float fuligem = smoothstep(0.5, 0.72, fbm(vO * 6.5 + vec3(2.0, -uT * 2.2, 0.0))) * (0.35 + 0.65 * uQueima);
+  float t = 0.22 + 0.55 * n + 0.45 * quente;
+  t = clamp(t * (1.0 - fres * 0.45) - uQueima * 0.85, 0.0, 1.0);
   float borda = smoothstep(0.0, 0.08, corte);
-  // corpo de fogo opaco e pintado (de dia, fogo aditivo vira um véu branco): laranja e vermelho, miolo amarelo, fiapos escuros
-  vec3 c = mix(vec3(0.55, 0.08, 0.02), rampaFogo(clamp(t * 0.85, 0.0, 0.88)), borda);
-  c = mix(c, vec3(0.18, 0.08, 0.06), smoothstep(0.55, 1.0, uQueima) * (1.0 - borda * 0.5));
-  float a = uK * (0.55 + 0.4 * borda) * (1.0 - fres * 0.6) * (1.0 - smoothstep(0.75, 1.05, uQueima));
+  // corpo de fogo opaco e pintado (de dia, fogo aditivo vira um véu branco): vermelho e laranja, bolsões amarelos,
+  // fuligem escura que cresce enquanto a bola esfria
+  vec3 c = mix(vec3(0.5, 0.06, 0.02), rampaFogo(min(t, 0.95)), borda);
+  c = mix(c, vec3(0.12, 0.06, 0.05), clamp(fuligem * (1.0 - quente * 0.7), 0.0, 0.85));
+  c = mix(c, vec3(0.16, 0.08, 0.06), smoothstep(0.55, 1.0, uQueima) * (1.0 - borda * 0.5));
+  float a = uK * (0.7 + 0.3 * borda) * (1.0 - fres * 0.5) * (1.0 - smoothstep(0.75, 1.05, uQueima));
   gl_FragColor = vec4(c, a);
 }`;
 export function esferaExplosao(cena, raio) {
@@ -186,20 +193,32 @@ void main(){ vec2 q = vUv * 2.0 - 1.0; float r = length(q); float a = atan(q.y, 
 
 // ---------------------------------------------------------------- rastro (fita que segue um ponto)
 export class Rastro {
-  constructor(cena, n = 24, largura = 0.6, cor = new THREE.Color(1, 0.5, 0.15)) {
+  // pintado = mistura normal (fogo de dia não vira um risco branco no céu claro); o padrão soma luz (fio de cura)
+  constructor(cena, n = 24, largura = 0.6, cor = new THREE.Color(1, 0.5, 0.15), { pintado = false } = {}) {
     this.n = n; this.l = largura; this.pts = [];
     const g = new THREE.BufferGeometry();
     this.p = new THREE.BufferAttribute(new Float32Array(n * 2 * 3), 3); this.p.setUsage(THREE.DynamicDrawUsage);
     const u = new Float32Array(n * 2 * 2); for (let i = 0; i < n; i++) { u.set([i / (n - 1), 0, i / (n - 1), 1], i * 4); }
     g.setAttribute('position', this.p); g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
     const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
-    this.mat = new THREE.ShaderMaterial({ ...aditivo, side: THREE.DoubleSide, uniforms: { uCor: { value: cor }, uK: { value: 1 }, uT: { value: 0 } },
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: cs(RUIDO + `uniform vec3 uCor; uniform float uK, uT; varying vec2 vUv;
-        void main(){ float cab = vUv.x; float lado = 1.0 - abs(vUv.y * 2.0 - 1.0);
-          float n = vn(vec3(vUv.x * 9.0 - uT * 12.0, vUv.y * 3.0, uT));
-          float a = pow(cab, 1.6) * smoothstep(0.0, 0.7, lado) * (0.55 + 0.6 * n) * uK;
-          gl_FragColor = vec4(mix(uCor, vec3(1.0, 0.95, 0.75), pow(cab, 3.0) * lado) * a, a); }`) });
+    const vert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+    this.mat = pintado
+      ? new THREE.ShaderMaterial({ ...normal, side: THREE.DoubleSide, uniforms: { uCor: { value: cor }, uK: { value: 1 }, uT: { value: 0 } }, vertexShader: vert,
+        // cauda de fumaça escura, meio de brasa, cabeça amarela; borda recortada pelo ruído
+        fragmentShader: cs(RUIDO + `uniform vec3 uCor; uniform float uK, uT; varying vec2 vUv;
+          void main(){ float cab = vUv.x; float lado = 1.0 - abs(vUv.y * 2.0 - 1.0);
+            float n = vn(vec3(vUv.x * 9.0 - uT * 12.0, vUv.y * 3.0, uT));
+            float forma = smoothstep(0.0, 0.5, lado - (1.0 - cab) * 0.55 + (n - 0.5) * 0.5);
+            vec3 fumo = vec3(0.16, 0.1, 0.08), brasa = uCor * 0.9, miolo = vec3(1.0, 0.78, 0.32);
+            vec3 c = mix(mix(fumo, brasa, smoothstep(0.15, 0.55, cab)), miolo, smoothstep(0.7, 1.0, cab) * lado);
+            float a = forma * smoothstep(0.0, 0.35, cab) * (0.55 + 0.45 * cab) * uK;
+            gl_FragColor = vec4(c, a); }`) })
+      : new THREE.ShaderMaterial({ ...aditivo, side: THREE.DoubleSide, uniforms: { uCor: { value: cor }, uK: { value: 1 }, uT: { value: 0 } }, vertexShader: vert,
+        fragmentShader: cs(RUIDO + `uniform vec3 uCor; uniform float uK, uT; varying vec2 vUv;
+          void main(){ float cab = vUv.x; float lado = 1.0 - abs(vUv.y * 2.0 - 1.0);
+            float n = vn(vec3(vUv.x * 9.0 - uT * 12.0, vUv.y * 3.0, uT));
+            float a = pow(cab, 1.6) * smoothstep(0.0, 0.7, lado) * (0.55 + 0.6 * n) * uK;
+            gl_FragColor = vec4(mix(uCor, vec3(1.0, 0.95, 0.75), pow(cab, 3.0) * lado) * a, a); }`) });
     this.m = new THREE.Mesh(g, this.mat); this.m.frustumCulled = false; this.m.renderOrder = 29; cena.add(this.m);
   }
   update(ponto, camera, dt) {
