@@ -24,7 +24,8 @@ async def main():
         x, z = json.loads(await pg.evaluate('JSON.stringify([__dbg.pos.x, __dbg.pos.z])'))
         envio = {'Fireball': f"__session.send({{t:'aoe', area:{{forma:'esfera', nome:'Bola de Fogo', tam:6, alcance:45, ox:{x}, oz:{z}, cx:{x}+(-Math.sin({os.environ.get('YAW','0')})*14), cz:{z}-Math.cos({os.environ.get('YAW','0')})*14, y:__session.world.groundAt({x}-Math.sin({os.environ.get('YAW','0')})*14,{z}-Math.cos({os.environ.get('YAW','0')})*14), cor:0xff8a3a, dono:'p'+__session.myId}}, conj:'jg'+Date.now().toString(36), en:'Fireball', circ:3}})",
                  'Cure Wounds': "__session.send({t:'magia', alvo:'p'+__session.myId, conj:'jg'+Date.now().toString(36), en:'Cure Wounds', circ:1})",
-                 'Rage': "__session.send({t:'magia', conj:'jg'+Date.now().toString(36), en:'Rage', circ:0})"}[EN]
+                 'Rage': "__session.send({t:'magia', conj:'jg'+Date.now().toString(36), en:'Rage', circ:0})",
+                 'Lightning Bolt': f"__session.send({{t:'aoe', area:{{forma:'linha', nome:'Relâmpago', tam:30, larg:1.5, alcance:0, ox:{x}, oz:{z}, dir:{os.environ.get('YAW','0')}+Math.PI, y:__session.world.groundAt({x},{z}), cor:0x7fd8ff, dono:'p'+__session.myId}}, conj:'jg'+Date.now().toString(36), en:'Lightning Bolt', circ:3}})"}.get(EN) or f"__session.send({{t:'magia', conj:'jg'+Date.now().toString(36), en:{json.dumps(EN)}, circ:{os.environ.get('CIRC','3')}}})"   # outras: sem área, em si
         await pg.evaluate(envio)
         fs = []
         for i, ms in enumerate([300, 500, 500, 700, 1500]):

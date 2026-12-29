@@ -883,6 +883,11 @@
     }
    ],
    "reserva": "reserva_pulso"
+  },
+  "permanece": {
+   "efeito": "arma_luz",
+   "segue": false,
+   "dur": 60
   }
  },
  "Spirit Guardians": {
@@ -903,9 +908,9 @@
    "lista": [
     {
      "f": "pierre/penas",
-     "escR": 0.05,
-     "y": 1,
-     "vel": 1.2
+     "escR": 0.028,
+     "y": 0.6,
+     "vel": 1.6
     }
    ],
    "reserva": "reserva_pulso"

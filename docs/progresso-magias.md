@@ -10,7 +10,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
 | 1 | 1.4 Três provas (QA 1) | **encerrado** (2026-12-29, a pedido do Caio): 2,3 → 2,6 → 2,75; diferenças entre telas e regressão corrigidas, o resto ficou nas pendências |
-| 1 | 1.5 Assinaturas (QA 2) | gestos e sons feitos; **pacote Effekseer do Caio instalado** (21 magias); QA 2 em andamento |
+| 1 | 1.5 Assinaturas (QA 2) | **feito** (2026-12-29): gestos, sons, pacote Effekseer nas 21 magias; QA 2 em `docs/qa/qa2.md` (21/21, 4 pendências) |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
@@ -396,6 +396,10 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 - **2026-12-29:** a régua de desempenho é chamadas de desenho + triângulos + rasterização no swiftshader, porque o FPS sem placa de vídeo não diz nada. O número real virá do medidor da aba Magias no celular.
 
 ## Pendências
+
+- **QA 2 (Effekseer):** de frente e de perto, o jato das Mãos Flamejantes, do Sopro e do Relâmpago deixa a Kaira amarela ou branca; o Padrão Hipnótico clareia a tela de branco no começo (testar `nevoa_rosa` com escala fixa ~0,4); a Arma Espiritual não aparece para quem entra no meio; a Chama do Altar do Guy usa o mesmo visual da Bola de Fogo.
+- **Carga inicial:** o diretor baixa os arquivos de todas as magias do catálogo (+4,4 MB). Na fase 2, baixar só os das magias de quem está na mesa.
+- **Primeira magia:** o engasgo de ~2 s na primeira conjuração (compilação dos shaders three.js) não foi medido de novo com o Effekseer.
 
 - **Sincronia entre telas:** com três telas WebGL em dois núcleos sem placa de vídeo, cada quadro leva segundos, então os tempos medidos aqui não valem. A mesma origem e o mesmo destino foram confirmados nas três telas. O atraso real (alvo: até 150 ms) precisa ser medido no PC do Caio ou numa máquina com placa de vídeo.
 - **Câmera de conjuração:** testada só por código. No jogo, o efeito em 3ª pessoa apareceu certo (`TERCEIRA=1`); a troca automática da 1ª para a 3ª pessoa ainda precisa ser vista no celular.

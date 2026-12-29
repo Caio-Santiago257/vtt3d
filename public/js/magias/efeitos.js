@@ -296,3 +296,28 @@ EFEITOS.reserva_pulso = (ctx, op) => {
 };
 
 export const NOMES_EFEITOS = Object.keys(EFEITOS);
+
+// Arma Espiritual (do rascunho do 1.5): a maça de luz que fica flutuando depois da espada do Effekseer (pacote do Caio)
+EFEITOS.arma_luz = (ctx, op) => {
+  const p = (typeof op.p === 'function' ? op.p() : op.p).clone(), y0 = op.chaoY ?? p.y;   // permanência passa p() (QA 2)
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.1, 8), mat); cabo.position.y = 0.55;
+  const cabeca = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), mat); cabeca.position.y = 1.15;
+  g.add(cabo, cabeca); ctx.cena.add(g);
+  const brilho = quadro(ctx.cena, FRAG_CLARAO, { uCor: { value: C(0xfff0b0) } }, { ordem: 33 });
+  let t = 0, k = 0, fim = false;
+  return {
+    update(dt) {
+      t += dt; k += ((fim ? 0 : 1) - k) * Math.min(1, dt * 4);
+      const golpe = t < 0.6 ? Math.sin(Math.min(1, t / 0.6) * Math.PI) : 0;
+      g.position.set(p.x + 0.6, y0 + 1.6 + 0.15 * Math.sin(t * 2), p.z); g.rotation.set(0, t * 0.6, -0.4 - golpe * 1.6);
+      g.scale.setScalar(1.4 * ease.saida(Math.min(1, t / 0.3)) * k + 0.001);
+      mat.opacity = 0.85 * k; brilho.position.copy(g.position).add(V(0, 1.2, 0)); virar(brilho, ctx.cam()); brilho.scale.setScalar(1.2); brilho.material.uniforms.uK.value = k * (0.4 + 0.6 * golpe);
+      if (t > 0.3 && t - dt <= 0.3) ctx.luz(p, 0xfff0b0, 30, 4);
+      return !(fim && k < 0.01);
+    },
+    encerrar() { fim = true; },
+    parar() { ctx.cena.remove(g); cabo.geometry.dispose(); cabeca.geometry.dispose(); mat.dispose(); remover(brilho); },
+  };
+};

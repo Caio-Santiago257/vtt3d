@@ -22,3 +22,17 @@ Folhas de quadros na galeria (vistas `lado` a 12 m e `perto`), com o Effekseer l
   - Tempestade de Gelo: a luz da explosão estourava de branco: 90 → 35. Ok.
   - Padrão Hipnótico: luz 50 → 14, galáxia menor (escR 0,15 → 0,10) e mais transparente.
 - **Pendente:** o Padrão Hipnótico continua clareando a tela inteira de branco e rosa no começo (a névoa `nevoa_rosa`, escala pelo raio do cubo de 9 m) e a galáxia ainda vira um disco branco de dia. Fica a versão refeita; o próximo passo seria trocar a escala da névoa por um valor fixo (cerca de 0,4) e testar à noite.
+
+## Grupo 4: Guy (Chama Sagrada, Bênção, Palavra Curativa, Raio Guia, Arma Espiritual, Guardiões Espirituais, Revivificar, Coluna de Chamas)
+- Todas tocam e terminam (ou ficam, quando duram), sem erro no console. Os Guardiões giram em volta do Guy, a Coluna de Chamas desce no alvo, a Palavra Curativa viaja até o alvo.
+- **Refeito 1x:**
+  - Arma Espiritual: a espada do pacote chegava e sumia. Entrou a maça flutuante `arma_luz` do rascunho do 1.5 como permanência (1 minuto, no alvo). Ok.
+  - Guardiões Espirituais: **no jogo**, a explosão de penas nasce em quem conjura e enchia a tela do próprio Guy por uns 2 s. Penas menores (escR 0,05 → 0,028) e mais rápidas. Ok.
+- **Pendente:** quem entra no meio não vê a Arma Espiritual (o servidor só guarda o fim das magias com área e da Fúria).
+
+## No jogo, nos mapas, de noite e com várias telas
+- `jogo_magia.py`: Relâmpago da Kaira no Navio à noite e Guardiões do Guy no Poço da Lua à noite. O Effekseer ligou (`efk: true`), as fases chegaram na ordem e não houve erro no console.
+- `telas.py` (mestre + Kaira + Guy, Bola de Fogo, Poço à noite): mesma origem e destino nas três telas, sem erro. O atraso entre telas continua sem medida real aqui (cada quadro leva segundos no swiftshader).
+
+## Resultado
+21 de 21 magias testadas; 8 refeitas uma vez; 4 pendências (luz e jato dos cones vistos de frente, Padrão Hipnótico claro demais, Arma Espiritual para quem entra no meio, Chama do Altar do Guy igual à Bola de Fogo).
