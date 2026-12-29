@@ -9,16 +9,35 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
-| 1 | 1.4 Três provas (QA 1) | feito; aguardando o QA 1 |
+| 1 | 1.4 Três provas (QA 1) | feito (commit `e4a06ce`); **QA 1 em andamento, sem resultado** |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
-**Próximo passo exato:** 1.4 (três provas).
-1. Gestos `kaira_bola_de_fogo`, `guy_curar_ferimentos` e `ghultok_furia` (mais `guy_chama_do_altar` e `asas_projetar`) gravados em `char_<herói>_gestos.glb`, com `soltar`, `dur` e `camada` em `public/assets/magias/gestos.json`.
-2. Gerar de novo o catálogo, que tira o `fase: 1.4` dessas três.
-3. Acabamento dos três efeitos, com variação dentro da cúpula de fogo.
-4. Menu fora de combate para magia com alvo.
-5. QA 1, junto com o 1.3, com um subagente novo e o texto da missão.
+**Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
+
+**QA 1 (passos 1.3 e 1.4)**
+- O agente de qualidade foi chamado com o texto da missão, depois do commit `e4a06ce`. Ele ainda não tinha devolvido nota quando o trabalho parou, então o QA 1 **não tem resultado**.
+- As capturas dele ficaram só em `/tmp/qa` desta máquina e não estão no Git.
+
+**Próximo passo exato:**
+1. Chamar de novo um agente de qualidade novo, com o mesmo texto e o mesmo contexto. O texto está na missão, seção "Agente de qualidade"; o contexto é o das seções 1.2 a 1.4 deste arquivo.
+2. Corrigir o que ele reprovar. Depois, chamar outro agente só para os itens corrigidos (no máximo 2 repetições).
+3. Seguir para o 1.5.
+
+**Rascunhos do 1.5** (feitos enquanto o QA rodava; nada disso está ligado ao jogo nem foi testado):
+- `fontes/rascunhos_1.5/gestos_15.py`: os gestos que faltam da Kaira (sopro, mãos flamejantes, relâmpago, mísseis, raio de gelo, tempestade de gelo, padrão hipnótico, muralha de fogo, porta/piscar) e do Guy (palavra curativa, chama sagrada, raio guia, bênção, guardiões, arma espiritual, coluna de chamas, revivificar). Eles entram em `fontes/blender/gestos.py`.
+- `fontes/rascunhos_1.5/efeitos_15.js`: efeitos novos (cone, linha de relâmpago, dardos, feixe, granizo, trama, muralha, fenda, selo, coluna de luz e de fogo, fios, espíritos, arma de luz, convergir). Eles entram em `public/js/magias/efeitos.js`.
+  - Para isso, o diretor precisa passar `area`, `de` e `alvos` para o impacto, e a permanência precisa ganhar a opção de lugar (área, alvo ou a própria pessoa).
+- `fontes/rascunhos_1.5/som_15.js`: receitas de som novas, para `public/js/magias/som.js`.
+- `fontes/blender/kaira_asas_4_gestos.py`: gestos da Kaira com asas (`asas_projetar`, `asas_varrer`, `asas_erguer`), gravados sobre o esqueleto do próprio GLB.
+  - O teste de ida e volta deu os 46 nós iguais.
+  - O script ainda **não foi rodado**: quando rodar, ele grava `char_kaira_asas_gestos.glb` e `gestos.json`.
+- Ainda faltam no 1.5:
+  - gestos de quem está nadando (forçar a camada tronco quando o clipe atual for de nado);
+  - interromper o gesto na troca da Revelação Celestial;
+  - melhorar os efeitos da Revelação Celestial;
+  - catálogo das assinaturas restantes;
+  - o QA 2.
 
 ## 1.1 Diagnóstico (v46)
 
