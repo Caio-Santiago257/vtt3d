@@ -35,7 +35,7 @@ export class Magias {
     this.trauma = 0; this.tt = 0; this.pausaAte = 0; this.escala = 1;
     // uma luz só, criada aqui (nunca durante o jogo: luz nova recompila os shaders)
     this.luzP = new THREE.PointLight(0xffffff, 0, 10, 1.2); this.luzP.name = 'luz_magia'; cenaJogo.add(this.luzP);
-    this.pedidoLuz = null;
+    this.pedidoLuz = null; this.encerrados = new Set();
     this.ondeGestos = new Map();        // herói -> promessa dos gestos carregados
     this.diag = { recebidas: 0, ultima: null, eventos: [] };   // para os testes (window.__magias)
   }
@@ -47,7 +47,11 @@ export class Magias {
     // nada aqui pode travar a tela de carregamento: o Effekseer tem prazo e, se falhar, o jogo segue sem ele
     // (os efeitos próprios em three.js não dependem dele)
     try {
-      if (qualidade() !== 'leve') {
+      // QA 1 (2ª repetição): só ter o contexto do Effekseer no WebGL deixava a rasterização ~2x mais lenta, mesmo sem
+      // efeito nenhum (bisseção 2026-12-29: v46 2,1-2,8 ms; com o contexto 4,5-6,0; sem ele 2,7-3,7). Fica desligado;
+      // os efeitos próprios em three.js cobrem tudo. Para ligar (teste): localStorage vtt.efk = '1'.
+      let efkLigado = false; try { efkLigado = localStorage.getItem('vtt.efk') === '1'; } catch { /* sem armazenamento */ }
+      if (efkLigado && qualidade() !== 'leve') {
         this.efk = await Efk.criar(this.renderer);
         if (this.efk) {
           const urls = new Set(); for (const e of Object.values(this.cat)) for (const u of e.efk || []) urls.add(u);
@@ -104,6 +108,7 @@ export class Magias {
   // ---------------------------------------------------------------- uma conjuração
   receber(m, atrasado = false) {
     this.diag.recebidas++; this.diag.ultima = m;
+    if (this.encerrados.has(m.id)) return;
     const e = this.cat[m.en] || this.cat.__reserva || {};
     const ator = this.ator(m.por.key);
     const heroi = (ator && ator.hero) || m.por.hero;
@@ -210,7 +215,7 @@ export class Magias {
     if (e.permanece) this.iniciarPermanencia(c);
   }
   iniciarPermanencia(c) {
-    const e = c.e, f = e.permanece; if (!f || !EFEITOS[f.efeito]) return;
+    const e = c.e, f = e.permanece; if (!f || !EFEITOS[f.efeito] || c.encerrada || this.encerrados.has(c.m.id)) return;
     this.marcar(c, 'permanecer');
     const segue = f.segue !== false;
     const fx = this.efeito(c, f.efeito, { ...f, p: () => (segue && this.pes(this.ator(c.m.por.key))) || new THREE.Vector3(c.m.origem.x, c.m.origem.y, c.m.origem.z), alt: f.alt || 2.6 });
@@ -218,14 +223,18 @@ export class Magias {
     c.ateFim = f.dur ? f.dur : 600;   // segundos (ou até encerrar)
   }
   /** a magia que dura acabou (mensagem do servidor ou troca de mapa) */
-  encerrar(id) { for (const c of this.vivos) if (c.m.id === id && c.perm) { c.perm.encerrar ? c.perm.encerrar() : (c.perm.dead = true); this.marcar(c, 'encerrar'); } }
+  encerrar(id) {
+    this.encerrados.add(id); if (this.encerrados.size > 200) this.encerrados.delete(this.encerrados.values().next().value);
+    for (const c of this.vivos) if (c.m.id === id && !c.perm) c.encerrada = true;   // o fim chegou antes da permanência começar
+    for (const c of this.vivos) if (c.m.id === id && c.perm) { c.perm.encerrar ? c.perm.encerrar() : (c.perm.dead = true); this.marcar(c, 'encerrar'); } }
   /** dano, morte, troca de modelo: o gesto e a carga somem sem deixar nada na mão */
   interromper(key) { for (const c of this.vivos) if (c.m.por.key === key && !c.soltou) this.interromperC(c); }
   interromperC(c) {
-    c.soltou = true; c.cancelada = true;
-    if (c.carga) { c.carga.parar(); c.fx = c.fx.filter((f) => f !== c.carga); c.carga = null; }
+    // QA 1 (2ª repetição): o servidor já aceitou a magia, então ela não pode sumir numa tela e aparecer noutra.
+    // Interromper = o gesto para e a magia sai na hora (de onde a mão estiver), igual em todas as telas.
     const ch = c.charInicio || (c.ator && c.ator.char); if (ch && ch.pararGesto) ch.pararGesto(0.1);
     this.marcar(c, 'interrompida');
+    if (!c.soltou) this.soltar(c);
   }
   /** fn daqui a s segundos do tempo da magia (anda junto com a câmera lenta e com a pausa de impacto) */
   agendar(c, s, fn) { (c.agenda = c.agenda || []).push({ t: (c.ta || 0) + s, fn }); }

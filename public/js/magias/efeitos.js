@@ -44,7 +44,7 @@ EFEITOS.fogo_carga = (ctx, op) => {
 // projétil: a bola sai da mão e voa em arco até o ponto, com rastro e luz; chama op.chegou() na chegada
 EFEITOS.fogo_bola = (ctx, op) => {
   const bola = quadro(ctx.cena, FRAG_BOLA_FOGO, { uSobe: { value: 0.4 } });
-  const rastro = new Rastro(ctx.cena, ctx.qual === 'leve' ? 16 : 32, 0.6 * (op.tam || 1), C(0xff5a18), { pintado: true });
+  const rastro = new Rastro(ctx.cena, ctx.qual === 'leve' ? 16 : 32, 1.1 * (op.tam || 1), C(0xff7a20), { pintado: true });
   const brasas = new Particulas(ctx.cena, 160, { forma: 0, gravidade: 3, arrasto: 1.2 });
   const de = op.de.clone(), ate = op.ate.clone(), dist = de.distanceTo(ate);
   const dur = op.dur || 0.28 + dist * 0.012, arco = op.arco ?? 1.1, tam = op.tam || 0.9;
@@ -260,13 +260,14 @@ EFEITOS.furia_aura = (ctx, op) => {
       // ficam nos lados da silhueta, vistos de cada tela (e um pouco atrás), e uma sobre a cabeça: não cobrem o corpo
       // e aparecem de qualquer ângulo
       const ax = p.x - cam.position.x, az = p.z - cam.position.z, al = Math.hypot(ax, az) || 1, lx = az / al, lz = -ax / al, atras = alt * 0.08;
+      const perto = Math.min(1, Math.max(0.15, (al - alt * 0.5) / (alt * 0.8)));   // câmera colada (quem está ao lado): a aura esmaece
       chamas.forEach((q, i) => {
         const u = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, ond = Math.sin(t * 2.1 + q.userData.f) * 0.05 * alt;
         const lado = i === Math.floor(n / 2) ? 0 : Math.sign(u) * (alt * 0.17 + Math.abs(u) * alt * 0.06) + ond;
         const topo = i === Math.floor(n / 2);
         q.position.set(p.x + lx * lado + (ax / al) * atras, p.y + (topo ? alt * 0.92 : alt * (0.38 + 0.1 * Math.abs(u))), p.z + lz * lado + (az / al) * atras);
         q.rotation.set(0, giro, 0); q.scale.set(topo ? alt * 0.28 : alt * 0.2, topo ? alt * 0.45 : alt * (0.75 + 0.15 * (1 - Math.abs(u))), 1);
-        q.material.uniforms.uT.value = t + q.userData.f; q.material.uniforms.uK.value = k * 0.55;
+        q.material.uniforms.uT.value = t + q.userData.f; q.material.uniforms.uK.value = k * 0.55 * perto;
       });
       if (k > 0.2 && Math.random() < dt * 30 * k) brasas.emitir(V(p.x + (ctx.rng() - 0.5) * 1.2, p.y + ctx.rng() * alt, p.z + (ctx.rng() - 0.5) * 1.2), V(0, 1.2, 0), 0.8, 0.07, C(0xffb050), C(0xa01000));
       brasas.update(dt, ctx.alturaTela());

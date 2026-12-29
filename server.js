@@ -712,11 +712,12 @@ function emitirMagia(r) {
   const msg = { t: 'magia_fx', id: r.id, por: r.por, en: r.en, circ: r.circ, tipo: r.tipo, origem: r.origem, alvos: r.alvos,
     area: r.area ? { id: r.area.id, forma: r.area.forma, tam: r.area.tam, larg: r.area.larg, cx: r.area.cx, cz: r.area.cz, ox: r.area.ox, oz: r.area.oz, vx: r.area.vx, vz: r.area.vz, y: r.area.y, dir: r.area.dir, half: r.area.half, dono: r.area.dono, cor: r.area.cor } : null,
     seed: r.seed, t0: Date.now() };
+  if (!msg.area && DURA_SEM_AREA[msg.en]) msg.ate = msg.t0 + DURA_SEM_AREA[msg.en] * 1000;   // antes do envio: todas as telas contam o mesmo tempo
   broadcast(msg);
   if (msg.area) { magiasVivas.push(msg); if (magiasVivas.length > 16) magiasVivas.shift(); }
   else if (DURA_SEM_AREA[msg.en]) {
     for (const g of magiasVivas) if (!g.area && g.en === msg.en && g.por.key === msg.por.key) g.ate = 0;   // a nova troca a anterior
-    msg.ate = msg.t0 + DURA_SEM_AREA[msg.en] * 1000; magiasVivas.push(msg); fimDasMagias();
+    magiasVivas.push(msg); fimDasMagias();
   }
 }
 // as que duram ficam enquanto a área existir

@@ -9,7 +9,8 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
-| 1 | 1.4 Três provas (QA 1) | QA 1 reprovado (2,3); 1ª repetição reprovada (2,6); correções feitas, **2ª e última repetição a seguir** |
+| 1 | 1.4 Três provas (QA 1) | QA 1 reprovado (2,3), 1ª repetição (2,6), 2ª (2,75); diferenças entre telas e regressão corrigidas, o resto anotado nas pendências |
+| 1 | 1.5 Assinaturas (QA 2) | **próximo: gestos e sons; efeitos aguardando os .efkefc do Caio** |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
@@ -85,9 +86,57 @@ O arquivo "estranho" que o QA viu aparecer (`fontes/blender/kaira_asas_4_gestos.
   - o número de triângulos muda de servidor para servidor (219 mil contra 282 mil), porque os jogadores que ficaram dos testes entram na cena. Comparações entre servidores diferentes não valem;
   - **orçamento** (no swiftshader, contra a v46 na mesma hora): rasterização mediana até 1,5 vez a v46, chamadas de desenho até +10% parado, download até +35% por mapa. O número que vale é o do celular.
 
-**Próximo passo exato:**
-1. 2ª e última repetição do QA 1, com um agente novo.
-2. Se ainda reprovar, registrar as pendências e seguir para o 1.5, como manda a missão.
+**2ª repetição do QA 1 (commit `4d598f7`): REPROVADA (2,75).** Relatório em `docs/qa/qa1_repeticao2.md`. As 2 repetições que a missão permite acabaram. Mesmo assim, corrigi o que não tem discussão (diferença entre telas e regressão) e anotei o resto.
+
+**Depois da 2ª repetição**
+- **`ate` antes do envio:** todas as telas contam o mesmo tempo da Fúria, também depois da troca de mapa.
+- **Fim que chega antes da hora:** o diretor guarda os ids encerrados. Uma permanência que ainda não começou não começa mais, e uma mensagem que chega depois do fim é ignorada. Assim, duas Fúrias seguidas dão uma aura só em todas as telas.
+- **Interromper não apaga mais a magia:** na troca de modelo (Revelação) ou no dano, o gesto para e a magia sai na hora, de onde a mão estiver. O resultado é o mesmo em todas as telas, porque o servidor já aceitou a magia.
+- **Desempenho, causa achada:** fiz uma bisseção com o `data/` limpo, em servidores separados e intercalados. Só ter o contexto do Effekseer no WebGL dobrava a rasterização, mesmo sem efeito nenhum no ar.
+
+  | Medida (ms) | Valores |
+  |---|---|
+  | v46 | 2,1 a 2,8 |
+  | Com o contexto | 4,5 a 6,0 |
+  | Sem o contexto | 2,7 a 3,7 |
+  | Sem o `update` dele | continuou alto (o custo é do contexto) |
+
+  O Effekseer ficou **desligado por padrão** (liga com `localStorage vtt.efk = '1'`). Medição final, intercalada com a v46 (mediana em ms):
+
+  | Mapa e hora | Atual | v46 |
+  |---|---|---|
+  | Poço, manhã | 2,1 / 2,5 / 3,3 | 2,0 / 4,3 / 2,3 |
+  | Navio, noite | 2,9 / 4,1 / 3,4 | 3,4 / 3,7 / 3,2 |
+
+  Ficou dentro do orçamento. O download do poço é 16,7 MB, contra 15,4 na v46.
+- **Aura da Fúria:** esmaece quando a câmera está colada no Ghult'ok.
+- **Rastro da Bola de Fogo:** quase o dobro da largura.
+- **Testes:** passaram o validador, `personagens.py` e `ws_magia.mjs`. A Fúria continua viva depois da troca de mapa.
+
+**Pendências do QA 1** (ficam registradas e não travam o 1.5):
+- trava de cerca de 2 s na primeira conjuração (pré-compilar os materiais dos efeitos na tela de carregamento);
+- os socos no peito se leem pouco de longe;
+- a vista de cima do mestre mostra pouco da Fúria;
+- o rosto da Kaira com asas;
+- a "Chama do Altar" do Guy tem o efeito da Bola de Fogo da Kaira;
+- a sincronia real entre telas, com a meta de 150 ms, não foi medida aqui.
+
+**Direção nova do Caio (2026-12-29, 16h):** ele vai mandar os efeitos do Effekseer já exportados, inclusive a Bola de Fogo que aprovou no celular. Esses efeitos passam a ser a base visual das magias, e o three.js fica como complemento.
+- **Efeitos do 1.5:** só depois de os arquivos chegarem.
+- **Gestos e sons do 1.5:** podem seguir.
+- **Problema a resolver quando os arquivos chegarem:** o contexto do Effekseer dobra a rasterização.
+- **Plano:**
+  1. criar o contexto só quando a primeira magia com Effekseer chegar, com o motor (script e wasm) já baixado na tela de carregamento;
+  2. medir se o custo vem do `initRuntime` ou do `createContext`/`init`;
+  3. soltar o contexto (`releaseContext`) quando não houver efeito no ar por alguns segundos;
+  4. medir de novo contra a v46.
+
+**Próximo passo exato:** gestos e sons do 1.5.
+1. Levar os gestos de `fontes/rascunhos_1.5/gestos_15.py` para `fontes/blender/gestos.py`, gravar e conferir na galeria.
+2. Rodar `fontes/blender/kaira_asas_4_gestos.py` (gestos da Kaira com asas) e carregar os gestos no modelo com asas.
+3. Gestos de quem está nadando.
+4. Sons de `fontes/rascunhos_1.5/som_15.js` em `public/js/magias/som.js`.
+5. Catálogo com os gestos e os sons, mas os efeitos novos esperam os arquivos do Effekseer.
 
 **Rascunhos do 1.5** (feitos enquanto o QA rodava; nada disso está ligado ao jogo nem foi testado):
 - `fontes/rascunhos_1.5/gestos_15.py`: os gestos que faltam da Kaira (sopro, mãos flamejantes, relâmpago, mísseis, raio de gelo, tempestade de gelo, padrão hipnótico, muralha de fogo, porta/piscar) e do Guy (palavra curativa, chama sagrada, raio guia, bênção, guardiões, arma espiritual, coluna de chamas, revivificar). Eles entram em `fontes/blender/gestos.py`.
