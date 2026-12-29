@@ -9,20 +9,48 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.1 Diagnóstico | **feito** (2026-12-29) |
 | 1 | 1.2 Fundação | **feito** (2026-12-29) |
 | 1 | 1.3 Personagens | **feito** (2026-12-29); o QA dele roda junto com o QA 1 |
-| 1 | 1.4 Três provas (QA 1) | feito (commit `e4a06ce`); **QA 1 em andamento, sem resultado** |
+| 1 | 1.4 Três provas (QA 1) | feito (commit `e4a06ce`); **QA 1 REPROVADO (média 2,3), correções a fazer** |
 | 1 | 1.5 Assinaturas (QA 2) | a fazer |
 | 2–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
 
-**QA 1 (passos 1.3 e 1.4)**
-- O agente de qualidade foi chamado com o texto da missão, depois do commit `e4a06ce`. Ele ainda não tinha devolvido nota quando o trabalho parou, então o QA 1 **não tem resultado**.
-- As capturas dele ficaram só em `/tmp/qa` desta máquina e não estão no Git.
+**QA 1 (passos 1.3 e 1.4): REPROVADO.** O resultado chegou depois da pausa. A média foi 2,3. Notas: reconhecimento 4, diferença 3, atuação 2, sincronia 3, regra 2, arte 2, mesa 2, desempenho 2, robustez 1, regressão 3. O relatório inteiro está em `docs/qa/qa1.md`.
 
-**Próximo passo exato:**
-1. Chamar de novo um agente de qualidade novo, com o mesmo texto e o mesmo contexto. O texto está na missão, seção "Agente de qualidade"; o contexto é o das seções 1.2 a 1.4 deste arquivo.
-2. Corrigir o que ele reprovar. Depois, chamar outro agente só para os itens corrigidos (no máximo 2 repetições).
-3. Seguir para o 1.5.
+O arquivo "estranho" que o QA viu aparecer (`fontes/blender/kaira_asas_4_gestos.py`) é rascunho meu do 1.5, escrito enquanto ele rodava.
+
+**Próximo passo exato:** fazer as correções do QA 1, nesta ordem.
+1. **Carregamento:**
+   - pôr prazo e tratar a falha do Effekseer em `efk.js` (`criar`/`initRuntime`). Sem o `.wasm`, o carregamento trava em "Preparando as magias…";
+   - `Magias.carregar` nunca pode travar a tela.
+2. **Formas fiéis à regra:**
+   - o `FRAG_ONDA` com `uR = 0` acende um quadrado (`pecas.js`, `smoothstep(uR, uR*0.4, r)`);
+   - a onda vai a 1,25 × R e a bola deformada passa do raio de 6 m: limitar as duas ao raio;
+   - tirar ou reduzir o anel da Fúria (2,55 m) e o selo da cura (1,6 m), que sugerem uma área que não existe.
+3. **Luz:**
+   - baixar a luz da carga da Bola de Fogo (`efeitos.js`, 4 + 10k), que estoura a Kaira e o Guy;
+   - tirar o disco de borda dura que a carga acende no chão à noite;
+   - na Fúria: sem o corpo laranja, e com a aura visível também de trás, em 3ª pessoa para quem a usa.
+4. **Gesto:**
+   - camada `tronco` sempre que o personagem anda, nada ou voa. O `userData.andando` nunca é ligado (`magias-fx.js`);
+   - a Bola de Fogo da Kaira sai da mão direita (`mao_d`), e não do meio das mãos;
+   - ligar `interromper` no dano e na troca de modelo (Revelação);
+   - não deixar duas conjurações dividirem a mesma ação, porque `clipAction` devolve a mesma para as duas;
+   - deixar os socos no peito do Ghult'ok legíveis.
+5. **Fúria e mesa:**
+   - fim da Fúria com `magia_fim`, e a Fúria guardada em `magiasVivas` para quem entra no meio;
+   - usar `t0` para acertar uma tela atrasada.
+6. **Desempenho:**
+   - a rasterização ficou 1,3 a 2,5 vezes mais lenta que a v46 (suspeitos: o `gl_FragDepth` da `NightPass` e o `addMascara`);
+   - a Bola de Fogo soma 50 chamadas de desenho e tem um pico de 130 ms.
+7. **Kaira com asas:** o rosto sai facetado e diferente, e o vestido mais branco. A troca só da textura não basta, e a solução depende de reduzir o modelo de 5,4 milhões de triângulos numa máquina com mais memória (pode ser o Blender do Caio).
+8. **Miúdos:**
+   - uma linha morta duplicada em `common.js` `play()`;
+   - a seção "Pendências" daqui está desatualizada (o menu fora de combate já mostra magias sem área);
+   - a "Chama do Altar" do Guy tem o mesmo efeito da Bola de Fogo da Kaira (só o gesto muda);
+   - o `telas.py` não lança a Fúria (`quem = None`).
+
+Depois: chamar um agente de qualidade novo, só para os itens corrigidos (no máximo 2 repetições). Daí seguir para o 1.5.
 
 **Rascunhos do 1.5** (feitos enquanto o QA rodava; nada disso está ligado ao jogo nem foi testado):
 - `fontes/rascunhos_1.5/gestos_15.py`: os gestos que faltam da Kaira (sopro, mãos flamejantes, relâmpago, mísseis, raio de gelo, tempestade de gelo, padrão hipnótico, muralha de fogo, porta/piscar) e do Guy (palavra curativa, chama sagrada, raio guia, bênção, guardiões, arma espiritual, coluna de chamas, revivificar). Eles entram em `fontes/blender/gestos.py`.
