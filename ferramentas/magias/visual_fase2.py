@@ -164,14 +164,14 @@ def molde(cat, el, cor, circ, d):
                  'luz': luz(cor, 16, 12, 0.8, frente=0.5)}]}
     elif cat == 'area':
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': [
-            {'f': 'pierre/explosao_' + el, 'fLeve': 'pierre/explosao_leve_' + el, 'escR': 0.065, 'y': 1.0, 'luz': luz(cor, 30, 12, 1.0)},
-            {'f': golpe(el), 'escR': 0.06, 'y': 1.6, 'vel': 1.3, 't': 0.05}]}
+            {'f': 'pierre/explosao_' + el, 'fLeve': 'pierre/explosao_leve_' + el, 'escR': 0.065, 'escMax': 0.6, 'y': 1.0, 'luz': luz(cor, 30, 12, 1.0)},
+            {'f': golpe(el), 'escR': 0.06, 'escMax': 0.55, 'y': 1.6, 'vel': 1.3, 't': 0.05}]}
     elif cat == 'cilindro':
         lst = ([{'f': 'nextsoft/raio_queda', 'escR': 0.08, 'vel': 1.3}] if el in ('raio', 'trovao') else
                [{'f': 'tktk/pilar_luz', 'escR': 0.12, 'vel': 1.3}] if el == 'radiante' else
                [{'f': 'nextsoft/neve_chao', 'esc': 0.6, 'vel': 1.5, 'espalha': {'n': 6, 'dt': 0.12, 'dentro': 0.75}}] if el == 'gelo' else
                [{'f': 'tktk/coluna_' + ('fogo' if el == 'fogo' else 'acido' if el in ('acido', 'veneno') else 'agua'), 'escR': 0.09, 'vel': 1.5, 'cor': rgba(cor)}])
-        lst.append({'f': 'pierre/explosao_leve_' + el, 'escR': 0.05, 'y': 0.8, 't': 0.35, 'luz': luz(cor, 30, 14, 1.0)})
+        lst.append({'f': 'pierre/explosao_leve_' + el, 'escR': 0.05, 'escMax': 0.5, 'y': 0.8, 't': 0.35, 'luz': luz(cor, 30, 14, 1.0)})
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': lst}
     elif cat == 'emanacao':   # explode em volta de quem conjura
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': [
@@ -182,7 +182,7 @@ def molde(cat, el, cor, circ, d):
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': [
             {'f': 'pierre/explosao_leve_' + el, 'escR': 0.045, 'y': 0.6, 'luz': luz(cor, 12, 10, 1.0)}]}
         R['permanece'] = {'efeito': 'efk_permanece', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'segue': cat == 'emanacao_zona',
-                          'lista': [{'f': arq, 'escR': 0.085, 'achata': 0.4, 'cor': rgba(cor, 90)}]}
+                          'lista': [{'f': arq, 'escR': 0.085, 'escMax': 1.2, 'achata': 0.4, 'cor': rgba(cor, 90)}]}
     return R
 
 # ---------------------------------------------------------------- gesto, mão, som

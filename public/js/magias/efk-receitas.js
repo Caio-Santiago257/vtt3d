@@ -13,7 +13,7 @@
 //
 // Campos de cada item da lista:
 //   f      arquivo, sem extensão, dentro de /assets/magias/efk/vtt/     fLeve  troca na qualidade média ou com muitos efeitos no ar
-//   t      atraso (s)      esc  escala      escR  escala por unidade de raio      vel  velocidade      cor  [r,g,b,a] multiplica
+//   t      atraso (s)      esc  escala      escR  escala por unidade de raio (escMax: teto)      vel  velocidade      cor  [r,g,b,a] multiplica
 //   em     'alvo' (padrão) | 'mao' | 'origem' (chão de quem conjura)        y  altura somada
 //   eixo   'baixo' | 'cima' | 'dir' | 'alvo': vira o eixo do efeito (campo frente: 'x', 'y' ou 'z') para lá
 //   comp   comprimento natural do efeito no eixo da frente: estica até o alvo (eixo 'alvo') ou até compU unidades
@@ -67,7 +67,7 @@ function conduzir(ctx, op, { ponto, segue = false }) {
     return v(b.x + D.x * f + (q.off ? q.off.x : 0), b.y + (i.y || 0), b.z + D.z * f + (q.off ? q.off.z : 0));
   };
   const por = (q, h) => {
-    const i = q.i, p = lugar(q), esc = i.escR ? i.escR * (op.raio || 1) : i.esc || 1;
+    const i = q.i, p = lugar(q), esc = i.escR ? Math.min(i.escR * (op.raio || 1), i.escMax || Infinity) : i.esc || 1;   // escMax: áreas enormes (Explosão Solar) não cobrem a tela
     if (!i.eixo) { h.setScale(esc, esc * (i.achata || 1), esc); h.setLocation(p.x, p.y, p.z); return; }
     let d = i.eixo === 'baixo' ? v(0, -1, 0) : i.eixo === 'cima' ? v(0, 1, 0) : i.eixo === 'alvo' && op.de ? sub(v(ponto().x, ponto().y + (i.alvoY ?? 1.2), ponto().z), p) : dirV();
     const dist = i.eixo === 'alvo' ? tam(d) : i.compU;
