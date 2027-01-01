@@ -451,7 +451,8 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 - Código pronto para as versões (`arquivos` no cinematicas.json: deitado, em_pe, voando_deitado, voando_em_pe): a tela escolhe pela orientação e pelo voo de quem conjura; só entram no manifesto os aprovados.
 
 **Revelação Celestial (Kaira, as asas nascendo)**
-- Imagem-base 9:16 v1 (tarefa `Aerj5SCj…`, 2 créditos, saldo 2680 → 2678): Kaira flutuando de olhos fechados, braços abertos, coluna de luz dourada, penas de luz girando, asas translúcidas começando a aparecer, auréola de estrelas, selo celestial branco-dourado aos pés, céu índigo. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/revelacao/`.
+- Imagem-base 9:16 v1 (tarefa `Aerj5SCj…`, 2 créditos, saldo 2680 → 2678): Kaira flutuando de olhos fechados, braços abertos, coluna de luz dourada, penas de luz girando, asas translúcidas começando a aparecer, auréola de estrelas, selo celestial branco-dourado aos pés, céu índigo. Caio pediu que a revelação comece sem asas (as asas e a auréola nascem no vídeo).
+- Imagem-base 9:16 v2 (tarefa `AdjwWcf3…`, 2 créditos, saldo 2678 → 2676): a mesma cena, sem asas e sem auréola. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/revelacao/`.
 
 ## Pendências
 
