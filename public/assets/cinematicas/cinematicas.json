@@ -1,0 +1,6 @@
+{
+ "nota": "Só vídeos APROVADOS pelo Caio. Chave: 'Heroi:Magia (en)'. dur em segundos. soEmCombate: fora de combate não toca.",
+ "videos": {
+  "Kaira:Fireball": { "id": "bola_de_fogo", "arquivo": "bola_de_fogo.mp4", "dur": 8.04, "aprovado": "2027-01-01 19:04, v3 (Kling 4.5, 480p, 8 s, sem som)" }
+ }
+}

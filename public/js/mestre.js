@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MONSTERS, PROPS, HEROES, Session, makeRenderer, G, sizeOf } from './common.js';
 import { TERRAINS, BIOMES, generateBiome } from './terreno.js';
 import { fmtArea, SHAPES } from './area.js';
+import { Cinematica } from './cinematica.js';
 import { RulerDraw, makeLabel, medir, toScreen } from './regua.js';
 import { MundoView, ImagemView, corDe } from './mundo.js';
 import { LightMap, NightPass, tickLuzes, LUZES, HORAS } from './luzes.js';
@@ -29,8 +30,11 @@ sun.position.set(-6, 20, 8); scene.add(sun);
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 // magias animadas: o mestre vê a mesma magia_fx de cima (sem câmera de conjuração, sem tremor)
+const cinematica = new Cinematica({ herois: () => (session ? [...session.players.values()].map((p) => p.data && p.data.hero) : []) });   // o mestre vê os vídeos junto
+window.__cine = cinematica;
 const magiasGM = new Magias({ renderer, cenaJogo: scene, cam: () => camera, session: null, night: null,
   herois: () => (session ? [...session.players.values()].map((p) => p.data && p.data.hero) : []) });   // só os efeitos de quem está na mesa (fase 2)
+magiasGM.cinematica = cinematica; setInterval(() => cinematica.preparar(), 8000);
 window.__magias = magiasGM;
 let magiasGMProntas = null;
 camera.up.set(0, 0, -1);
@@ -87,6 +91,7 @@ const session = new Session({
   on: {
     magiasTardias: () => { if (!magiasGMProntas) return; const l = session.magiasIniciais || []; session.magiasIniciais = []; Promise.resolve(magiasGMProntas).then(() => { for (const x of l) magiasGM.receber(x, true); }); },
     magia(m) { magiasGM.receber(m); },
+    cineEstado(on) { cinematica.ligado = !!on; if (typeof marcarCine === 'function') marcarCine(); },
     magiaFim(m) { magiasGM.encerrar(m.id); },
     status(ok) { $('status').textContent = ok ? 'Conectado' : 'Sem conexão com o servidor…'; },
     map(map, world) {
@@ -214,6 +219,9 @@ $('escala').oninput = (e) => changeSel({ scale: Number(e.target.value) });
 $('luz-acesa').onclick = () => { const e = selected && session.ents.get(selected); if (!e) return; changeSel({ aceso: e.data.aceso === false }); select(selected); };
 $('apagar').onclick = () => { if (selected) { session.send({ t: 'ent_del', id: selected }); select(null); } };
 $('congelar').onclick = () => session.send({ t: 'freeze', on: !session.frozen });
+// cinemáticas de assinatura: o mestre liga ou desliga em todas as telas
+function marcarCine() { const b = $('cine-liga'); if (b) { b.textContent = cinematica.ligado ? 'Cinemáticas: ligadas' : 'Cinemáticas: desligadas'; b.classList.toggle('on', !cinematica.ligado); } }
+$('cine-liga').onclick = () => session.send({ t: 'cine_liga', on: !cinematica.ligado });
 $('piso').onclick = () => session.send({ t: 'floor', mode: session.map.floorMode === 'image' ? 'tiles' : 'image' });
 $('entrada-bt').onclick = () => { settingSpawn = !settingSpawn; disarm(); $('entrada-bt').classList.toggle('sel', settingSpawn); };
 
@@ -876,6 +884,7 @@ function frame() {
   // com a visão do monstro aberta por cima, esta tela não precisa desenhar (sobra placa de vídeo para a visão)
   if (visao && visao.frame && visao.frame.classList.contains('on')) return;
   if (document.body.classList.contains('mesa-cobre')) return;   // mapa do mundo ou imagem por cima
+  if (document.body.classList.contains('cine-on')) return;      // cinemática por cima
   // o mestre vê o horário escolhido; à noite, o que está no escuro fica só meio apagado (ele precisa enxergar o mapa)
   if (session.world) nightGM.render(scene, camera, horaGM(), lightmapGM, { amb: previaNoite ? Math.max(0.03, session.world.luar || 0) : 0.33, ceu: !!session.world.ceuAberto });
   else renderer.render(scene, camera);

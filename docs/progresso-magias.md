@@ -14,7 +14,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | Fim da fase 1 | etiqueta `fase-1-pronta` criada no `cc7b09f`, mas o envio dela ao GitHub foi recusado (HTTP 403 do proxy desta sessão; o ramo envia normalmente). Não tentei contornar. Clone limpo do ramo + `npm install` + servidor: ok |
 | 2 | 2.1 Kaira e 2.2 Guy | **feito** (2027-01-01): 11 famílias de gestos x 2 variações por herói; visual das 158 magias B e C com a biblioteca Effekseer (`ferramentas/magias/visual_fase2.py`); validador com as 178 |
 | 2 | 2.3 Revisão (QA 3) | **feito**: cor própria de cada magia para não repetir, 20 magias testadas (`docs/qa/qa3.md`), 2 pendências |
-| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 aprovada pelo Caio; 3. v1 reprovado (pediu vários planos); v2 de 6 s reprovado (quer mais movimento, ângulos e filtro JRPG); imagem-base v2 aprovada; vídeo v3 de 8 s com 5 planos gerado (32 créditos, saldo 2780 → 2748): **aguardando a aprovação do Caio** |
+| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 aprovada pelo Caio; 3. v1 reprovado (pediu vários planos); v2 de 6 s reprovado (quer mais movimento, ângulos e filtro JRPG); vídeo v3 **aprovado** (19h04) e ligado no jogo; o Caio pediu versão nativa 9:16 (e todas as novas em 9:16) |
 | 3–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
@@ -431,6 +431,16 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 - Imagem-base v2 aprovada pelo Caio, com a duração recomendada de 8 s ("faça em 8 segundos como você falou").
 - v3 (tarefa `ASpeV9o8…`, 8 s, 480p): 32 créditos. Planos: giro conduzindo as fitas de fogo → close das mãos passando a bola e desenhando no ar → órbita, três esferas que se fundem → vista de cima com três círculos arcanos → por cima do ombro, arremesso, e de frente, a bola na câmera e tela de fogo. Jogo: x264 CRF 22 (o CRF 19 dava 4,5 MB sem diferença visível): deitado 3,2 MB (SSIM 0,975, quadro a quadro sem diferença visível), em pé 1,1 MB.
 - Total da Bola de Fogo até aqui: 76 créditos (imagens 4, vídeos 16 + 24 + 32).
+
+- **v3 aprovado pelo Caio** (2027-01-01 19h04: "esse vídeo tá aprovado"). Ele pediu também uma versão voando e, depois, que todas as novas sejam nativas em 9:16 (inclusive uma da Bola de Fogo).
+
+**4. Integração no jogo (vídeo aprovado)**
+- `public/assets/cinematicas/cinematicas.json` lista só os aprovados (`"Kaira:Fireball"` → `bola_de_fogo.mp4`, 8,04 s). O arquivo é o `bola_de_fogo_deitado.mp4` aprovado, sem mudança (mesmo conteúdo, conferido com `cmp`).
+- Servidor (`cinematica()` em server.js): decide e manda `cine` em `magia_fx`; só a primeira vez por combate (fora de combate, a primeira da cena; a cena recomeça no início e no fim de cada combate); `soEmCombate` para Curar Ferimentos; `t0` soma a duração do vídeo, para a espera não contar como atraso; o mestre liga/desliga (`cine_liga`, botão "Cinemáticas" na aba Mesa); novas telas recebem o estado no `init`.
+- Servidor de arquivos: `.mp4` com `video/mp4` e pedidos por partes (Range → 206), que o Safari do iPhone exige; `.wasm` com `application/wasm`.
+- `public/js/cinematica.js`: pré-carrega só os vídeos dos heróis na mesa (e de quem entrar depois); toca mudo com `playsinline` (toca sozinho no iPhone e no Android), botão "Pular", clarão branco no fim; se não carregar em 0,7 s ou o navegador recusar, a magia segue sem ele; desliga com `localStorage vtt.cine = '0'` e com redução de movimento; durante o vídeo a cena 3D não é desenhada (jogador e mestre).
+- Diretor (`receber`): com `cine`, toca o vídeo e só depois começa gesto, projétil, som, impacto e a câmera da magia; quem entra no meio não vê o vídeo.
+- **Testado** (Chrome for Testing com H.264, mestre + Kaira + Guy, Poço): o vídeo pré-carregou nas três telas, tocou inteiro (8,04 s) nas três, e a magia começou no mesmo instante em que o vídeo acabou; a 2ª Bola de Fogo na mesma cena veio sem vídeo; sem erro no console. As telas começaram o vídeo 0,8 s e 1,3 s uma depois da outra: é a fila de mensagens de três navegadores no swiftshader dividindo a mesma CPU; não dá para medir aqui o atraso real entre celulares.
 
 ## Pendências
 

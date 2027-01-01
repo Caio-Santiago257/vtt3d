@@ -153,6 +153,14 @@ export class Magias {
   receber(m, atrasado = false) {
     this.diag.recebidas++; this.diag.ultima = m;
     if (this.encerrados.has(m.id) || this.vivos.some((c) => c.m.id === m.id)) return;   // a mesma magia não toca duas vezes
+    // cinemática de assinatura: o vídeo toca primeiro (só em quem vê a conjuração agora, não em quem entrou no meio);
+    // gesto, projétil, som e impacto começam depois dele. O t0 do servidor já conta a espera do vídeo.
+    if (m.cine && !atrasado && this.cinematica) {
+      if (this.cineEsperando && this.cineEsperando.has(m.id)) return;
+      (this.cineEsperando = this.cineEsperando || new Set()).add(m.id);
+      this.cinematica.tocar(m.cine).then(() => { this.cineEsperando.delete(m.id); this.receber({ ...m, cine: null }, false); });
+      return;
+    }
     if (this.efk && this.cat[m.en]) this.baixarEfk([...(this.cat[m.en].efk || []), ...urlsEfk(this.cat[m.en])]);
     let e = this.cat[m.en] || this.cat.__reserva || {};
     if (e.porTipo && e.porTipo[m.tipo]) e = comElemento(e, e.porTipo[m.tipo]);   // sopro do dragão: fogo, frio, ácido…

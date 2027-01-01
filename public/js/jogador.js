@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { AreaTool, GRIMORIOS, PRESETS, SHAPES, fmtArea } from './area.js';
 import { areaCreatures, HEROES, MONSTERS, Session, makeRenderer, makeCharacter, sizeOf, ACT_CLIPS, golpeDe, animFor, updateAirMark, WALL_H } from './common.js';
 import { glowTexture } from './gfx.js';
+import { Cinematica } from './cinematica.js';
 import { CelestialForm, hasRevelation } from './revelacao.js';
 import { ReguaTool, RulerDraw, makeLabel, medir, toScreen } from './regua.js';
 import { LightMap, NightPass, tickLuzes, LUZ_PESSOAL, VISAO_ESCURO, M2U as LM2U } from './luzes.js';
@@ -141,6 +142,10 @@ const magias = new Magias({ renderer, cenaJogo: scene, cam: () => camera, sessio
   // heróis na mesa: o jogo só baixa os efeitos das magias deles (fase 2)
   herois: () => [POSSESS ? '' : (myData() || {}).hero, ...(session ? [...session.players.values()].map((p) => p.data && p.data.hero) : [])] });
 window.__magias = magias;
+// cinemáticas de assinatura (vídeos aprovados): só dos heróis na mesa; a magia começa depois do vídeo
+const cinematica = new Cinematica({ herois: () => [POSSESS ? '' : (myData() || {}).hero, ...(session ? [...session.players.values()].map((p) => p.data && p.data.hero) : [])] });
+magias.cinematica = cinematica; window.__cine = cinematica;
+setInterval(() => cinematica.preparar(), 8000);   // quem entrar na mesa: o vídeo do herói dele começa a baixar
 let magiasProntas = null;
 const medidor = new MedidorFPS(); window.__fps = medidor;
 // câmera de conjuração: em 1ª pessoa, a magia de assinatura passa para a 3ª pessoa e volta (desliga em vtt.camMagia = 0)
@@ -411,6 +416,7 @@ function entrar() {
     on: {
       magiasTardias: () => { if (!magiasProntas) return; const l = session.magiasIniciais || []; session.magiasIniciais = []; Promise.resolve(magiasProntas).then(() => { for (const x of l) magias.receber(x, true); }); },
       magia(m) { magias.receber(m); },
+      cineEstado(on) { cinematica.ligado = !!on; if (typeof marcarCine === 'function') marcarCine(); },
       magiaFim(m) { magias.encerrar(m.id); },
       init(m) {
         updateFsBtn();
@@ -1521,7 +1527,8 @@ function frame() {
     updateMotes(dt, performance.now() / 1000);
   }
   // com o mapa do mundo ou uma imagem cobrindo a tela, a cena 3D não precisa ser desenhada (poupa a bateria)
-  if (!document.body.classList.contains('mesa-cobre')) {
+  // durante a cinemática o vídeo cobre a tela: a cena 3D não é desenhada (alivia o celular)
+  if (!document.body.classList.contains('mesa-cobre') && !document.body.classList.contains('cine-on')) {
     const hora = horaAtual();
     const tremor = magias.tremorCamera(dt); if (tremor) camera.position.add(tremor);   // tremor da magia: só a câmera, só neste quadro
     if (session && session.world) night.render(scene, camera, hora, lightmap, { amb: Math.max(0.022, session.world.luar || 0), ceu: !!session.world.ceuAberto, dv: hora === 'noite' && visaoNoEscuro() > 0 });
