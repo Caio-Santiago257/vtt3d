@@ -182,7 +182,7 @@ def molde(cat, el, cor, circ, d):
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': [
             {'f': 'pierre/explosao_leve_' + el, 'escR': 0.045, 'y': 0.6, 'luz': luz(cor, 12, 10, 1.0)}]}
         R['permanece'] = {'efeito': 'efk_permanece', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'segue': cat == 'emanacao_zona',
-                          'lista': [{'f': arq, 'escR': 0.12, 'achata': 0.45, 'cor': rgba(cor, 120)}]}
+                          'lista': [{'f': arq, 'escR': 0.085, 'achata': 0.4, 'cor': rgba(cor, 90)}]}
     return R
 
 # ---------------------------------------------------------------- gesto, mão, som
