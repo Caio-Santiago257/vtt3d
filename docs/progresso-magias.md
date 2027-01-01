@@ -14,7 +14,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | Fim da fase 1 | etiqueta `fase-1-pronta` criada no `cc7b09f`, mas o envio dela ao GitHub foi recusado (HTTP 403 do proxy desta sessão; o ramo envia normalmente). Não tentei contornar. Clone limpo do ramo + `npm install` + servidor: ok |
 | 2 | 2.1 Kaira e 2.2 Guy | **feito** (2027-01-01): 11 famílias de gestos x 2 variações por herói; visual das 158 magias B e C com a biblioteca Effekseer (`ferramentas/magias/visual_fase2.py`); validador com as 178 |
 | 2 | 2.3 Revisão (QA 3) | **feito**: cor própria de cada magia para não repetir, 20 magias testadas (`docs/qa/qa3.md`), 2 pendências |
-| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 gerada (2 créditos, saldo 2824 → 2822): **aguardando a aprovação do Caio** |
+| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 aprovada pelo Caio; 3. vídeo v1 em 480p gerado (16 créditos, saldo 2822 → 2806): **aguardando a aprovação do Caio** |
 | 3–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
@@ -414,6 +414,13 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 **2. Imagem-base da Bola de Fogo (Kling Image 4.0, imagem para imagem, 2K, 16:9)**
 - Referências: capturas do modelo do jogo (corpo `docs/capturas/v46/heroi_Kaira.jpg` e rosto `close_Kaira_rosto.jpg`, recortadas); o Caio não anexou folha conceitual.
 - v1 (tarefa `AUKvXazW…`): 2 créditos. A Kaira saiu fiel e centrada, mas a bola de fogo ficou na esquerda e sai do corte em pé. Arquivos fora do Git, em `/home/claude/cinematicas/bola_de_fogo/`.
+
+- O Caio aprovou a imagem v1 (2027-01-01 18h30: "gostei do v1, siga com ele").
+
+**3. Vídeo da Bola de Fogo (Kling 4.5 Preview, imagem para vídeo, 480p, 4 s, 16:9, primeiro quadro = imagem v1)**
+- Tarefa `AUv_yDZF…`: 16 créditos. Original 848x480, 24 qps, 3,3 MB, com faixa de som gerada pelo Kling.
+- Para o jogo: sem som, H.264 main, faststart. Deitado 848x480 = 1,4 MB (SSIM 0,986 contra o original); em pé 270x480 (recorte central) = 0,5 MB. Na versão em pé, a bola de fogo só entra no quadro a partir de ~1,5 s.
+- **Fora do jogo e do Git até o Caio aprovar** (`/home/claude/cinematicas/bola_de_fogo/`). O rascunho pode virar 1080p até 15/01/2027, mas o Caio pediu para não converter.
 
 ## Pendências
 
