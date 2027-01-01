@@ -14,7 +14,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | Fim da fase 1 | etiqueta `fase-1-pronta` criada no `cc7b09f`, mas o envio dela ao GitHub foi recusado (HTTP 403 do proxy desta sessão; o ramo envia normalmente). Não tentei contornar. Clone limpo do ramo + `npm install` + servidor: ok |
 | 2 | 2.1 Kaira e 2.2 Guy | **feito** (2027-01-01): 11 famílias de gestos x 2 variações por herói; visual das 158 magias B e C com a biblioteca Effekseer (`ferramentas/magias/visual_fase2.py`); validador com as 178 |
 | 2 | 2.3 Revisão (QA 3) | **feito**: cor própria de cada magia para não repetir, 20 magias testadas (`docs/qa/qa3.md`), 2 pendências |
-| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 aprovada pelo Caio; 3. v1 reprovado (pediu vários planos); v2 de 6 s reprovado (quer mais movimento, ângulos e filtro JRPG); imagem-base v2 gerada (2 créditos, saldo 2782 → 2780): **aguardando a aprovação do Caio** |
+| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 aprovada pelo Caio; 3. v1 reprovado (pediu vários planos); v2 de 6 s reprovado (quer mais movimento, ângulos e filtro JRPG); imagem-base v2 aprovada; vídeo v3 de 8 s com 5 planos gerado (32 créditos, saldo 2780 → 2748): **aguardando a aprovação do Caio** |
 | 3–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
@@ -427,6 +427,10 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 
 - v2 reprovado: o Caio quer ângulos diferentes, mais movimento nas mãos (controlar a bola com maestria), mais dinamismo e um filtro bem JRPG. Pediu uma imagem-base nova e que eu recomende a duração.
 - Imagem-base v2 (tarefa `AT3FaLpd…`, 2 créditos): anime cel, contraste e brilho fortes, dois fogos orbitando em fitas de chama, círculo arcano atrás. No corte em pé, as bolas ficam fora do quadro (só a fita de fogo passa embaixo).
+
+- Imagem-base v2 aprovada pelo Caio, com a duração recomendada de 8 s ("faça em 8 segundos como você falou").
+- v3 (tarefa `ASpeV9o8…`, 8 s, 480p): 32 créditos. Planos: giro conduzindo as fitas de fogo → close das mãos passando a bola e desenhando no ar → órbita, três esferas que se fundem → vista de cima com três círculos arcanos → por cima do ombro, arremesso, e de frente, a bola na câmera e tela de fogo. Jogo: x264 CRF 22 (o CRF 19 dava 4,5 MB sem diferença visível): deitado 3,2 MB (SSIM 0,975, quadro a quadro sem diferença visível), em pé 1,1 MB.
+- Total da Bola de Fogo até aqui: 76 créditos (imagens 4, vídeos 16 + 24 + 32).
 
 ## Pendências
 
