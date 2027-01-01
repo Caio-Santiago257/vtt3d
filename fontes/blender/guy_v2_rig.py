@@ -189,7 +189,7 @@ def main(qa=False):
         ('guy_palavra_curativa', GE.guy_palavra_curativa, 28, 0.5, 'tronco'), ('guy_chama_sagrada', GE.guy_chama_sagrada, 24, 0.5, 'tronco'),
         ('guy_raio_guia', GE.guy_raio_guia, 36, 0.53, 'tronco'), ('guy_bencao', GE.guy_bencao, 36, 0.5, 'tronco'),
         ('guy_guardioes', GE.guy_guardioes, 60, 0.55, 'corpo'), ('guy_arma_espiritual', GE.guy_arma_espiritual, 34, 0.5, 'tronco'),
-        ('guy_coluna_chamas', GE.guy_coluna_chamas, 60, 0.54, 'corpo'), ('guy_revivificar', GE.guy_revivificar, 60, 0.55, 'corpo')])
+        ('guy_coluna_chamas', GE.guy_coluna_chamas, 60, 0.54, 'corpo'), ('guy_revivificar', GE.guy_revivificar, 60, 0.55, 'corpo')] + GE.familias('Guy'))   # fase 2: famílias de gestos (níveis B e C)
     if qa:
         H.vistas(obj, arm, '/tmp/qa_guy.png', frames=[('walk', 1), ('walk', 5), ('walk', 10), ('run', 4), ('idle', 30), ('attack', 14), ('cast', 25)])
 

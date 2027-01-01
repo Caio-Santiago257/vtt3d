@@ -52,6 +52,116 @@
     "soltar": 0.7,
     "dur": 1.4,
     "camada": "corpo"
+   },
+   "kaira_fam_projetar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_projetar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_invocar_do_ceu_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_invocar_do_ceu_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_tocar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_tocar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_abencoar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_abencoar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_comandar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_comandar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_emanar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_emanar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_erguer_do_chao_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_erguer_do_chao_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_selar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_selar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_canalizar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_canalizar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_ilusao_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "kaira_fam_ilusao_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "kaira_fam_discreta_a": {
+    "soltar": 0.333,
+    "dur": 0.667,
+    "camada": "tronco"
+   },
+   "kaira_fam_discreta_b": {
+    "soltar": 0.55,
+    "dur": 1.0,
+    "camada": "tronco"
    }
   }
  },
@@ -127,6 +237,116 @@
     "soltar": 1.1,
     "dur": 2.0,
     "camada": "corpo"
+   },
+   "guy_fam_projetar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_projetar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_invocar_do_ceu_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_invocar_do_ceu_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_tocar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_tocar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_abencoar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_abencoar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_comandar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_comandar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_emanar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_emanar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_erguer_do_chao_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_erguer_do_chao_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_selar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_selar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_canalizar_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_canalizar_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_ilusao_a": {
+    "soltar": 0.433,
+    "dur": 0.867,
+    "camada": "tronco"
+   },
+   "guy_fam_ilusao_b": {
+    "soltar": 0.807,
+    "dur": 1.467,
+    "camada": "tronco"
+   },
+   "guy_fam_discreta_a": {
+    "soltar": 0.333,
+    "dur": 0.667,
+    "camada": "tronco"
+   },
+   "guy_fam_discreta_b": {
+    "soltar": 0.55,
+    "dur": 1.0,
+    "camada": "tronco"
    }
   }
  },
