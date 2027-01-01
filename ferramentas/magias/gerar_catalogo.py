@@ -122,6 +122,7 @@ def main():
                     fam = 'discreta' if e['nivel'] == 'C' else e['familia'][quem]
                     e['familia'][quem] = fam
                     v = V2.entrada(en, d, quem, e['nivel'], fam)
+                    e['familia'][quem] = v.pop('familia_' + quem)
                     g_ = e.setdefault('gesto', {}); g_[quem] = v.pop('gesto_' + quem)
                     asas = v.pop('asas')
                     if asas: g_['Kaira_Asas'] = asas

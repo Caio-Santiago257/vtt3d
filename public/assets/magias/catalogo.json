@@ -7,16 +7,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "invocar_do_ceu"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
-   "Kaira_Asas": "asas_varrer"
+   "Kaira": "kaira_fam_invocar_do_ceu_a",
+   "Kaira_Asas": "asas_erguer"
   },
   "elemento": "acido",
   "visual": "area",
   "luz": "#b0ff4a",
-  "saida": "duas_maos",
+  "saida": "mao_d",
   "som": {
    "carga": "carga_arcana",
    "impacto": "sopro_elemental"
@@ -555,16 +555,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "ilusao"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
+   "Kaira": "kaira_fam_ilusao_a",
    "Kaira_Asas": "asas_varrer"
   },
   "elemento": "arcano",
   "visual": "zona",
   "luz": "#bfb8ff",
-  "saida": "duas_maos",
+  "saida": "mao_e",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -628,16 +628,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "erguer_do_chao"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
-   "Kaira_Asas": "asas_varrer"
+   "Kaira": "kaira_fam_erguer_do_chao_a",
+   "Kaira_Asas": "asas_erguer"
   },
   "elemento": "arcano",
   "visual": "zona",
   "luz": "#c9b46a",
-  "saida": "duas_maos",
+  "saida": "mao_d",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -701,16 +701,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "ilusao"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
+   "Kaira": "kaira_fam_ilusao_a",
    "Kaira_Asas": "asas_varrer"
   },
   "elemento": "arcano",
   "visual": "zona",
   "luz": "#b8c1d0",
-  "saida": "duas_maos",
+  "saida": "mao_e",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -885,10 +885,10 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "comandar"
+   "Kaira": "tocar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_comandar_a",
+   "Kaira": "kaira_fam_tocar_a",
    "Kaira_Asas": "asas_projetar"
   },
   "elemento": "gelo",
@@ -949,7 +949,7 @@
    "Kaira": "emanar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
+   "Kaira": "kaira_fam_emanar_b",
    "Kaira_Asas": "asas_varrer"
   },
   "elemento": "trovao",
@@ -1008,16 +1008,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "invocar_do_ceu"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
-   "Kaira_Asas": "asas_varrer"
+   "Kaira": "kaira_fam_invocar_do_ceu_a",
+   "Kaira_Asas": "asas_erguer"
   },
   "elemento": "arcano",
   "visual": "zona",
   "luz": "#dfe4f0",
-  "saida": "duas_maos",
+  "saida": "mao_d",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -1081,16 +1081,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "erguer_do_chao"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
-   "Kaira_Asas": "asas_varrer"
+   "Kaira": "kaira_fam_erguer_do_chao_a",
+   "Kaira_Asas": "asas_erguer"
   },
   "elemento": "arcano",
   "visual": "zona",
   "luz": "#e8e8e8",
-  "saida": "duas_maos",
+  "saida": "mao_d",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -1154,10 +1154,10 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "selar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_a",
+   "Kaira": "kaira_fam_selar_a",
    "Kaira_Asas": "asas_varrer"
   },
   "elemento": "arcano",
@@ -1324,7 +1324,7 @@
    "Guy": "projetar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_projetar_a",
+   "Kaira": "kaira_fam_projetar_b",
    "Kaira_Asas": "asas_projetar",
    "Guy": "guy_fam_projetar_a"
   },
@@ -1788,16 +1788,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "erguer_do_chao"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_b",
-   "Kaira_Asas": "asas_varrer"
+   "Kaira": "kaira_fam_erguer_do_chao_b",
+   "Kaira_Asas": "asas_erguer"
   },
   "elemento": "arcano",
   "visual": "zona",
   "luz": "#e0d86a",
-  "saida": "duas_maos",
+  "saida": "mao_d",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -1934,10 +1934,10 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "projetar"
+   "Kaira": "tocar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_projetar_b",
+   "Kaira": "kaira_fam_tocar_b",
    "Kaira_Asas": "asas_projetar"
   },
   "elemento": "necrotico",
@@ -1995,16 +1995,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "comandar"
+   "Kaira": "selar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_comandar_b",
-   "Kaira_Asas": "asas_projetar"
+   "Kaira": "kaira_fam_selar_b",
+   "Kaira_Asas": "asas_varrer"
   },
   "elemento": "arcano",
   "visual": "condicao",
   "luz": "#c18cff",
-  "saida": "mao_d",
+  "saida": "duas_maos",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -2069,12 +2069,12 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "abencoar",
+   "Kaira": "selar",
    "Guy": "selar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_abencoar_b",
-   "Kaira_Asas": "asas_erguer",
+   "Kaira": "kaira_fam_selar_b",
+   "Kaira_Asas": "asas_varrer",
    "Guy": "guy_fam_selar_b"
   },
   "elemento": "arcano",
@@ -2351,16 +2351,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar"
+   "Kaira": "projetar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_b",
-   "Kaira_Asas": "asas_varrer"
+   "Kaira": "kaira_fam_projetar_b",
+   "Kaira_Asas": "asas_projetar"
   },
   "elemento": "acido",
   "visual": "area",
   "luz": "#8fff4a",
-  "saida": "duas_maos",
+  "saida": "mao_d",
   "som": {
    "carga": "carga_arcana",
    "impacto": "sopro_elemental"
@@ -2414,18 +2414,18 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "emanar",
+   "Kaira": "ilusao",
    "Guy": "emanar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_emanar_b",
+   "Kaira": "kaira_fam_ilusao_b",
    "Kaira_Asas": "asas_varrer",
    "Guy": "guy_fam_emanar_b"
   },
   "elemento": "arcano",
   "visual": "zona",
   "luz": "#d8a8ff",
-  "saida": "duas_maos",
+  "saida": "mao_e",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -2524,10 +2524,10 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "comandar"
+   "Kaira": "tocar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_comandar_b",
+   "Kaira": "kaira_fam_tocar_b",
    "Kaira_Asas": "asas_projetar"
   },
   "elemento": "necrotico",
@@ -2661,16 +2661,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "comandar"
+   "Kaira": "ilusao"
   },
   "gesto": {
-   "Kaira": "kaira_fam_comandar_b",
-   "Kaira_Asas": "asas_projetar"
+   "Kaira": "kaira_fam_ilusao_b",
+   "Kaira_Asas": "asas_varrer"
   },
   "elemento": "arcano",
   "visual": "condicao",
   "luz": "#c28cff",
-  "saida": "mao_d",
+  "saida": "mao_e",
   "som": {
    "carga": "carga_arcana",
    "impacto": "trama"
@@ -2880,16 +2880,16 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "abencoar"
+   "Kaira": "ilusao"
   },
   "gesto": {
-   "Kaira": "kaira_fam_abencoar_b",
-   "Kaira_Asas": "asas_erguer"
+   "Kaira": "kaira_fam_ilusao_b",
+   "Kaira_Asas": "asas_varrer"
   },
   "elemento": "arcano",
   "visual": "melhoria",
   "luz": "#b78cff",
-  "saida": "duas_maos",
+  "saida": "mao_e",
   "som": {
    "carga": "carga_arcana",
    "impacto": "arcano"
@@ -2952,11 +2952,11 @@
   ],
   "nivel": "B",
   "familia": {
-   "Kaira": "abencoar"
+   "Kaira": "selar"
   },
   "gesto": {
-   "Kaira": "kaira_fam_abencoar_b",
-   "Kaira_Asas": "asas_erguer"
+   "Kaira": "kaira_fam_selar_b",
+   "Kaira_Asas": "asas_varrer"
   },
   "elemento": "arcano",
   "visual": "escudo",

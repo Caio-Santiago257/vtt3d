@@ -186,6 +186,22 @@ def molde(cat, el, cor, circ, d):
     return R
 
 # ---------------------------------------------------------------- gesto, mão, som
+# A Kaira não tem escola no grimório (area.js): as famílias dela são escolhidas à mão, para espalhar as 38 magias
+# por 10 famílias e pelas duas variações (a curta, b longa). (família, variação)
+FAM_KAIRA = {
+    'Fire Bolt': ('projetar', 'a'), 'Sorcerous Burst': ('projetar', 'a'), 'Chromatic Orb': ('projetar', 'a'), 'Scorching Ray': ('projetar', 'b'),
+    'Vitriolic Sphere': ('projetar', 'b'), 'Vampiric Touch': ('tocar', 'b'), 'Blight': ('tocar', 'b'), 'Ice Knife': ('tocar', 'a'),
+    'Thunderclap': ('emanar', 'a'), 'Thunderwave': ('emanar', 'a'), 'Slow': ('emanar', 'b'), 'Shatter': ('emanar', 'b'),
+    'Cloud of Daggers': ('invocar_do_ceu', 'a'), 'Acid Splash': ('invocar_do_ceu', 'a'), 'Sleet Storm': ('invocar_do_ceu', 'b'),
+    'Grease': ('erguer_do_chao', 'a'), 'Web': ('erguer_do_chao', 'a'), 'Stinking Cloud': ('erguer_do_chao', 'b'),
+    'Mind Sliver': ('comandar', 'a'), 'Hold Person': ('comandar', 'a'), 'Mind Spike': ('comandar', 'a'), 'Dominate Beast': ('comandar', 'b'),
+    'Charm Monster': ('comandar', 'b'), 'Banishment': ('comandar', 'b'),
+    'Darkness': ('selar', 'a'), 'Counterspell': ('selar', 'b'), 'Dispel Magic': ('selar', 'b'), 'Stoneskin': ('selar', 'b'),
+    'Gust of Wind': ('canalizar', 'a'), 'Color Spray': ('canalizar', 'a'), 'Fear': ('canalizar', 'b'),
+    'Sleep': ('ilusao', 'a'), 'Fog Cloud': ('ilusao', 'a'), 'Confusion': ('ilusao', 'b'), 'Greater Invisibility': ('ilusao', 'b'), 'Polymorph': ('ilusao', 'b'),
+    'Haste': ('abencoar', 'b'), 'Fly': ('abencoar', 'b'),
+}
+
 ASAS = {'projetar': 'asas_projetar', 'tocar': 'asas_projetar', 'comandar': 'asas_projetar', 'canalizar': 'asas_projetar',
         'invocar_do_ceu': 'asas_erguer', 'erguer_do_chao': 'asas_erguer', 'abencoar': 'asas_erguer',
         'emanar': 'asas_varrer', 'selar': 'asas_varrer', 'ilusao': 'asas_varrer', 'discreta': 'asas_varrer'}
@@ -208,7 +224,8 @@ def entrada(en, d, quem, nivel, fam):
     """campos do catálogo para uma magia B/C de quem (sem o gesto dos outros heróis)."""
     el = elemento(d, quem); cor = cor_de(en, d, el); cat = categoria(en, {**d, 'en': en}, nivel)
     v = 'a' if d['circ'] <= 2 else 'b'
+    if quem == 'Kaira' and en in FAM_KAIRA: fam, v = FAM_KAIRA[en]
     R = molde(cat, el, cor, d['circ'], {**d, 'en': en})
-    return {'elemento': el, 'visual': cat, 'luz': cor, 'gesto_' + quem: ('kaira' if quem == 'Kaira' else 'guy') + '_fam_%s_%s' % (fam, v),
+    return {'familia_' + quem: fam, 'elemento': el, 'visual': cat, 'luz': cor, 'gesto_' + quem: ('kaira' if quem == 'Kaira' else 'guy') + '_fam_%s_%s' % (fam, v),
             'asas': ASAS[fam] if quem == 'Kaira' else None, 'saida': SAIDA[fam], 'som': som(cat, el, d['circ']),
             'tremor': 0.3 if cat in ('area', 'cilindro') and d['circ'] >= 3 else 0, 'pausa': 0, **R}
