@@ -14,7 +14,7 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | Fim da fase 1 | etiqueta `fase-1-pronta` criada no `cc7b09f`, mas o envio dela ao GitHub foi recusado (HTTP 403 do proxy desta sessão; o ramo envia normalmente). Não tentei contornar. Clone limpo do ramo + `npm install` + servidor: ok |
 | 2 | 2.1 Kaira e 2.2 Guy | **feito** (2027-01-01): 11 famílias de gestos x 2 variações por herói; visual das 158 magias B e C com a biblioteca Effekseer (`ferramentas/magias/visual_fase2.py`); validador com as 178 |
 | 2 | 2.3 Revisão (QA 3) | **feito**: cor própria de cada magia para não repetir, 20 magias testadas (`docs/qa/qa3.md`), 2 pendências |
-| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base: aguardando o Caio |
+| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 gerada (2 créditos, saldo 2824 → 2822): **aguardando a aprovação do Caio** |
 | 3–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
@@ -410,6 +410,10 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 - Desliga com `localStorage vtt.camMagia = '0'` e com redução de movimento.
 - **Testado** (câmera lenta de teste `__magias.lento`, gravação da câmera a cada quadro): Navio à noite e Poço de manhã, sem erro no console. No Poço, a explosão é vista de cima, por entre as copas; ainda aparecem folhas na frente.
 - **Pendente:** os nomes dos outros jogadores perto de quem conjura podem cobrir o primeiro plano (no teste, eram jogadores velhos parados no mesmo lugar).
+
+**2. Imagem-base da Bola de Fogo (Kling Image 4.0, imagem para imagem, 2K, 16:9)**
+- Referências: capturas do modelo do jogo (corpo `docs/capturas/v46/heroi_Kaira.jpg` e rosto `close_Kaira_rosto.jpg`, recortadas); o Caio não anexou folha conceitual.
+- v1 (tarefa `AUKvXazW…`): 2 créditos. A Kaira saiu fiel e centrada, mas a bola de fogo ficou na esquerda e sai do corte em pé. Arquivos fora do Git, em `/home/claude/cinematicas/bola_de_fogo/`.
 
 ## Pendências
 
