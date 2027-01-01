@@ -450,6 +450,9 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 - **20h33, o Caio:** só colocar no jogo quando todos os vídeos de cada personagem estiverem feitos. A Bola de Fogo 16:9 saiu do `cinematicas.json` (o arquivo aprovado fica guardado em `public/assets/cinematicas/`, sem tocar); os dois 9:16 continuam fora, esperando a vez da Kaira. Próximo: Revelação Celestial.
 - Código pronto para as versões (`arquivos` no cinematicas.json: deitado, em_pe, voando_deitado, voando_em_pe): a tela escolhe pela orientação e pelo voo de quem conjura; só entram no manifesto os aprovados.
 
+**Revelação Celestial (Kaira, as asas nascendo)**
+- Imagem-base 9:16 v1 (tarefa `Aerj5SCj…`, 2 créditos, saldo 2680 → 2678): Kaira flutuando de olhos fechados, braços abertos, coluna de luz dourada, penas de luz girando, asas translúcidas começando a aparecer, auréola de estrelas, selo celestial branco-dourado aos pés, céu índigo. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/revelacao/`.
+
 ## Pendências
 
 - **QA 3:** a Rajada de Vento fica clara demais perto da Kaira; conferir de lado a 12 m a leitura dos gestos de família do Guy.
