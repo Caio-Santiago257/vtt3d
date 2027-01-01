@@ -447,6 +447,7 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 - Plano no jogo: tela em pé toca o 9:16; tela deitada (mestre no PC, celular deitado) continua com o 16:9 aprovado.
 - O Caio aprovou a imagem 9:16 ("Sim, jogue duro", 19h41). Vídeo 9:16 (tarefa `Acg2WcHL…`, 8 s, 32 créditos): mesma direção do v3; jogo 480x848, 3,9 MB (SSIM 0,972). **Aguardando a aprovação do Caio.**
 - **Voando:** imagem-base 9:16 com asas (tarefa `AZMu7fsj…`, 2 créditos; referência `docs/capturas/v46/heroi_Kaira_Asas.jpg`), aprovada pelo Caio ("Perfeito. Tá ótimo, agora faça dela voando", 19h47), que pediu acrobacias no voo. Vídeo (tarefa `AVCMD1Rp…`, 8 s, 32 créditos): parafuso subindo, looping de costas, mergulho, círculos arcanos, arremesso para baixo e quadro de impacto branco e preto no fim; jogo 480x848, 4,0 MB. **Aguardando a aprovação do Caio.** Saldo 2680.
+- **20h33, o Caio:** só colocar no jogo quando todos os vídeos de cada personagem estiverem feitos. A Bola de Fogo 16:9 saiu do `cinematicas.json` (o arquivo aprovado fica guardado em `public/assets/cinematicas/`, sem tocar); os dois 9:16 continuam fora, esperando a vez da Kaira. Próximo: Revelação Celestial.
 - Código pronto para as versões (`arquivos` no cinematicas.json: deitado, em_pe, voando_deitado, voando_em_pe): a tela escolhe pela orientação e pelo voo de quem conjura; só entram no manifesto os aprovados.
 
 ## Pendências
