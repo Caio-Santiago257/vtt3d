@@ -442,6 +442,10 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 - Diretor (`receber`): com `cine`, toca o vídeo e só depois começa gesto, projétil, som, impacto e a câmera da magia; quem entra no meio não vê o vídeo.
 - **Testado** (Chrome for Testing com H.264, mestre + Kaira + Guy, Poço): o vídeo pré-carregou nas três telas, tocou inteiro (8,04 s) nas três, e a magia começou no mesmo instante em que o vídeo acabou; a 2ª Bola de Fogo na mesma cena veio sem vídeo; sem erro no console. As telas começaram o vídeo 0,8 s e 1,3 s uma depois da outra: é a fila de mensagens de três navegadores no swiftshader dividindo a mesma CPU; não dá para medir aqui o atraso real entre celulares.
 
+**Versão nativa 9:16 (pedido do Caio, 19h09: "todas as novas devem ser assim")**
+- Imagem-base 9:16 da Bola de Fogo (tarefa `AWxBgQQB…`, 2 créditos, saldo 2748 → 2746): mesmo estilo da v2, Kaira de corpo quase inteiro, duas bolas orbitando perto da cabeça, fitas de fogo subindo em espiral. **Aguardando a aprovação do Caio.**
+- Plano no jogo: tela em pé toca o 9:16; tela deitada (mestre no PC, celular deitado) continua com o 16:9 aprovado.
+
 ## Pendências
 
 - **QA 3:** a Rajada de Vento fica clara demais perto da Kaira; conferir de lado a 12 m a leitura dos gestos de família do Guy.
