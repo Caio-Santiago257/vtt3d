@@ -158,7 +158,8 @@ export class Magias {
     if (m.cine && !atrasado && this.cinematica) {
       if (this.cineEsperando && this.cineEsperando.has(m.id)) return;
       (this.cineEsperando = this.cineEsperando || new Set()).add(m.id);
-      this.cinematica.tocar(m.cine).then(() => { this.cineEsperando.delete(m.id); this.receber({ ...m, cine: null }, false); });
+      const aC = this.ator(m.por.key), fC = aC && aC.form, voandoC = !!(fC && (fC.state === 'asas' || fC.state === 'subindo' || fC.on));
+      this.cinematica.tocar(m.cine, { voando: voandoC }).then(() => { this.cineEsperando.delete(m.id); this.receber({ ...m, cine: null }, false); });
       return;
     }
     if (this.efk && this.cat[m.en]) this.baixarEfk([...(this.cat[m.en].efk || []), ...urlsEfk(this.cat[m.en])]);
