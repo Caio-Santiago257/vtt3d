@@ -103,26 +103,32 @@
    "lista": [
     {
      "f": "pierre1/onda_choque",
-     "escR": 0.03,
+     "escR": 0.02,
      "em": "origem",
      "vel": 1.3,
      "cor": [
       159,
       176,
       255,
-      255
+      170
      ]
     },
     {
      "f": "pierre/explosao_leve_trovao",
-     "escR": 0.05,
+     "escR": 0.025,
      "em": "origem",
-     "y": 0.6,
+     "y": 0.4,
      "t": 0.05,
+     "cor": [
+      159,
+      176,
+      255,
+      200
+     ],
      "luz": {
       "cor": "#9fb0ff",
-      "forca": 14,
-      "raio": 8,
+      "forca": 8,
+      "raio": 6,
       "dur": 0.8
      }
     }
@@ -3116,14 +3122,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       164,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#a48cff",
@@ -3236,14 +3242,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       244,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff4a0",
@@ -3296,14 +3302,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       217,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffd9a0",
@@ -3356,26 +3362,32 @@
    "lista": [
     {
      "f": "pierre1/onda_choque",
-     "escR": 0.03,
+     "escR": 0.02,
      "em": "origem",
      "vel": 1.3,
      "cor": [
       255,
       230,
       160,
-      255
+      170
      ]
     },
     {
      "f": "pierre/explosao_leve_radiante",
-     "escR": 0.05,
+     "escR": 0.025,
      "em": "origem",
-     "y": 0.6,
+     "y": 0.4,
      "t": 0.05,
+     "cor": [
+      255,
+      230,
+      160,
+      200
+     ],
      "luz": {
       "cor": "#ffe6a0",
-      "forca": 14,
-      "raio": 8,
+      "forca": 8,
+      "raio": 6,
       "dur": 0.8
      }
     }
@@ -3553,14 +3565,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       189,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#bd8cff",
@@ -3716,14 +3728,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       196,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#c48cff",
@@ -3809,14 +3821,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       231,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffe7a0",
@@ -3869,14 +3881,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_verde",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       227,
       255,
       90,
-      200
+      150
      ],
      "luz": {
       "cor": "#e3ff5a",
@@ -3929,14 +3941,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       238,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffeea0",
@@ -4497,14 +4509,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_verde",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       216,
       255,
       90,
-      200
+      150
      ],
      "luz": {
       "cor": "#d8ff5a",
@@ -4899,14 +4911,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       225,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffe1a0",
@@ -5096,14 +5108,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       246,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff6a0",
@@ -5156,14 +5168,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       227,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffe3a0",
@@ -5287,14 +5299,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       243,
       255,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#f3ffa0",
@@ -5549,14 +5561,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       143,
       112,
       216,
-      200
+      150
      ],
      "luz": {
       "cor": "#8f70d8",
@@ -5746,14 +5758,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       241,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff1a0",
@@ -5871,14 +5883,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       122,
       209,
-      200
+      150
      ],
      "luz": {
       "cor": "#ff7ad1",
@@ -5931,14 +5943,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       175,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#af8cff",
@@ -6126,14 +6138,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       238,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffeea0",
@@ -6186,14 +6198,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       185,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#b98cff",
@@ -6318,14 +6330,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       253,
       255,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fdffa0",
@@ -6378,14 +6390,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       158,
       112,
       216,
-      200
+      150
      ],
      "luz": {
       "cor": "#9e70d8",
@@ -6683,14 +6695,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       233,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffe9a0",
@@ -6743,14 +6755,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       249,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff9a0",
@@ -7310,14 +7322,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       242,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff2a0",
@@ -7777,14 +7789,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       236,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffeca0",
@@ -7908,14 +7920,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       246,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff6a0",
@@ -8064,14 +8076,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       228,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffe4a0",
@@ -8124,14 +8136,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       241,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff1a0",
@@ -8727,14 +8739,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       231,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffe7a0",
@@ -9133,14 +9145,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       222,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffdea0",
@@ -9193,14 +9205,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       217,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffd9a0",
@@ -9593,14 +9605,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       244,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#fff4a0",
@@ -9713,14 +9725,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       179,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#b38cff",
@@ -9773,14 +9785,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       129,
       90,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#815aa0",
@@ -9892,14 +9904,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_radiante",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       255,
       227,
       160,
-      200
+      150
      ],
      "luz": {
       "cor": "#ffe3a0",
@@ -10024,14 +10036,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       197,
       168,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#c5a8ff",
@@ -10084,14 +10096,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       168,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#a88cff",
@@ -11021,14 +11033,14 @@
    "lista": [
     {
      "f": "nextsoft/forca_arcano",
-     "esc": 0.45,
+     "esc": 0.16,
      "em": "mao",
      "vel": 1.4,
      "cor": [
       191,
       140,
       255,
-      200
+      150
      ],
      "luz": {
       "cor": "#bf8cff",

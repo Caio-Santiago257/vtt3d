@@ -103,7 +103,7 @@ def molde(cat, el, cor, circ, d):
     R = {}
     if cat == 'discreta':
         R['carga'] = {'efeito': 'efk_carga', 'reserva': 'reserva_carga', 'tam': 0.6, 'lista': [{'f': 'basico/relampago_carga' if el in ('raio', 'arcano', 'trovao') else 'pierre/bola_' + el, 'esc': 0.045}]}
-        R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'raio': 1.5, 'lista': [{'f': 'nextsoft/forca_' + FORCA[el], 'esc': 0.45, 'em': 'mao', 'vel': 1.4, 'cor': rgba(cor, 200),
+        R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'raio': 1.5, 'lista': [{'f': 'nextsoft/forca_' + FORCA[el], 'esc': 0.16, 'em': 'mao', 'vel': 1.4, 'cor': rgba(cor, 150),
                                                                                        'luz': luz(cor, 6, 3, 0.8)}]}
         return R
     R['carga'] = carga(el, 0.07 * big)
@@ -156,8 +156,8 @@ def molde(cat, el, cor, circ, d):
         comp = max(8.0, (tam or 30) * M2U)
         if el in ('raio', 'trovao') or el not in FEIXE:
             R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'lista': [
-                {'f': 'nextsoft/raio_linha', 'esc': 0.6, 'em': 'mao', 'eixo': 'dir', 'frente': 'y', 'comp': 30, 'compU': comp, 'frenteU': comp / 2 + 0.5,
-                 'cor': rgba(cor), 'luz': luz(cor, 20, 14, 0.5, frente=0.5)}]}
+                {'f': 'nextsoft/raio_linha', 'esc': 0.35, 'em': 'mao', 'eixo': 'dir', 'frente': 'y', 'comp': 30, 'compU': comp, 'frenteU': comp / 2 + 0.5,
+                 'cor': rgba(cor, 170), 'luz': luz(cor, 12, 12, 0.5, frente=0.5)}]}
         else:
             R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'lista': [
                 {'f': 'basico/feixe_' + el, 'esc': 0.3, 'em': 'mao', 'eixo': 'dir', 'frente': 'z', 'comp': 20, 'compU': comp, 'frenteU': 0.6, 'vel': 1.2,
@@ -175,8 +175,8 @@ def molde(cat, el, cor, circ, d):
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': lst}
     elif cat == 'emanacao':   # explode em volta de quem conjura
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': [
-            {'f': 'pierre1/onda_choque', 'escR': 0.03, 'em': 'origem', 'vel': 1.3, 'cor': rgba(cor)},
-            {'f': 'pierre/explosao_leve_' + el, 'escR': 0.05, 'em': 'origem', 'y': 0.6, 't': 0.05, 'luz': luz(cor, 14, 8, 0.8)}]}
+            {'f': 'pierre1/onda_choque', 'escR': 0.02, 'em': 'origem', 'vel': 1.3, 'cor': rgba(cor, 170)},
+            {'f': 'pierre/explosao_leve_' + el, 'escR': 0.025, 'em': 'origem', 'y': 0.4, 't': 0.05, 'cor': rgba(cor, 200), 'luz': luz(cor, 8, 6, 0.8)}]}
     elif cat in ('zona', 'emanacao_zona'):   # fica enquanto a área existir (o servidor manda magia_fim)
         arq = 'nextsoft/trevas' if re.search(r'escuridão|Darkness', d.get('efeito', '') + d.get('en', ''), re.I) else 'nextsoft/' + REDEMOINHO.get(el, 'redemoinho_branco_leve')
         R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'escalaPeloRaio': True, 'lista': [

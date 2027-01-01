@@ -604,7 +604,8 @@ def familia_kaira(fam, var):
         for lado, sd in (('D', -1), ('E', 1)):
             x, y, z, fo, ha = _mix(a, s, ant, sol, lado)
             z += (14 * math.sin(TAU * t * 2) * (ant + sol)) if gira else 0
-            P.side(sd, 'Arm', (Y, y * amp if var == 'b' else y), (X, x), (Z, z))
+            # na Kaira, Y positivo abaixa o braço (base_arms desce 38° da A-pose): para abrir, Y negativo
+            P.side(sd, 'Arm', (Y, -(y * amp if var == 'b' else y) * 1.2), (X, x * 1.1), (Z, z))
             P.side(sd, 'ForeArm', (X, fo)); P.side(sd, 'Hand', (X, ha), (Z, 18 * onda * (1 if lado == 'D' else -1)))
             _dedos_fam(P, sd, s['dedos'].get(lado), sol); _dedos_fam(P, sd, a['dedos'].get(lado), ant)
         tx = a['tr'][0] * ant + s['tr'][0] * sol; tz = a['tr'][1] * ant + s['tr'][1] * sol + 6 * onda
