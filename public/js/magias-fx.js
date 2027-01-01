@@ -246,6 +246,8 @@ export class Magias {
     if (e.projetil && EFEITOS[e.projetil.efeito] && !d.proprio) {
       const ate = d.p.clone(); if (!d.area) ate.y += 1.4;
       else ate.y = (d.area.y || 0) + 0.6;
+      // câmera da magia: o mesmo voo do efk_projetil (duração, curva e arco), calculado aqui
+      const dist = de.distanceTo(ate); c.voo = { de: de.clone(), ate: ate.clone(), t0: c.t, dur: e.projetil.dur || 0.28 + dist * 0.012, arco: (e.projetil.arco ?? 1.1) * Math.min(1, dist / 10) };
       c.fx.push(this.efeito(c, e.projetil.efeito, { ...e.projetil, de, ate, chegou: (p) => impacto(p) }));
       this.marcar(c, 'viajar');
     } else if (e.fio && EFEITOS[e.fio.efeito] && !d.proprio) {
@@ -256,6 +258,7 @@ export class Magias {
   }
   impacto(c, d, ponto) {
     this.marcar(c, 'impacto');
+    c.imp = { p: (ponto && ponto.x !== undefined ? new THREE.Vector3(ponto.x, ponto.y, ponto.z) : d.p.clone()), raio: d.raio || 2, t0: c.t };
     const e = c.e, i = c.leve && e.leve && e.leve.impacto ? { ...e.impacto, efeito: e.leve.impacto } : e.impacto;
     if (e.som && e.som.impacto) Som.tocar(e.som.impacto, d.p);
     if (i && EFEITOS[i.efeito]) {
@@ -304,6 +307,7 @@ export class Magias {
 
   // ---------------------------------------------------------------- por quadro
   update(dt) {
+    dt *= this.lento || 1;   // só para teste (ferramentas/prova): câmera lenta da magia inteira
     const agora = performance.now();
     this.escala = agora < this.pausaAte ? 0.06 : 1;   // pausa de impacto: só os efeitos param, o jogo não
     const dts = dt * this.escala;
@@ -334,6 +338,41 @@ export class Magias {
     else this.luzP.intensity = 0;
     if (this.night) this.night.luzMagia(L ? L.p : null, L ? L.raio * 1.6 : 1, L ? this.luzP.color : null, L ? Math.min(1.0, L.forca / 110) : 0);
     const eu = this.eu(); if (eu && eu.holder) Som.setOuvinte(eu.holder.getWorldPosition(_v));
+  }
+  /** câmera da magia (cinemáticas de assinatura): pose desejada para a magia com 'camera' no catálogo, ou null.
+   *  Só diz para onde olhar; quem aplica (jogador.js) suaviza, não atravessa parede nem chão e não mexe no personagem. */
+  poseCamera() {
+    const c = this.vivos.find((x) => x.e && x.e.camera && !x.fim && !x.camFim);
+    if (!c) return null;
+    const o = c.m.origem ? new THREE.Vector3(c.m.origem.x, c.m.origem.y || 0, c.m.origem.z) : this.pes(c.ator) || new THREE.Vector3();
+    const d = this.destino(c), alvo = d.p || o, f = new THREE.Vector3(alvo.x - o.x, 0, alvo.z - o.z);
+    if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
+    const dir = new THREE.Vector3(-f.z, 0, f.x), up = new THREE.Vector3(0, 1, 0);
+    const pos = new THREE.Vector3(), olha = new THREE.Vector3();
+    const SEGURA = 1.1;   // segura na explosão ~1 s
+    if (c.imp) {                                    // abre para mostrar a explosão inteira
+      const R = Math.max(2, c.imp.raio), P = c.imp.p.clone(); P.y = d.area ? d.area.y || P.y : P.y - 1;
+      olha.copy(P).addScaledVector(up, Math.min(R * 0.4, 2));
+      // candidatas, da preferida à última: quem aplica fica com a primeira de onde se vê o centro (árvore, casco…)
+      const cand = [[-(R * 1.5 + 4), R * 0.8 + 2.5, R * 0.35], [-(R * 1.2 + 3), R * 0.8 + 2.5, R * 1.1], [-(R * 1.2 + 3), R * 0.8 + 2.5, -R * 1.1],
+        [-(R * 0.9 + 2), R * 1.6 + 5, 0], [-(R + 2), R * 0.5 + 1.5, R * 0.6], [-(R * 0.6 + 1), R * 2.2 + 7, 0]]
+        .map(([a, b, l]) => P.clone().addScaledVector(f, a).addScaledVector(up, b).addScaledVector(dir, l));
+      pos.copy(cand[0]);
+      if (c.t - c.imp.t0 > SEGURA) c.camFim = true;
+      return { pos, olha, cand, fase: 'impacto', id: c.m.id };
+    }
+    if (c.voo) {                                    // segue o projétil por trás
+      const v = c.voo, k = Math.min(1, (c.t - v.t0) / v.dur), e = k * k * (2 - k), sn = Math.sin(k * Math.PI);
+      const p = v.de.clone().lerp(v.ate, e); p.y += sn * v.arco;
+      const fv = v.ate.clone().sub(v.de).setY(0).normalize();
+      pos.copy(p).addScaledVector(fv, -2.6).addScaledVector(up, 0.9).addScaledVector(dir, 0.35);
+      olha.copy(p).addScaledVector(fv, 1.5);
+      return { pos, olha, fase: 'viajar', id: c.m.id };
+    }
+    const mao = this.socket(c.ator, c.e.saida) || o.clone().add(new THREE.Vector3(0, 1.3, 0));   // começa na mão
+    pos.copy(mao).addScaledVector(f, -1.5).addScaledVector(up, 0.35).addScaledVector(dir, 0.9);
+    olha.copy(mao).addScaledVector(f, 0.6);
+    return { pos, olha, fase: 'preparar', id: c.m.id };
   }
   /** deslocamento da câmera pelo tremor (trauma²), em tempo real; zera sozinho */
   tremorCamera(dt) {

@@ -149,6 +149,65 @@ magias.onCamera = (dur) => {
   let on = true; try { on = localStorage.getItem('vtt.camMagia') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* */ }
   if (on) camMagiaAte = performance.now() + (dur + 0.6) * 1000;
 };
+// câmera da magia (cinemáticas de assinatura): para quem conjura e para quem assiste; volta suave para a câmera de
+// cada um; não atravessa parede nem chão e não mexe no personagem. Desliga com vtt.camMagia = 0 ou redução de movimento.
+const camMag = { w: 0, pos: new THREE.Vector3(), olha: new THREE.Vector3(), id: null, q: new THREE.Quaternion(), m: new THREE.Matrix4() };
+function camMagiaLigada() { try { return localStorage.getItem('vtt.camMagia') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } }
+function bloqueiaCamera(de, para) {   // recua a câmera para antes da parede (mesma conta da câmera de ombro) e acima do chão
+  const w = session.world; if (!w) return para;
+  let t = 1;
+  // a parede só bloqueia se o raio passa na altura dela (amurada baixa do navio não prende a câmera no alto)
+  for (const s of w.segments) {
+    const ti = hitT(de.x, de.z, para.x, para.z, s.x1, s.z1, s.x2, s.z2); if (ti >= 1) continue;
+    const yi = de.y + (para.y - de.y) * ti, base = s.bot ?? ((w.groundAt ? w.groundAt((s.x1 + s.x2) / 2, (s.z1 + s.z2) / 2) : 0) || 0) - 1, topo = s.top ?? base + 1 + WALL_H;
+    if (yi >= base && yi <= topo + 0.2) t = Math.min(t, ti);
+  }
+  for (const d of w.doors) if (d.angle < 0.6) t = Math.min(t, hitT(de.x, de.z, para.x, para.z, d.x1, d.z1, d.x2, d.z2));
+  const r = t < 1 ? de.clone().lerp(para, Math.max(0, t - 0.08)) : para.clone();
+  const chao = Math.max((w.groundAt ? w.groundAt(r.x, r.z, r.y) : 0) || 0, (w.waterTop ? w.waterTop(r.x, r.z) : -Infinity));   // nem chão nem mar
+  r.y = Math.max(r.y, chao + 0.45);
+  if (w.andares && w.ceilingAt) { const teto = w.ceilingAt(r.x, r.z, r.y - 1); if (teto < 900) r.y = Math.min(r.y, teto - 0.4); }
+  return r;
+}
+const _ray = new THREE.Raycaster();
+function visaoLivre(de, para) {   // nada do cenário (árvore, casco, rocha) entre o centro e a câmera
+  const w = session.world; if (!w || !w.group) return true;
+  const d = para.clone().sub(de), L = d.length(); _ray.set(de, d.normalize()); _ray.far = L; _ray.near = 0.6; _ray.camera = camera;
+  try { return !_ray.intersectObject(w.group, true).some((h) => h.object.isMesh && h.object.visible !== false && h.object.material && !h.object.material.transparent); }
+  catch { return true; }
+}
+function aplicarCamMagia(dt) {
+  const pose = camMagiaLigada() ? magias.poseCamera() : null;
+  if (pose && pose.cand) {   // escolhe uma vez por fase (raio contra o cenário só aqui, não a cada quadro)
+    const chave = pose.id + pose.fase;
+    const w0 = session.world, ag = w0 && w0.waterTop ? w0.waterTop(pose.olha.x, pose.olha.z) : -Infinity;
+    if (pose.olha.y < ag + 0.3) { const dy = ag + 0.3 - pose.olha.y; pose.olha.y += dy; pose.cand = pose.cand.map((c) => c.clone().setY(c.y + dy)); }
+    if (camMag.chave !== chave || !camMag.esc) {
+      // a primeira que a parede não encurta e de onde se vê o centro; senão, a que fica mais longe depois de recuar
+      const av = pose.cand.map((c) => { const b = bloqueiaCamera(pose.olha, c); return { c, b, k: b.distanceTo(pose.olha) / Math.max(0.01, c.distanceTo(pose.olha)) }; });
+      const boa = av.find((x) => x.k > 0.85 && visaoLivre(pose.olha, x.b));
+      camMag.esc = boa ? boa.c : av.reduce((a, x) => (x.b.distanceTo(pose.olha) > a.b.distanceTo(pose.olha) ? x : a)).c; camMag.chave = chave;
+    }
+    pose.pos = camMag.esc;
+  }
+  if (pose) {
+    const w = session.world, agua = w && w.waterTop ? w.waterTop(pose.olha.x, pose.olha.z) : -Infinity;
+    if (pose.olha.y < agua + 0.3) { const dy = agua + 0.3 - pose.olha.y; pose.olha.y += dy; pose.pos.y += dy; }   // área sobre o mar: o fundo não conta
+    const p = bloqueiaCamera(pose.olha, pose.pos);
+    if (camMag.id !== pose.id || camMag.w < 0.01) { camMag.pos.copy(camera.position); camMag.olha.copy(pose.olha); camMag.id = pose.id; }   // parte da câmera de agora
+    const k = Math.min(1, dt * (pose.fase === 'viajar' ? 9 : 4));
+    camMag.pos.lerp(p, k); camMag.olha.lerp(pose.olha, k);
+    camMag.w = Math.min(1, camMag.w + dt / 0.35);
+  } else camMag.w = Math.max(0, camMag.w - dt / 0.6);   // volta suave
+  if (camMag.w <= 0) return false;
+  const s = camMag.w * camMag.w * (3 - 2 * camMag.w);
+  const qNormal = camera.quaternion.clone();
+  camMag.m.lookAt(camMag.pos, camMag.olha, camera.up); camMag.q.setFromRotationMatrix(camMag.m);
+  camera.position.lerp(camMag.pos, s); camera.quaternion.copy(qNormal).slerp(camMag.q, s);
+  selfHolder.visible = true;
+  return true;
+}
+window.__camMag = camMag;
 let luzTimer = 0, segTimer = 0, ultimaHora = '';
 const minhaLuz = () => (POSSESS ? '' : (myData() || {}).luz || '');
 function visaoNoEscuro() {   // metros
@@ -1393,6 +1452,7 @@ function frame() {
     }
     const tact = canhaoTool.apply(dt) || areaTool.apply(dt) || regua.apply(dt);
     if (tact) selfHolder.visible = true;
+    else aplicarCamMagia(dt);
     tacticalView(dt, tact);
     // navio: o balanço some na visão tática (o mapa fica parado para medir e mirar)
     if (session.world && session.world.navio && !canhaoTool.busy) session.world.navio.setBalanco(1 - tactK);

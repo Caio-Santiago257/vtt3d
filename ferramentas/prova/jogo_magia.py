@@ -22,14 +22,29 @@ async def main():
         await pg.evaluate(f"__dbg.setYaw({os.environ.get('YAW','0')}); __dbg.setPitch(-0.18)")
         await pg.wait_for_timeout(1200); await pg.screenshot(path='/tmp/jg_antes.jpg', type='jpeg', quality=80)
         x, z = json.loads(await pg.evaluate('JSON.stringify([__dbg.pos.x, __dbg.pos.z])'))
-        envio = {'Fireball': f"__session.send({{t:'aoe', area:{{forma:'esfera', nome:'Bola de Fogo', tam:6, alcance:45, ox:{x}, oz:{z}, cx:{x}+(-Math.sin({os.environ.get('YAW','0')})*14), cz:{z}-Math.cos({os.environ.get('YAW','0')})*14, y:__session.world.groundAt({x}-Math.sin({os.environ.get('YAW','0')})*14,{z}-Math.cos({os.environ.get('YAW','0')})*14), cor:0xff8a3a, dono:'p'+__session.myId}}, conj:'jg'+Date.now().toString(36), en:'Fireball', circ:3}})",
+        envio = {'Fireball': f"__session.send({{t:'aoe', area:{{forma:'esfera', nome:'Bola de Fogo', tam:6, alcance:45, ox:{x}, oz:{z}, cx:{x}+(-Math.sin({os.environ.get('YAW','0')})*14), cz:{z}-Math.cos({os.environ.get('YAW','0')})*14, y:Math.max(__session.world.groundAt({x}-Math.sin({os.environ.get('YAW','0')})*14,{z}-Math.cos({os.environ.get('YAW','0')})*14,__dbg.self.position.y+0.5),__session.world.waterTop?__session.world.waterTop({x}-Math.sin({os.environ.get('YAW','0')})*14,{z}-Math.cos({os.environ.get('YAW','0')})*14):-999), cor:0xff8a3a, dono:'p'+__session.myId}}, conj:'jg'+Date.now().toString(36), en:'Fireball', circ:3}})",
                  'Cure Wounds': "__session.send({t:'magia', alvo:'p'+__session.myId, conj:'jg'+Date.now().toString(36), en:'Cure Wounds', circ:1})",
                  'Rage': "__session.send({t:'magia', conj:'jg'+Date.now().toString(36), en:'Rage', circ:0})",
                  'Lightning Bolt': f"__session.send({{t:'aoe', area:{{forma:'linha', nome:'Relâmpago', tam:30, larg:1.5, alcance:0, ox:{x}, oz:{z}, dir:{os.environ.get('YAW','0')}+Math.PI, y:__session.world.groundAt({x},{z}), cor:0x7fd8ff, dono:'p'+__session.myId}}, conj:'jg'+Date.now().toString(36), en:'Lightning Bolt', circ:3}})"}.get(EN) or f"__session.send({{t:'magia', conj:'jg'+Date.now().toString(36), en:{json.dumps(EN)}, circ:{os.environ.get('CIRC','3')}}})"   # outras: sem área, em si
+        if os.environ.get('CAM'):   # grava a câmera a cada quadro (o print de tela é lento demais no swiftshader)
+            await pg.evaluate("window.__rec=[];(function f(){const c=__dbg.cam.position,p=__magias.poseCamera();__rec.push([+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2),+__camMag.w.toFixed(2),p?p.fase:'-',p?[p.olha.x,p.olha.y,p.olha.z].map(v=>+v.toFixed(1)):0,__camMag.esc?[__camMag.esc.x,__camMag.esc.y,__camMag.esc.z].map(v=>+v.toFixed(1)):0]);if(__rec.length<4000)requestAnimationFrame(f)})()")
+        if os.environ.get('LENTO'): await pg.evaluate(f"__magias.lento={os.environ['LENTO']}")
         await pg.evaluate(envio)
         fs = []
-        for i, ms in enumerate([300, 500, 500, 700, 1500]):
+        camAntes = await pg.evaluate("JSON.stringify([__dbg.pos.x,__dbg.pos.z])")
+        for i, ms in enumerate([int(x) for x in os.environ.get('QUADROS', '300,500,500,700,1500').split(',')]):
             await pg.wait_for_timeout(ms); f = f'/tmp/jg_{i}.jpg'; await pg.screenshot(path=f, type='jpeg', quality=80); fs.append(f)
+            if os.environ.get('CAM'): print('quadro', i, await pg.evaluate("JSON.stringify({w:+(window.__camMag?__camMag.w:0).toFixed(2), fase:(__magias.poseCamera()||{}).fase||null, ev:__magias.diag.eventos.slice(-1).map(e=>e.fase)[0]})"), flush=True)
+        if os.environ.get('CAM'):
+            await pg.wait_for_timeout(4000)
+            print('depois', await pg.evaluate("JSON.stringify({w:__camMag.w, pos:[__dbg.pos.x,__dbg.pos.z]})"), 'antes', camAntes, flush=True)
+            rec = json.loads(await pg.evaluate("JSON.stringify(__rec)"))
+            json.dump(rec, open('/tmp/camrec.json', 'w'))
+            fases = []; 
+            for r in rec:
+                if not fases or fases[-1][0] != r[4]: fases.append([r[4], 0, r[:3]])
+                fases[-1][1] += 1
+            print('fases da câmera', [(f, n, p) for f, n, p in fases], flush=True)
         diag = await pg.evaluate("JSON.stringify({rec: __magias.diag.recebidas, ev: __magias.diag.eventos.map(e=>e.fase), efk: !!__magias.efk, q: __magias.ctx({r:()=>0}).qual})")
         await b.close()
     from PIL import Image
