@@ -30,8 +30,8 @@ const reduzMovimento = () => { try { return matchMedia('(prefers-reduced-motion:
 const ESCALA_HEROI = { Guy: 0.55 };
 
 export class Magias {
-  constructor({ renderer, cenaJogo, cam, session, night = null, eu = () => null, galeria = false }) {
-    Object.assign(this, { renderer, cenaJogo, cam, session, night, eu, galeria });
+  constructor({ renderer, cenaJogo, cam, session, night = null, eu = () => null, galeria = false, herois = () => [] }) {
+    Object.assign(this, { renderer, cenaJogo, cam, session, night, eu, galeria, herois });
     this.cena = new THREE.Scene();      // só efeitos: desenhada depois da cena e da noite
     this.cat = {}; this.gestos = {}; this.efk = null;
     this.vivos = [];                    // conjurações em andamento
@@ -58,7 +58,12 @@ export class Magias {
     // diferente em cada tela: por isso ele nasce na tela de carregamento, com todos os arquivos.
     let desligado = false; try { desligado = localStorage.getItem('vtt.efk') === '0'; } catch { /* sem armazenamento */ }
     this.efkPode = !desligado && qualidade() !== 'leve';
-    { const u = new Set(); for (const e of Object.values(this.cat)) for (const x of [...(e.efk || []), ...urlsEfk(e)]) u.add(x); this.efkUrls = [...u]; }
+    // fase 2: só os arquivos das magias de quem está na mesa (herois()); quem chega depois baixa os dele ao entrar
+    // (prepararPersonagem) e uma magia de fora da lista baixa os dela na hora (reserva three.js nessa primeira vez).
+    this.efkCarregados = new Set(); this.efkHerois = new Set();
+    let herois = null; if (!this.galeria) { try { herois = [...new Set(this.herois().filter(Boolean))]; } catch { herois = []; } }
+    this.efkUrls = this.urlsDe(herois);
+    if (herois) for (const h of herois) this.efkHerois.add(h);
     if (this.efkPode) {
       try { await Efk.preparar(); progresso(0.4); await this.ligarEfk((k) => progresso(0.4 + 0.6 * k)); }
       catch (err) { console.warn('[magias] seguindo sem Effekseer:', err.message); this.efkPode = false; }
@@ -66,6 +71,23 @@ export class Magias {
     progresso(1);
   }
 
+  /** arquivos do Effekseer das magias de uma lista de heróis (null = todas) */
+  urlsDe(herois) {
+    const u = new Set(), base = (h) => String(h).replace(/_Asas$/, '');
+    for (const e of Object.values(this.cat)) {
+      if (herois && !(e.de || []).some((d) => herois.map(base).includes(d))) continue;
+      for (const x of [...(e.efk || []), ...urlsEfk(e)]) u.add(x);
+    }
+    return [...u];
+  }
+  /** baixa o que falta (depois da carga: herói que chegou, magia de fora da lista) */
+  baixarEfk(urls) {
+    if (!this.efk) return Promise.resolve();
+    const falta = urls.filter((u) => !this.efkCarregados.has(u)); if (!falta.length) return Promise.resolve();
+    for (const u of falta) this.efkCarregados.add(u);
+    const x = this.efk;   // o que falhar sai da lista: a próxima magia tenta de novo
+    return Promise.all(falta.map((u) => comPrazo(x.carregar(u), 8000, u).catch(() => false).then(() => { if (!x.pronto(u)) this.efkCarregados.delete(u); })));
+  }
   /** contexto do Effekseer sob demanda (uma promessa por vez); this.efk só fica pronto depois dos arquivos */
   ligarEfk(progresso) {
     if (!this.efkPode) return null;
@@ -74,8 +96,9 @@ export class Magias {
     this._efkP = (async () => {
       const x = await Efk.criar(this.renderer);
       if (!x) { this.efkPode = false; return null; }
+      for (const u of this.efkUrls) this.efkCarregados.add(u);
       let n = 0; await Promise.all(this.efkUrls.map((u) => comPrazo(x.carregar(u), 8000, u).catch(() => false).finally(() => progresso && progresso(++n / this.efkUrls.length))));
-      this.efkFalhou = this.efkUrls.filter((u) => !x.pronto(u)); if (this.efkFalhou.length) console.warn('[magias] Effekseer sem', this.efkFalhou);
+      this.efkFalhou = this.efkUrls.filter((u) => !x.pronto(u)); for (const u of this.efkFalhou) this.efkCarregados.delete(u); if (this.efkFalhou.length) console.warn('[magias] Effekseer sem', this.efkFalhou);
       this.efk = x; this.diag.efkLigar = Math.round(performance.now() - t0);
       return x;
     })().catch((err) => { console.warn('[magias] Effekseer:', err.message); this.efkPode = false; return null; }).finally(() => { this._efkP = null; });
@@ -83,6 +106,8 @@ export class Magias {
   }
   /** carrega os gestos do herói no personagem (uma vez por modelo) */
   prepararPersonagem(heroi, char) {
+    const h = String(heroi || '').replace(/_Asas$/, '');
+    if (h && this.efkHerois && !this.efkHerois.has(h)) { this.efkHerois.add(h); this.baixarEfk(this.urlsDe([h])); }
     const g = this.gestos[heroi]; if (!g || !char || !char.carregarGestos || char._gestos) return;
     if (!Object.keys(g.clipes || {}).length) return;   // herói ainda sem gestos gravados: nada para baixar
     char._gestos = char.carregarGestos(g.arquivo);
@@ -127,11 +152,13 @@ export class Magias {
   // ---------------------------------------------------------------- uma conjuração
   receber(m, atrasado = false) {
     this.diag.recebidas++; this.diag.ultima = m;
-    if (this.encerrados.has(m.id)) return;
+    if (this.encerrados.has(m.id) || this.vivos.some((c) => c.m.id === m.id)) return;   // a mesma magia não toca duas vezes
+    if (this.efk && this.cat[m.en]) this.baixarEfk([...(this.cat[m.en].efk || []), ...urlsEfk(this.cat[m.en])]);
     let e = this.cat[m.en] || this.cat.__reserva || {};
     if (e.porTipo && e.porTipo[m.tipo]) e = comElemento(e, e.porTipo[m.tipo]);   // sopro do dragão: fogo, frio, ácido…
     const ator = this.ator(m.por.key);
     const heroi = (ator && ator.hero) || m.por.hero;
+    if (e.porHeroi && e.porHeroi[heroi]) e = { ...e, ...e.porHeroi[heroi] };   // QA 2: a Chama do Altar do Guy é fogo sagrado
     const voando = !!(ator && ator.voando);
     const g = this.escolherGesto(e, heroi, voando, ator);
     const c = { m, e, ator, heroi, g, t: 0, fase: 'preparar', fx: [], soltou: false, ok: true, r: rng(m.seed), charInicio: ator && ator.char };

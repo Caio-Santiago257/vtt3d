@@ -29,7 +29,8 @@ sun.position.set(-6, 20, 8); scene.add(sun);
 
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 // magias animadas: o mestre vê a mesma magia_fx de cima (sem câmera de conjuração, sem tremor)
-const magiasGM = new Magias({ renderer, cenaJogo: scene, cam: () => camera, session: null, night: null });
+const magiasGM = new Magias({ renderer, cenaJogo: scene, cam: () => camera, session: null, night: null,
+  herois: () => (session ? [...session.players.values()].map((p) => p.data && p.data.hero) : []) });   // só os efeitos de quem está na mesa (fase 2)
 window.__magias = magiasGM;
 let magiasGMProntas = null;
 camera.up.set(0, 0, -1);
@@ -84,6 +85,7 @@ const session = new Session({
     session.magiasIniciais = [];
   },
   on: {
+    magiasTardias: () => { if (!magiasGMProntas) return; const l = session.magiasIniciais || []; session.magiasIniciais = []; Promise.resolve(magiasGMProntas).then(() => { for (const x of l) magiasGM.receber(x, true); }); },
     magia(m) { magiasGM.receber(m); },
     magiaFim(m) { magiasGM.encerrar(m.id); },
     status(ok) { $('status').textContent = ok ? 'Conectado' : 'Sem conexão com o servidor…'; },

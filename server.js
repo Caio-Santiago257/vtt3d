@@ -661,7 +661,7 @@ setInterval(() => {
 const sendAoes = () => { broadcast({ t: 'aoes', list: aoes }); fimDasMagias(); };
 // QA 1: a magia que dura acaba nas telas quando a área some (antes só quem entrava depois deixava de ver) ou quando
 // passa o tempo dela (Fúria: 10 minutos; uma Fúria nova do mesmo bárbaro troca a anterior)
-const DURA_SEM_AREA = { Rage: 600 };
+const DURA_SEM_AREA = { Rage: 600, 'Spiritual Weapon': 60 };   // QA 2: a Arma Espiritual (1 minuto) também chega para quem entra no meio
 function fimDasMagias() {
   if (typeof magiasVivas === 'undefined') return;
   const agora = Date.now();

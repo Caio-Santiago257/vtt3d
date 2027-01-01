@@ -36,3 +36,16 @@ Folhas de quadros na galeria (vistas `lado` a 12 m e `perto`), com o Effekseer l
 
 ## Resultado
 21 de 21 magias testadas; 8 refeitas uma vez; 4 pendências (luz e jato dos cones vistos de frente, Padrão Hipnótico claro demais, Arma Espiritual para quem entra no meio, Chama do Altar do Guy igual à Bola de Fogo).
+
+## Fase 2, antes das magias novas: as 4 pendências do QA 2 (2027-01-01)
+Capturas: `docs/capturas/qa2/f2_pendencias.jpg` e `f2_pendencias_refeito.jpg`.
+1. **Cones e linha de frente:** o jato das Mãos Flamejantes e do Sopro nasce 0,7 u à frente da mão e sem a primeira explosão colada nela; a luz vai a 80% do raio e caiu para 6; o golpe da mão do Relâmpago foi para 0,9 u à frente, menor, luz 20. **Refeito 1x.** De lado ficou bom. **Continua pendente:** na vista `perto` da galeria a câmera fica dentro do cone, e o jato aparece em quadrados grandes e tinge a Kaira; o Relâmpago ainda a deixa branca nesse quadro. No jogo, quem conjura vê de trás da mão; essa vista não existe para os outros jogadores.
+2. **Padrão Hipnótico:** a névoa tem escala fixa (0,4) e não cobre mais a tela inteira; luz 8, galáxia menor e mais fraca. **Refeito 1x.** Melhorou; ainda fica um clarão e um disco claro de dia (efeito aditivo). Fica assim.
+3. **Arma Espiritual para quem entra no meio:** o servidor guarda 1 minuto para ela (como a Fúria). Achei e corrigi um defeito antigo: quando o mapa já estava carregado, a tela que entrava no meio nunca tocava as magias que duram (a Fúria também). Agora toca, e a mesma magia não toca duas vezes. **Testado:** o Guy lança, a Kaira sai e volta, e a arma está nela (`permanecer`).
+4. **Chama do Altar do Guy:** visual próprio (`porHeroi.Guy`): bola e explosão radiantes, douradas, com o golpe de fogo. Ok.
+
+## Carga só das magias de quem está na mesa
+- O diretor recebe `herois()` (jogador e mestre: os heróis da sessão). Na carga, baixa só os arquivos das magias deles; quem entra depois baixa os seus ao aparecer; uma magia de fora da lista baixa os dela na hora e, nessa primeira vez, usa a reserva three.js (a receita confere se cada arquivo está pronto).
+- Arquivo que falha ou estoura o prazo sai da lista e é tentado de novo na próxima magia.
+- **Medido (servidor limpo, Poço):** Kaira sozinha baixa 36 dos 49 arquivos; quando o Guy entra, a tela dela completa para 48. Download da Kaira sozinha: 25,7 MB (a galeria continua baixando tudo). A diferença vai crescer na fase 2.
+- Com três navegadores abertos no swiftshader, 7 a 15 arquivos estouraram o prazo de 8 s na carga; agora eles são tentados de novo. Não dá para saber aqui como fica num celular.

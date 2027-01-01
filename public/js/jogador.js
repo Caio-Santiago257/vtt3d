@@ -137,7 +137,9 @@ const lightmap = new LightMap();
 const night = new NightPass(renderer, { mobile });
 // ---- magias animadas (magias-fx.js): a mesma magia_fx em todas as telas; gesto, efeito, som, luz e tremor
 const magias = new Magias({ renderer, cenaJogo: scene, cam: () => camera, session: null, night,
-  eu: () => ({ key: myKey(), char: selfChar, holder: selfHolder, hero: POSSESS ? '' : (myData() || {}).hero, form: selfForm }) });
+  eu: () => ({ key: myKey(), char: selfChar, holder: selfHolder, hero: POSSESS ? '' : (myData() || {}).hero, form: selfForm }),
+  // heróis na mesa: o jogo só baixa os efeitos das magias deles (fase 2)
+  herois: () => [POSSESS ? '' : (myData() || {}).hero, ...(session ? [...session.players.values()].map((p) => p.data && p.data.hero) : [])] });
 window.__magias = magias;
 let magiasProntas = null;
 const medidor = new MedidorFPS(); window.__fps = medidor;
@@ -348,6 +350,7 @@ function entrar() {
     },
     hello: () => (COMP ? { token, comp: POSSESS } : POSSESS ? {} : { name: nome, hero, token }),
     on: {
+      magiasTardias: () => { if (!magiasProntas) return; const l = session.magiasIniciais || []; session.magiasIniciais = []; Promise.resolve(magiasProntas).then(() => { for (const x of l) magias.receber(x, true); }); },
       magia(m) { magias.receber(m); },
       magiaFim(m) { magias.encerrar(m.id); },
       init(m) {

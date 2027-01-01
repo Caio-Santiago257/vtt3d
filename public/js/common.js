@@ -561,7 +561,7 @@ export class Session {
         this.on.frozen && this.on.frozen(this.frozen);
         this.magiasIniciais = m.magias || [];   // magias que duram (quem entrou no meio): a tela toca depois do mapa
         if (m.version !== this.mapVersion) await this.loadMap();
-        else this.applyDoors(true);
+        else { this.applyDoors(true); if (this.magiasIniciais.length && this.on.magiasTardias) this.on.magiasTardias(); }   // fase 2: mapa já carregado, as magias que duram chegam mesmo assim
         break;
       case 'map':
         this.doorState = m.doors; this.syncEnts(m.ents);
