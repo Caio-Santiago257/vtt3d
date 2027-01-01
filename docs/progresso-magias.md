@@ -12,7 +12,9 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.4 Três provas (QA 1) | **encerrado** (2026-12-29, a pedido do Caio): 2,3 → 2,6 → 2,75; diferenças entre telas e regressão corrigidas, o resto ficou nas pendências |
 | 1 | 1.5 Assinaturas (QA 2) | **feito** (2026-12-29): gestos, sons, pacote Effekseer nas 21 magias; QA 2 em `docs/qa/qa2.md` (21/21, 4 pendências) |
 | 1 | Fim da fase 1 | etiqueta `fase-1-pronta` criada no `cc7b09f`, mas o envio dela ao GitHub foi recusado (HTTP 403 do proxy desta sessão; o ramo envia normalmente). Não tentei contornar. Clone limpo do ramo + `npm install` + servidor: ok |
-| 2–4 | | a fazer (parada no fim de cada fase) |
+| 2 | 2.1 Kaira e 2.2 Guy | **feito** (2027-01-01): 11 famílias de gestos x 2 variações por herói; visual das 158 magias B e C com a biblioteca Effekseer (`ferramentas/magias/visual_fase2.py`); validador com as 178 |
+| 2 | 2.3 Revisão (QA 3) | **feito**: cor própria de cada magia para não repetir, 20 magias testadas (`docs/qa/qa3.md`), 2 pendências |
+| 3–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
 
@@ -397,6 +399,9 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 - **2026-12-29:** a régua de desempenho é chamadas de desenho + triângulos + rasterização no swiftshader, porque o FPS sem placa de vídeo não diz nada. O número real virá do medidor da aba Magias no celular.
 
 ## Pendências
+
+- **QA 3:** a Rajada de Vento fica clara demais perto da Kaira; conferir de lado a 12 m a leitura dos gestos de família do Guy.
+- **Fase 2:** as magias B e C seguem moldes por categoria (projétil, feixe, área, cone, linha, zona, cura, escudo, melhoria, condição, invocar, teleporte, discreta). Magias parecidas da mesma categoria diferem pela cor, pelo gesto e pela mão; ajuste à mão quando alguma pedir assinatura própria.
 
 - **QA 2 (Effekseer):** de frente e de perto, o jato das Mãos Flamejantes, do Sopro e do Relâmpago deixa a Kaira amarela ou branca; o Padrão Hipnótico clareia a tela de branco no começo (testar `nevoa_rosa` com escala fixa ~0,4); a Arma Espiritual não aparece para quem entra no meio; a Chama do Altar do Guy usa o mesmo visual da Bola de Fogo.
 - **Carga inicial:** o diretor baixa os arquivos de todas as magias do catálogo (+4,4 MB). Na fase 2, baixar só os das magias de quem está na mesa.

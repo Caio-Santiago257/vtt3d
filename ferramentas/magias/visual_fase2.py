@@ -103,8 +103,9 @@ def molde(cat, el, cor, circ, d):
     R = {}
     if cat == 'discreta':
         R['carga'] = {'efeito': 'efk_carga', 'reserva': 'reserva_carga', 'tam': 0.6, 'lista': [{'f': 'basico/relampago_carga' if el in ('raio', 'arcano', 'trovao') else 'pierre/bola_' + el, 'esc': 0.045}]}
-        R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'raio': 1.5, 'lista': [{'f': 'nextsoft/forca_' + FORCA[el], 'esc': 0.16, 'em': 'mao', 'vel': 1.4, 'cor': rgba(cor, 150),
-                                                                                       'luz': luz(cor, 6, 3, 0.8)}]}
+        # no jogo, a forca_* perto da câmera de terceira pessoa cobria meia tela: uma faísca na mão e um clarão pequeno
+        R['impacto'] = {'efeito': 'efk_impacto', 'reserva': 'reserva_pulso', 'raio': 1.5, 'lista': [
+            {'f': 'pierre/explosao_leve_' + el, 'esc': 0.018, 'em': 'mao', 'vel': 1.6, 'cor': rgba(cor, 200), 'luz': luz(cor, 6, 3, 0.8)}]}
         return R
     R['carga'] = carga(el, 0.07 * big)
     if cat == 'projetil':
