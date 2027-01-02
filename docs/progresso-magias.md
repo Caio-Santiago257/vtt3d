@@ -453,7 +453,11 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 **Revelação Celestial (Kaira, as asas nascendo)**
 - Imagem-base 9:16 v1 (tarefa `Aerj5SCj…`, 2 créditos, saldo 2680 → 2678): Kaira flutuando de olhos fechados, braços abertos, coluna de luz dourada, penas de luz girando, asas translúcidas começando a aparecer, auréola de estrelas, selo celestial branco-dourado aos pés, céu índigo. Caio pediu que a revelação comece sem asas (as asas e a auréola nascem no vídeo).
 - Imagem-base 9:16 v2 (tarefa `AdjwWcf3…`, 2 créditos, saldo 2678 → 2676): a mesma cena, sem asas e sem auréola. Aprovada pelo Caio às 20:43.
-- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `ATu-aLNf…`, 32 créditos, saldo 2676 → 2644): cinco planos (luz crescendo, close nos olhos dourados, asas rompendo vistas de trás, auréola se formando com o corpo brilhando, de frente com sorriso confiante chamando para a luta, clarão no fim). Comprimido: `revelacao_celestial_9x16.mp4`, 2,7 MB. O gesto final saiu como um chamado com a mão curvada, não só com o indicador. Quadros em `docs/capturas/cine/revelacao_v1_quadros.jpg`. **Aguardando a aprovação do Caio; fora do jogo.** Arquivos em `/home/claude/cinematicas/revelacao/`.
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `ATu-aLNf…`, 32 créditos, saldo 2676 → 2644): cinco planos (luz crescendo, close nos olhos dourados, asas rompendo vistas de trás, auréola se formando com o corpo brilhando, de frente com sorriso confiante chamando para a luta, clarão no fim). Comprimido: `revelacao_celestial_9x16.mp4`, 2,7 MB. O gesto final saiu como um chamado com a mão curvada, não só com o indicador. Quadros em `docs/capturas/cine/revelacao_v1_quadros.jpg`. Caio às 20:59: "Está ótimo, vamos seguir pra o próximo" (pedida a confirmação explícita de aprovação).
+
+**Curar Ferimentos (Guy, calmo)**
+- Referência: `ref_guy.jpg` (corpo e rosto do modelo v2, capturas da galeria, sem o texto da interface); estilo: a imagem 9:16 aprovada da Bola de Fogo.
+- Imagem-base 9:16 v1 (tarefa `Adn9hgIV…`, 2 créditos, saldo 2644 → 2642): Guy de olhos fechados, mão no peito, a outra aberta com uma luz dourada e verde-clara começando a juntar, penas de luz subindo, fundo azul-esverdeado com bokeh. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
 
 ## Pendências
 
