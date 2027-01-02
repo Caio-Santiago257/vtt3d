@@ -492,6 +492,7 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
   - a magia começou (fase `preparar`) 1 a 4 ms depois do fim do vídeo;
   - Curar Ferimentos fora de combate: sem vídeo; em combate: vídeo na 1ª, sem vídeo na 2ª;
   - a câmera da magia entrou e voltou em todas; a Kaira não saiu do lugar; nenhum erro no console.
+  - Pacote `vtt3d-v48.zip` (242 MB, feito com `git archive` do ramo + `VIDEOS_NO_JOGO.txt`): extraído numa pasta limpa, `npm install`, servidor no ar; tela do mestre e do jogador abriram, o Raio Guia do Guy tocou o vídeo nas duas e a magia seguiu depois, sem erro. O `iniciar.bat` não dá para rodar aqui (Linux): o servidor foi iniciado com `node server.js`, que é o que ele chama. Os dados locais daqui são de teste e não foram no pacote (fichas/, data/mesa.json, data/imagens/, data/navio.json: copiar da pasta antiga).
   - Não medido aqui: o tempo real das câmeras (no swiftshader cada quadro leva muito) e o atraso entre celulares de verdade (aqui as telas começaram o vídeo até 1,2 s uma depois da outra, dividindo a mesma CPU).
 
 ## Pendências
