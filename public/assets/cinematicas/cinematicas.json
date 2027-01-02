@@ -6,7 +6,8 @@
    "dur": 8.04,
    "arquivos": {
     "deitado": "bola_de_fogo.mp4",
-    "em_pe": "bola_de_fogo_em_pe.mp4"
+    "em_pe": "bola_de_fogo_em_pe.mp4",
+    "voando_em_pe": "bola_de_fogo_voando_em_pe.mp4"
    }
   },
   "Kaira:Celestial Revelation": {
@@ -29,6 +30,13 @@
    "dur": 8.04,
    "arquivos": {
     "em_pe": "raio_guia_em_pe.mp4"
+   }
+  },
+  "Ghultok:Rage": {
+   "id": "furia",
+   "dur": 8.04,
+   "arquivos": {
+    "em_pe": "furia_em_pe.mp4"
    }
   }
  }

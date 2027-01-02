@@ -359,6 +359,14 @@ export class Magias {
     const dir = new THREE.Vector3(-f.z, 0, f.x), up = new THREE.Vector3(0, 1, 0);
     const pos = new THREE.Vector3(), olha = new THREE.Vector3();
     const SEGURA = 1.1;   // segura na explosão ~1 s
+    if (c.e.camera === 'furia') {                  // Fúria: meia-volta em volta do Ghult'ok enquanto a aura acende
+      const a = this.pes(c.ator) || o, k = Math.min(1, c.t / 2.2), ang = k * Math.PI;
+      const fr = f.clone().multiplyScalar(Math.cos(ang)).addScaledVector(dir, Math.sin(ang));
+      olha.copy(a).addScaledVector(up, 1.7);
+      pos.copy(a).addScaledVector(fr, 4.2).addScaledVector(up, 1.9);
+      if (c.t > 2.4) c.camFim = true;
+      return { pos, olha, fase: 'furia', id: c.m.id };
+    }
     if (c.imp && c.e.camera === 'cura') {           // Curar Ferimentos: das mãos para o aliado; em si mesmo, meia-volta
       const a = this.pes(c.ator) || o, P = c.imp.p.clone(), em = a.distanceTo(P) < 0.6, k = Math.min(1, (c.t - c.imp.t0) / 1.6);
       if (em) {
