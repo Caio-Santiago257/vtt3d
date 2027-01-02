@@ -470,7 +470,8 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 
 **Fúria (Ghult'ok)**
 - Referência: `ref_ghultok.jpg` (corpo e rosto do modelo v2, sem o texto da interface). Cor da aura como a do jogo (vermelho-alaranjado, `#ff3a1a`).
-- Imagem-base 9:16 v1 (tarefa `Afi7si54…`, 2 créditos, saldo 2576 → 2574): Ghult'ok curvado, dentes cerrados, punhos fechados em brasa, aura vermelha começando a subir dos ombros, fundo carmim escuro com brasas. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/furia/`. Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
+- Imagem-base 9:16 v1 (tarefa `Afi7si54…`, 2 créditos, saldo 2576 → 2574): Ghult'ok curvado, dentes cerrados, punhos fechados em brasa, aura vermelha começando a subir dos ombros, fundo carmim escuro com brasas. Caio pediu (21:32): pele mais acinzentada, proporções maiores, uma presa só, do lado direito do rosto, e câmera mais afastada.
+- Imagem-base 9:16 v2 (tarefa `AXbjuBNm…`, 2 créditos, saldo 2574 → 2572): pele cinza, uma presa só no lado direito do rosto dele, olhos em brasa, aura mais alta. O enquadramento quase não afastou em relação à v1. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/furia/`. Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
 
 ## Pendências
 
