@@ -458,7 +458,12 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 **Curar Ferimentos (Guy, calmo)**
 - Referência: `ref_guy.jpg` (corpo e rosto do modelo v2, capturas da galeria, sem o texto da interface); estilo: a imagem 9:16 aprovada da Bola de Fogo.
 - Imagem-base 9:16 v1 (tarefa `Adn9hgIV…`, 2 créditos, saldo 2644 → 2642): Guy de olhos fechados, mão no peito, a outra aberta com uma luz dourada e verde-clara começando a juntar, penas de luz subindo, fundo azul-esverdeado com bokeh. Aprovada pelo Caio às 21:03, com o roteiro de 8 s.
-- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `ATXzNSqI…`, 32 créditos, saldo 2642 → 2610): reza com a mão no peito, close na palma com a luz pulsando, close no rosto abrindo os olhos com sorriso calmo, palma estendida e luz se expandindo até o clarão. Comprimido: `curar_ferimentos_9x16.mp4`, 1,9 MB. Quadros em `docs/capturas/cine/curar_ferimentos_v1_quadros.jpg`. **Aguardando a aprovação do Caio; fora do jogo.** Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `ATXzNSqI…`, 32 créditos, saldo 2642 → 2610): reza com a mão no peito, close na palma com a luz pulsando, close no rosto abrindo os olhos com sorriso calmo, palma estendida e luz se expandindo até o clarão. Comprimido: `curar_ferimentos_9x16.mp4`, 1,9 MB. Quadros em `docs/capturas/cine/curar_ferimentos_v1_quadros.jpg`. **Aprovado pelo Caio às 21:17**; fora do jogo até o Guy ficar completo.
+
+**Troca (Caio, 21:17):** a Coluna de Chamas sai da lista; no lugar entra o **Raio Guia** do Guy (Guiding Bolt): ele segura o símbolo divino, ergue a mão, uma lança dourada de magia surge no ar e ele estende a mão mandando atacar.
+
+**Raio Guia (Guy)**
+- Imagem-base 9:16 v1 (tarefa `AaofJ4c7…`, 2 créditos, saldo 2610 → 2608): Guy segurando o símbolo sagrado (cruz dourada na corrente) brilhando diante do peito, olhar decidido, raios dourados vindo de cima, espaço livre acima da cabeça para a lança. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
 
 ## Pendências
 
