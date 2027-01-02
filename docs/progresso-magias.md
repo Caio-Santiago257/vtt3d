@@ -483,7 +483,8 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 
 ### Vídeos no jogo (Caio, 23:00: "vamos atualizar o jogo com o que já temos"; o ataque de machado do Ghult'ok saiu)
 - Entraram só os vídeos que o Caio aprovou: Bola de Fogo (16:9, `bola_de_fogo.mp4`), Revelação Celestial, Curar Ferimentos e Raio Guia (9:16, `*_em_pe.mp4`). Conferido com `cmp`: são os mesmos arquivos enviados a ele.
-- Fora, esperando a aprovação dele: a Fúria do Ghult'ok e as duas Bolas de Fogo 9:16 (em pé e voando). Ficam em `/home/claude/cinematicas/`.
+- Caio (23:31): a Bola de Fogo 9:16 em pé também está aprovada; entrou como `bola_de_fogo_em_pe.mp4` (mesmo arquivo enviado, conferido com `cmp`). **Testado:** celular em pé tocou a versão em pé, o mestre (deitado) a 16:9, e a magia seguiu; sem erro.
+- Fora, esperando a aprovação dele: a Fúria do Ghult'ok e a Bola de Fogo voando (9:16). Ficam em `/home/claude/cinematicas/`.
 - Revelação Celestial: fluxo próprio. `setRevelacao` (servidor), ao ligar, manda `cine_fx` a todas as telas (a primeira vez por combate ou cena); a regra não espera o vídeo. Depois do vídeo, a câmera dos jogadores sobe com a Kaira por 2,4 s e volta (`poseRevelacao` em jogador.js).
 - Câmeras novas (catálogo `camera`): Curar Ferimentos `cura` (das mãos para o aliado; em si mesmo, meia-volta de trás para a frente), Raio Guia `raio` (por cima do ombro, vendo o raio chegar).
 - **Testado** (`ferramentas/prova/cinematicas.py`, Chrome for Testing, mestre deitado + Kaira e Guy em pé, Poço da Lua à noite), 100% dos itens:

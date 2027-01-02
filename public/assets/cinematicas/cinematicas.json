@@ -1,9 +1,35 @@
 {
  "nota": "Só vídeos APROVADOS pelo Caio. Chave: 'Heroi:Magia (en)'. dur em segundos. arquivos: deitado (16:9), em_pe (9:16), voando_deitado, voando_em_pe; falta uma, a tela usa a que tem. soEmCombate: fora de combate não toca. A Revelação Celestial tem fluxo próprio (cine_fx no servidor).",
  "videos": {
-  "Kaira:Fireball": { "id": "bola_de_fogo", "dur": 8.04, "arquivos": { "deitado": "bola_de_fogo.mp4" } },
-  "Kaira:Celestial Revelation": { "id": "revelacao_celestial", "dur": 8.04, "arquivos": { "em_pe": "revelacao_celestial_em_pe.mp4" } },
-  "Guy:Cure Wounds": { "id": "curar_ferimentos", "dur": 8.04, "soEmCombate": true, "arquivos": { "em_pe": "curar_ferimentos_em_pe.mp4" } },
-  "Guy:Guiding Bolt": { "id": "raio_guia", "dur": 8.04, "arquivos": { "em_pe": "raio_guia_em_pe.mp4" } }
+  "Kaira:Fireball": {
+   "id": "bola_de_fogo",
+   "dur": 8.04,
+   "arquivos": {
+    "deitado": "bola_de_fogo.mp4",
+    "em_pe": "bola_de_fogo_em_pe.mp4"
+   }
+  },
+  "Kaira:Celestial Revelation": {
+   "id": "revelacao_celestial",
+   "dur": 8.04,
+   "arquivos": {
+    "em_pe": "revelacao_celestial_em_pe.mp4"
+   }
+  },
+  "Guy:Cure Wounds": {
+   "id": "curar_ferimentos",
+   "dur": 8.04,
+   "soEmCombate": true,
+   "arquivos": {
+    "em_pe": "curar_ferimentos_em_pe.mp4"
+   }
+  },
+  "Guy:Guiding Bolt": {
+   "id": "raio_guia",
+   "dur": 8.04,
+   "arquivos": {
+    "em_pe": "raio_guia_em_pe.mp4"
+   }
+  }
  }
 }
