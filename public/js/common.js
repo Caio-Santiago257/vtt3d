@@ -598,6 +598,7 @@ export class Session {
       case 'navio_pv': this.navio = m; this.on.navioPV && this.on.navioPV(m); break;           // só o mestre recebe
       case 'magia_fx': this.on.magia && this.on.magia(m); break;                                 // magias animadas (magias-fx.js)
       case 'magia_fim': this.on.magiaFim && this.on.magiaFim(m); break;
+      case 'cine_fx': this.on.cineFx && this.on.cineFx(m); break;             // cinemática fora de magia_fx (Revelação Celestial)
       case 'cine_estado': this.on.cineEstado && this.on.cineEstado(m.on); break;   // o mestre ligou/desligou as cinemáticas
       case 'navio_ataque': this.on.navioAtaque && this.on.navioAtaque(m); break;
       case 'navio_dano': case 'navio_reparo': this.on.navio && this.on.navio(m); break;

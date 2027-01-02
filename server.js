@@ -864,6 +864,10 @@ function playerFly(p) {
 }
 function setRevelacao(p, on, inCombat) {
   if (!p) return;
+  if (on && !p.rev) {   // cinemática: a Revelação tem fluxo próprio (não passa por magia_fx); o vídeo é só visual, a regra não espera
+    const cine = cinematica({ por: { hero: p.hero }, en: 'Celestial Revelation' });
+    if (cine) broadcast({ t: 'cine_fx', id: 'rev' + (++cineSeq), cine, por: { key: 'p' + p.id, id: p.id, hero: p.hero }, t0: Date.now() });
+  }
   if (on) { p.rev = true; p.revAte = inCombat ? combat.round + REV_ROUNDS : 0; p.revFim = inCombat ? 0 : Date.now() + REV_MS; }
   else {
     p.rev = false; p.revAte = 0; p.revFim = 0;

@@ -359,6 +359,30 @@ export class Magias {
     const dir = new THREE.Vector3(-f.z, 0, f.x), up = new THREE.Vector3(0, 1, 0);
     const pos = new THREE.Vector3(), olha = new THREE.Vector3();
     const SEGURA = 1.1;   // segura na explosão ~1 s
+    if (c.imp && c.e.camera === 'cura') {           // Curar Ferimentos: das mãos para o aliado; em si mesmo, meia-volta
+      const a = this.pes(c.ator) || o, P = c.imp.p.clone(), em = a.distanceTo(P) < 0.6, k = Math.min(1, (c.t - c.imp.t0) / 1.6);
+      if (em) {
+        const ang = k * Math.PI, fr = f.clone().multiplyScalar(-Math.cos(ang)).addScaledVector(dir, Math.sin(ang));
+        olha.copy(a).addScaledVector(up, 1.1);
+        pos.copy(a).addScaledVector(fr, 2.6).addScaledVector(up, 1.6);
+      } else {
+        const g = P.clone().sub(a).setY(0); if (g.lengthSq() < 1e-4) g.copy(f); g.normalize();
+        const lado = new THREE.Vector3(-g.z, 0, g.x);
+        olha.copy(P).addScaledVector(up, 1.1);
+        pos.copy(P).addScaledVector(g, -(2.4 - k * 0.5)).addScaledVector(up, 1.5).addScaledVector(lado, 1.1);
+      }
+      if (c.t - c.imp.t0 > 1.8) c.camFim = true;
+      return { pos, olha, fase: em ? 'cura_si' : 'cura', id: c.m.id };
+    }
+    if (c.imp && c.e.camera === 'raio') {           // Raio Guia: por cima do ombro, vendo o raio chegar no alvo
+      const a = this.pes(c.ator) || o, P = c.imp.p.clone();
+      olha.copy(a).lerp(P, 0.75).addScaledVector(up, 1.1);
+      const cand = [[-2.6, 1.8, 0.9], [-2.6, 1.8, -0.9], [-1.6, 3.2, 0], [-3.4, 2.6, 0]]
+        .map(([b, h, l]) => a.clone().addScaledVector(f, b).addScaledVector(up, h).addScaledVector(dir, l));
+      pos.copy(cand[0]);
+      if (c.t - c.imp.t0 > SEGURA) c.camFim = true;
+      return { pos, olha, cand, fase: 'raio', id: c.m.id };
+    }
     if (c.imp) {                                    // abre para mostrar a explosão inteira
       const R = Math.max(2, c.imp.raio), P = c.imp.p.clone(); P.y = d.area ? d.area.y || P.y : P.y - 1;
       olha.copy(P).addScaledVector(up, Math.min(R * 0.4, 2));

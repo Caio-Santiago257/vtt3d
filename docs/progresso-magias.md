@@ -481,6 +481,19 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 - Imagem-base 9:16 v2 (tarefa `AXNKe6ed…`, 2 créditos, saldo 2536 → 2534): nova pose, machado armado sobre o ombro, as duas mãos no cabo, os dois braços à vista (um cruza o peito). Caio (22:25): colocar o machado à frente dele.
 - Imagem-base 9:16 v3 (tarefa `AcIrztpt…`, 2 créditos, saldo 2534 → 2532): de frente, machado à frente do corpo, cabo na diagonal, as duas mãos à vista no cabo, lâmina em brasa no alto. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/critico_furia/`. Arquivos em `/home/claude/cinematicas/furia/`. Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
 
+### Vídeos no jogo (Caio, 23:00: "vamos atualizar o jogo com o que já temos"; o ataque de machado do Ghult'ok saiu)
+- Entraram só os vídeos que o Caio aprovou: Bola de Fogo (16:9, `bola_de_fogo.mp4`), Revelação Celestial, Curar Ferimentos e Raio Guia (9:16, `*_em_pe.mp4`). Conferido com `cmp`: são os mesmos arquivos enviados a ele.
+- Fora, esperando a aprovação dele: a Fúria do Ghult'ok e as duas Bolas de Fogo 9:16 (em pé e voando). Ficam em `/home/claude/cinematicas/`.
+- Revelação Celestial: fluxo próprio. `setRevelacao` (servidor), ao ligar, manda `cine_fx` a todas as telas (a primeira vez por combate ou cena); a regra não espera o vídeo. Depois do vídeo, a câmera dos jogadores sobe com a Kaira por 2,4 s e volta (`poseRevelacao` em jogador.js).
+- Câmeras novas (catálogo `camera`): Curar Ferimentos `cura` (das mãos para o aliado; em si mesmo, meia-volta de trás para a frente), Raio Guia `raio` (por cima do ombro, vendo o raio chegar).
+- **Testado** (`ferramentas/prova/cinematicas.py`, Chrome for Testing, mestre deitado + Kaira e Guy em pé, Poço da Lua à noite), 100% dos itens:
+  - os quatro vídeos pré-carregaram nas três telas (readyState 4) e tocaram inteiros (8,07 a 8,13 s);
+  - telas em pé tocaram a versão em pé; a Bola de Fogo, que só tem a deitada, tocou a deitada com faixas;
+  - a magia começou (fase `preparar`) 1 a 4 ms depois do fim do vídeo;
+  - Curar Ferimentos fora de combate: sem vídeo; em combate: vídeo na 1ª, sem vídeo na 2ª;
+  - a câmera da magia entrou e voltou em todas; a Kaira não saiu do lugar; nenhum erro no console.
+  - Não medido aqui: o tempo real das câmeras (no swiftshader cada quadro leva muito) e o atraso entre celulares de verdade (aqui as telas começaram o vídeo até 1,2 s uma depois da outra, dividindo a mesma CPU).
+
 ## Pendências
 
 - **QA 3:** a Rajada de Vento fica clara demais perto da Kaira; conferir de lado a 12 m a leitura dos gestos de família do Guy.

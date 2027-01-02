@@ -141,7 +141,8 @@
      ]
     }
    ]
-  }
+  },
+  "camera": "cura"
  },
  "Rage": {
   "permanece": {
@@ -891,7 +892,8 @@
     }
    ],
    "reserva": "reserva_pulso"
-  }
+  },
+  "camera": "raio"
  },
  "Spiritual Weapon": {
   "carga": {

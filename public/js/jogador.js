@@ -181,8 +181,22 @@ function visaoLivre(de, para) {   // nada do cenário (árvore, casco, rocha) en
   try { return !_ray.intersectObject(w.group, true).some((h) => h.object.isMesh && h.object.visible !== false && h.object.material && !h.object.material.transparent); }
   catch { return true; }
 }
+// Revelação Celestial: depois do vídeo, a câmera sobe junto com a Kaira (2,4 s) e volta; não mexe nela
+const camRev = { key: null, t0: 0, id: null, DUR: 2.4 };
+const _fr = new THREE.Vector3();
+function poseRevelacao() {
+  if (!camRev.key) return null;
+  const k = (performance.now() - camRev.t0) / 1000 / camRev.DUR;
+  if (k >= 1) { camRev.key = null; return null; }
+  const a = magias.ator(camRev.key), pe = a && magias.pes(a); if (!pe) { camRev.key = null; return null; }
+  a.holder.getWorldDirection(_fr); _fr.y = 0; if (_fr.lengthSq() < 1e-4) _fr.set(0, 0, 1); _fr.normalize();
+  const e = k * k * (3 - 2 * k), up = new THREE.Vector3(0, 1, 0), lado = new THREE.Vector3(-_fr.z, 0, _fr.x);
+  const olha = pe.clone().addScaledVector(up, 1.2 + e * 1.0);
+  const pos = pe.clone().addScaledVector(_fr, 3.2 - e * 0.6).addScaledVector(up, 0.5 + e * 2.2).addScaledVector(lado, 0.8 - e * 1.2);
+  return { pos, olha, fase: 'revelacao', id: camRev.id };
+}
 function aplicarCamMagia(dt) {
-  const pose = camMagiaLigada() ? magias.poseCamera() : null;
+  const pose = camMagiaLigada() ? (magias.poseCamera() || poseRevelacao()) : null;
   if (pose && pose.cand) {   // escolhe uma vez por fase (raio contra o cenário só aqui, não a cada quadro)
     const chave = pose.id + pose.fase;
     const w0 = session.world, ag = w0 && w0.waterTop ? w0.waterTop(pose.olha.x, pose.olha.z) : -Infinity;
@@ -417,6 +431,8 @@ function entrar() {
       magiasTardias: () => { if (!magiasProntas) return; const l = session.magiasIniciais || []; session.magiasIniciais = []; Promise.resolve(magiasProntas).then(() => { for (const x of l) magias.receber(x, true); }); },
       magia(m) { magias.receber(m); },
       cineEstado(on) { cinematica.ligado = !!on; if (typeof marcarCine === 'function') marcarCine(); },
+      // Revelação Celestial: vídeo, depois a câmera sobe com a Kaira enquanto as asas abrem (só visual)
+      cineFx(m) { if (!m || !m.cine) return; cinematica.tocar(m.cine).then(() => { camRev.key = m.por && m.por.key; camRev.t0 = performance.now(); camRev.id = m.id; }); },
       magiaFim(m) { magias.encerrar(m.id); },
       init(m) {
         updateFsBtn();

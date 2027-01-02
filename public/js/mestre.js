@@ -92,6 +92,7 @@ const session = new Session({
     magiasTardias: () => { if (!magiasGMProntas) return; const l = session.magiasIniciais || []; session.magiasIniciais = []; Promise.resolve(magiasGMProntas).then(() => { for (const x of l) magiasGM.receber(x, true); }); },
     magia(m) { magiasGM.receber(m); },
     cineEstado(on) { cinematica.ligado = !!on; if (typeof marcarCine === 'function') marcarCine(); },
+    cineFx(m) { if (m && m.cine) cinematica.tocar(m.cine); },   // Revelação Celestial: o mestre vê o vídeo junto
     magiaFim(m) { magiasGM.encerrar(m.id); },
     status(ok) { $('status').textContent = ok ? 'Conectado' : 'Sem conexão com o servidor…'; },
     map(map, world) {
