@@ -478,7 +478,8 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 
 **Golpe crítico em fúria (Ghult'ok), com o machadão** (Caio, 22:02: "animação de ataque com o machado grande")
 - Imagem-base 9:16 v1 (tarefa `AT6euo5N…`, 2 créditos, saldo 2538 → 2536): Ghult'ok em fúria, de baixo, erguendo acima da cabeça um machado de duas mãos enorme (lâmina de ferro rachada com o fio em brasa, cabo de madeira com couro, amuletos de osso), chamas saindo da lâmina. O modelo 3D do jogo não tem machado. Caio (22:22): os braços estão bugados.
-- Imagem-base 9:16 v2 (tarefa `AXNKe6ed…`, 2 créditos, saldo 2536 → 2534): nova pose, machado armado sobre o ombro, as duas mãos no cabo, os dois braços à vista (um cruza o peito). **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/critico_furia/`. Arquivos em `/home/claude/cinematicas/furia/`. Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
+- Imagem-base 9:16 v2 (tarefa `AXNKe6ed…`, 2 créditos, saldo 2536 → 2534): nova pose, machado armado sobre o ombro, as duas mãos no cabo, os dois braços à vista (um cruza o peito). Caio (22:25): colocar o machado à frente dele.
+- Imagem-base 9:16 v3 (tarefa `AcIrztpt…`, 2 créditos, saldo 2534 → 2532): de frente, machado à frente do corpo, cabo na diagonal, as duas mãos à vista no cabo, lâmina em brasa no alto. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/critico_furia/`. Arquivos em `/home/claude/cinematicas/furia/`. Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
 
 ## Pendências
 
