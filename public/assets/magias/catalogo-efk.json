@@ -52,7 +52,65 @@
      "vel": 1.25
     }
    ]
-  }
+  },
+  "porHeroi": {
+   "Guy": {
+    "carga": {
+     "efeito": "efk_carga",
+     "reserva": "fogo_carga",
+     "lista": [
+      {
+       "f": "pierre/bola_radiante",
+       "esc": 0.11
+      }
+     ],
+     "tam": 1
+    },
+    "projetil": {
+     "efeito": "efk_projetil",
+     "reserva": "fogo_bola",
+     "arco": 1.1,
+     "lista": [
+      {
+       "f": "pierre/bola_radiante",
+       "esc": 0.4,
+       "luz": {
+        "cor": "#ffd27a",
+        "forca": 22,
+        "raio": 7
+       }
+      }
+     ],
+     "tam": 1
+    },
+    "impacto": {
+     "efeito": "efk_impacto",
+     "reserva": "fogo_explosao",
+     "escalaPeloRaio": true,
+     "lista": [
+      {
+       "f": "pierre/explosao_radiante",
+       "fLeve": "pierre/explosao_leve_radiante",
+       "escR": 0.07,
+       "y": 1.2,
+       "luz": {
+        "cor": "#ffcf6a",
+        "forca": 60,
+        "raio": 14,
+        "dur": 1
+       }
+      },
+      {
+       "f": "tktk/golpe_fogo",
+       "escR": 0.1,
+       "y": 2,
+       "vel": 1.25
+      }
+     ]
+    }
+   }
+  },
+  "camera": "bola"
  },
  "Cure Wounds": {
   "impacto": {
@@ -83,7 +141,8 @@
      ]
     }
    ]
-  }
+  },
+  "camera": "cura"
  },
  "Rage": {
   "permanece": {
@@ -110,7 +169,8 @@
      }
     }
    ]
-  }
+  },
+  "camera": "furia"
  },
  "Ray of Frost": {
   "carga": {
@@ -188,19 +248,12 @@
      "fim": 0.5,
      "luz": {
       "cor": "#ff8a3a",
-      "forca": 16,
+      "forca": 6,
       "raio": 8,
       "dur": 1.1,
-      "frente": 0.55
-     }
-    },
-    {
-     "f": "pierre/explosao_leve_fogo",
-     "esc": 0.05,
-     "t": 0.05,
-     "frenteU": 1.6,
-     "em": "mao",
-     "vel": 1.7
+      "frente": 0.8
+     },
+     "frenteU": 0.7
     },
     {
      "f": "pierre/explosao_leve_fogo",
@@ -258,19 +311,12 @@
      "fim": 0.45,
      "luz": {
       "cor": "#ffb347",
-      "forca": 18,
+      "forca": 6,
       "raio": 8,
       "dur": 1.5,
-      "frente": 0.55
-     }
-    },
-    {
-     "f": "pierre/explosao_leve_fogo",
-     "esc": 0.05,
-     "t": 0.05,
-     "frenteU": 1.8,
-     "em": "mao",
-     "vel": 1.7
+      "frente": 0.8
+     },
+     "frenteU": 0.7
     },
     {
      "f": "pierre/explosao_leve_fogo",
@@ -375,17 +421,18 @@
    "lista": [
     {
      "f": "tktk/golpe_raio",
-     "esc": 0.16,
+     "esc": 0.08,
      "y": 0,
      "vel": 1.5,
      "em": "mao",
      "luz": {
       "cor": "#7fd8ff",
-      "forca": 40,
+      "forca": 20,
       "raio": 20,
       "dur": 0.5,
-      "frente": 0.4
-     }
+      "frente": 0.5
+     },
+     "frenteU": 0.9
     },
     {
      "f": "nextsoft/raio_linha",
@@ -441,15 +488,15 @@
    "lista": [
     {
      "f": "pierre/nevoa_rosa",
-     "escR": 0.085,
      "y": 3.5,
      "vel": 1,
      "luz": {
       "cor": "#ff9ae6",
-      "forca": 14,
+      "forca": 8,
       "raio": 14,
       "dur": 2.5
-     }
+     },
+     "esc": 0.4
     }
    ],
    "reserva": "reserva_pulso",
@@ -461,14 +508,14 @@
    "lista": [
     {
      "f": "andrew/galaxia",
-     "escR": 0.1,
+     "escR": 0.08,
      "y": 3.2,
      "repete": 3.2,
      "cor": [
       255,
       150,
       235,
-      150
+      70
      ]
     }
    ],
@@ -846,7 +893,8 @@
     }
    ],
    "reserva": "reserva_pulso"
-  }
+  },
+  "camera": "raio"
  },
  "Spiritual Weapon": {
   "carga": {

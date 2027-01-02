@@ -558,10 +558,11 @@ export class Session {
         this.syncEnts(m.ents); this.syncPlayers(m.players);
         // avisa a tela antes de carregar o mapa: mensagens que chegam durante a carga não podem ser desfeitas depois
         this.on.init && this.on.init(m);
+        if ('cine' in m && this.on.cineEstado) this.on.cineEstado(m.cine);
         this.on.frozen && this.on.frozen(this.frozen);
         this.magiasIniciais = m.magias || [];   // magias que duram (quem entrou no meio): a tela toca depois do mapa
         if (m.version !== this.mapVersion) await this.loadMap();
-        else this.applyDoors(true);
+        else { this.applyDoors(true); if (this.magiasIniciais.length && this.on.magiasTardias) this.on.magiasTardias(); }   // fase 2: mapa já carregado, as magias que duram chegam mesmo assim
         break;
       case 'map':
         this.doorState = m.doors; this.syncEnts(m.ents);
@@ -597,6 +598,8 @@ export class Session {
       case 'navio_pv': this.navio = m; this.on.navioPV && this.on.navioPV(m); break;           // só o mestre recebe
       case 'magia_fx': this.on.magia && this.on.magia(m); break;                                 // magias animadas (magias-fx.js)
       case 'magia_fim': this.on.magiaFim && this.on.magiaFim(m); break;
+      case 'cine_fx': this.on.cineFx && this.on.cineFx(m); break;             // cinemática fora de magia_fx (Revelação Celestial)
+      case 'cine_estado': this.on.cineEstado && this.on.cineEstado(m.on); break;   // o mestre ligou/desligou as cinemáticas
       case 'navio_ataque': this.on.navioAtaque && this.on.navioAtaque(m); break;
       case 'navio_dano': case 'navio_reparo': this.on.navio && this.on.navio(m); break;
       case 'traco': this.on.traco && this.on.traco(m); break;

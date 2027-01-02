@@ -365,6 +365,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.gif': 'image/gif', '.jpeg': 'image/jpeg',
+  '.mp4': 'video/mp4', '.wasm': 'application/wasm',
 };
 
 // Assets ficam guardados no navegador, mas ele confere a cada carga se o arquivo mudou (resposta 304 se não mudou).
@@ -374,7 +375,17 @@ function sendFile(res, file, cache, req) {
     if (err || !st.isFile()) { res.writeHead(404); res.end('Não encontrado'); return; }
     const etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
     if (cache && req && req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag }); res.end(); return; }
+    // vídeo (cinemáticas): o Safari do iPhone só toca com pedidos por partes (Range → 206)
+    const rg = req && req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+    if (rg && (rg[1] || rg[2])) {
+      let a = rg[1] ? Number(rg[1]) : Math.max(0, st.size - Number(rg[2])), b = rg[1] && rg[2] ? Math.min(Number(rg[2]), st.size - 1) : st.size - 1;
+      if (a >= st.size || a > b) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); res.end(); return; }
+      res.writeHead(206, { 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': b - a + 1,
+        'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache', ...(cache ? { ETag: etag } : {}) });
+      fs.createReadStream(file, { start: a, end: b }).pipe(res); return;
+    }
     res.writeHead(200, {
+      'Accept-Ranges': 'bytes',
       'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
       'Content-Length': st.size,
       'Cache-Control': 'no-cache',
@@ -661,7 +672,7 @@ setInterval(() => {
 const sendAoes = () => { broadcast({ t: 'aoes', list: aoes }); fimDasMagias(); };
 // QA 1: a magia que dura acaba nas telas quando a área some (antes só quem entrava depois deixava de ver) ou quando
 // passa o tempo dela (Fúria: 10 minutos; uma Fúria nova do mesmo bárbaro troca a anterior)
-const DURA_SEM_AREA = { Rage: 600 };
+const DURA_SEM_AREA = { Rage: 600, 'Spiritual Weapon': 60 };   // QA 2: a Arma Espiritual (1 minuto) também chega para quem entra no meio
 function fimDasMagias() {
   if (typeof magiasVivas === 'undefined') return;
   const agora = Date.now();
@@ -688,6 +699,23 @@ const MAGIAS_DE = (() => {
   de.Ghultok = new Set(['Rage']);   // Fúria: não é magia, mas tem gesto e efeito próprios
   return de;
 })();
+// ---------------------------------------------------------------- cinemáticas de assinatura (vídeos aprovados pelo Caio)
+// public/assets/cinematicas/cinematicas.json lista só os vídeos APROVADOS: "Heroi:Magia" -> { id, dur }.
+// O servidor decide se a conjuração tem vídeo e manda em magia_fx, para todas as telas concordarem: só a primeira
+// vez de cada habilidade por combate (fora de combate, a primeira da cena); Curar Ferimentos fora de combate, nunca;
+// o mestre pode desligar tudo. O vídeo é só visual: nunca muda regra, dano, cura ou turno.
+const CINE = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'assets', 'cinematicas', 'cinematicas.json'), 'utf8')).videos || {}; } catch { return {}; } })();
+let cineLigado = true, cineCena = 'm0', cineSeq = 0;
+const cineVistas = new Set();
+function cinematica(r) {
+  const c = CINE[r.por.hero + ':' + r.en];
+  if (!c || !cineLigado) return null;
+  if (c.soEmCombate && !combat.active) return null;
+  const k = cineCena + ':' + r.por.hero + ':' + r.en;
+  if (cineVistas.has(k)) return null;
+  cineVistas.add(k); if (cineVistas.size > 400) cineVistas.delete(cineVistas.values().next().value);
+  return { id: c.id, dur: c.dur };
+}
 const TIPOS_DANO = new Set(['acido', 'frio', 'fogo', 'eletrico', 'trovao', 'veneno', 'psiquico', 'necrotico', 'radiante', 'energia']);
 const conjs = new Map();          // conj -> rascunho enquanto as partes chegam
 let magiasVivas = [];             // magia_fx que duram (com área que ainda existe): quem entra no meio recebe
@@ -712,6 +740,9 @@ function emitirMagia(r) {
   const msg = { t: 'magia_fx', id: r.id, por: r.por, en: r.en, circ: r.circ, tipo: r.tipo, origem: r.origem, alvos: r.alvos,
     area: r.area ? { id: r.area.id, forma: r.area.forma, tam: r.area.tam, larg: r.area.larg, cx: r.area.cx, cz: r.area.cz, ox: r.area.ox, oz: r.area.oz, vx: r.area.vx, vz: r.area.vz, y: r.area.y, dir: r.area.dir, half: r.area.half, dono: r.area.dono, cor: r.area.cor } : null,
     seed: r.seed, t0: Date.now() };
+  const cine = cinematica(r);
+  // com vídeo, a magia começa depois dele: t0 já conta a espera, para ela não ser tratada como atraso da tela
+  if (cine) { msg.cine = cine; msg.t0 += Math.round(cine.dur * 1000); }
   if (!msg.area && DURA_SEM_AREA[msg.en]) msg.ate = msg.t0 + DURA_SEM_AREA[msg.en] * 1000;   // antes do envio: todas as telas contam o mesmo tempo
   broadcast(msg);
   if (msg.area) { magiasVivas.push(msg); if (magiasVivas.length > 16) magiasVivas.shift(); }
@@ -833,6 +864,10 @@ function playerFly(p) {
 }
 function setRevelacao(p, on, inCombat) {
   if (!p) return;
+  if (on && !p.rev) {   // cinemática: a Revelação tem fluxo próprio (não passa por magia_fx); o vídeo é só visual, a regra não espera
+    const cine = cinematica({ por: { hero: p.hero }, en: 'Celestial Revelation' });
+    if (cine) broadcast({ t: 'cine_fx', id: 'rev' + (++cineSeq), cine, por: { key: 'p' + p.id, id: p.id, hero: p.hero }, t0: Date.now() });
+  }
   if (on) { p.rev = true; p.revAte = inCombat ? combat.round + REV_ROUNDS : 0; p.revFim = inCombat ? 0 : Date.now() + REV_MS; }
   else {
     p.rev = false; p.revAte = 0; p.revFim = 0;
@@ -1057,6 +1092,9 @@ function recusarLendaria() {
 function handleCombatGM(m) {
   const find = (cid) => combat.list.find((x) => x.cid === cid);
   switch (m.t) {
+    case 'cine_liga':   // o mestre liga ou desliga todas as cinemáticas
+      cineLigado = !!m.on; broadcast({ t: 'cine_estado', on: cineLigado });
+      return true;
     case 'c_add': {
       const kind = m.kind === 'player' ? 'player' : 'monster', ref = Number(m.ref);
       if (combat.list.some((x) => x.kind === kind && x.ref === ref)) return true;
@@ -1122,6 +1160,7 @@ function handleCombatGM(m) {
       if (!combat.list.length) return true;
       combat.list.sort((a, b) => (b.init ?? -99) - (a.init ?? -99));
       combat.active = true; combat.round = 1; combat.turn = 0; combat.log = [];
+      cineCena = 'c' + (++cineSeq);   // cinemáticas: cada combate conta de novo
       beginTurn();
       broadcast({ t: 'cfx', fx: 'start' });
       return true;
@@ -1133,6 +1172,7 @@ function handleCombatGM(m) {
     case 'lend_nao': recusarLendaria(); return true;
     case 'lend_fim': fimLend(); return true;
     case 'c_end':
+      cineCena = 'm' + (++cineSeq);   // fora de combate: a primeira da cena de novo
       if (combat.active) broadcast({ t: 'cfx', fx: 'end' });
       endCombat(); return true;
     case 'c_extra':
@@ -1344,7 +1384,7 @@ wss.on('connection', (ws) => {
         for (const it of combat.list) if (it.kind === 'player' && it.ref === me.id) { it.name = me.name; it.model = me.hero; }
         players.set(ws, me);
       }
-      send(ws, { t: 'init', id: me ? me.id : 0, me, version: map.version, ents, doors, frozen, players: playerList(), aoes, magias: magiasAtivas(), agora: Date.now() });
+      send(ws, { t: 'init', id: me ? me.id : 0, me, version: map.version, ents, doors, frozen, players: playerList(), aoes, magias: magiasAtivas(), agora: Date.now(), cine: cineLigado });
       send(ws, combatView(ws.role === 'gm'));
       send(ws, { t: 'fichas', fichas });
       send(ws, { t: 'folego', f: folego });

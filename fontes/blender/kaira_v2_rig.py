@@ -255,7 +255,7 @@ def main(qa=False):
         ('kaira_relampago', GE.kaira_relampago, 54, 0.52, 'corpo'), ('kaira_misseis', GE.kaira_misseis, 40, 0.5, 'tronco'),
         ('kaira_raio_gelo', GE.kaira_raio_gelo, 24, 0.5, 'tronco'), ('kaira_tempestade_gelo', GE.kaira_tempestade_gelo, 60, 0.53, 'corpo'),
         ('kaira_padrao', GE.kaira_padrao, 56, 0.5, 'tronco'), ('kaira_muralha_fogo', GE.kaira_muralha_fogo, 60, 0.55, 'corpo'),
-        ('kaira_porta', GE.kaira_porta, 42, 0.5, 'corpo')])
+        ('kaira_porta', GE.kaira_porta, 42, 0.5, 'corpo')] + GE.familias('Kaira'))   # fase 2: famílias de gestos (níveis B e C)
     if qa:
         H.vistas(obj, arm, '/tmp/qa_kaira.png', frames=[('attack', 1), ('attack', 8), ('attack', 11), ('attack', 14), ('attack', 18), ('walk', 8), ('idle', 30)])
 

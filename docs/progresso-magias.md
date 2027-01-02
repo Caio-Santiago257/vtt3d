@@ -12,7 +12,10 @@ Ramo: `magias-e-profundidade` (sai da v46, `6523a4e`). Missão completa: `prompt
 | 1 | 1.4 Três provas (QA 1) | **encerrado** (2026-12-29, a pedido do Caio): 2,3 → 2,6 → 2,75; diferenças entre telas e regressão corrigidas, o resto ficou nas pendências |
 | 1 | 1.5 Assinaturas (QA 2) | **feito** (2026-12-29): gestos, sons, pacote Effekseer nas 21 magias; QA 2 em `docs/qa/qa2.md` (21/21, 4 pendências) |
 | 1 | Fim da fase 1 | etiqueta `fase-1-pronta` criada no `cc7b09f`, mas o envio dela ao GitHub foi recusado (HTTP 403 do proxy desta sessão; o ramo envia normalmente). Não tentei contornar. Clone limpo do ramo + `npm install` + servidor: ok |
-| 2–4 | | a fazer (parada no fim de cada fase) |
+| 2 | 2.1 Kaira e 2.2 Guy | **feito** (2027-01-01): 11 famílias de gestos x 2 variações por herói; visual das 158 magias B e C com a biblioteca Effekseer (`ferramentas/magias/visual_fase2.py`); validador com as 178 |
+| 2 | 2.3 Revisão (QA 3) | **feito**: cor própria de cada magia para não repetir, 20 magias testadas (`docs/qa/qa3.md`), 2 pendências |
+| C | Cinemáticas de assinatura (Kling) | **em andamento** (2027-01-01): 1. câmera da Bola de Fogo feita; 2. imagem-base v1 aprovada pelo Caio; 3. v1 reprovado (pediu vários planos); v2 de 6 s reprovado (quer mais movimento, ângulos e filtro JRPG); vídeo v3 **aprovado** (19h04) e ligado no jogo; o Caio pediu versão nativa 9:16 (e todas as novas em 9:16) |
+| 3–4 | | a fazer (parada no fim de cada fase) |
 
 **Ponto de parada (2026-12-29, 12h30, horário de Brasília): o Caio ficou sem internet.**
 
@@ -396,7 +399,110 @@ Foram usadas as skills de Blender character-artist, rigging e animation (as dire
 - **2026-12-29 (1.3):** a Kaira com asas teve só a textura trocada, sem reexportar. A redução dos 5,4 milhões de triângulos não cabe na memória daqui, e trocar só a imagem garante que malha e animações não mudam.
 - **2026-12-29:** a régua de desempenho é chamadas de desenho + triângulos + rasterização no swiftshader, porque o FPS sem placa de vídeo não diz nada. O número real virá do medidor da aba Magias no celular.
 
+## Cinemáticas de assinatura (pedido do Caio, 2027-01-01)
+
+Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Caio dizer claramente que aquele vídeo está aprovado. Vídeos e imagens ficam fora do repositório (`/home/claude/cinematicas/`) até lá.
+
+**1. Câmera da magia (Bola de Fogo), sem vídeo — feito**
+- `Magias.poseCamera()` (magias-fx.js) diz para onde olhar em cada fase da magia com `camera` no catálogo: atrás da mão na preparação; atrás do projétil no voo (mesma curva e duração do `efk_projetil`); aberta na explosão, segurando ~1,1 s.
+- `aplicarCamMagia()` (jogador.js), em quem conjura e em quem assiste: entra em 0,35 s, volta em 0,6 s para a câmera e a direção de cada um. Não mexe no personagem (testado: posição igual antes e depois).
+- Não atravessa: parede (só quando o raio passa na altura dela), chão, mar (superfície, como a área) e teto do navio. Na explosão testa 6 posições candidatas contra o cenário (árvores, casco) e fica com a primeira livre; se nenhuma for, a que fica mais longe.
+- Desliga com `localStorage vtt.camMagia = '0'` e com redução de movimento.
+- **Testado** (câmera lenta de teste `__magias.lento`, gravação da câmera a cada quadro): Navio à noite e Poço de manhã, sem erro no console. No Poço, a explosão é vista de cima, por entre as copas; ainda aparecem folhas na frente.
+- **Pendente:** os nomes dos outros jogadores perto de quem conjura podem cobrir o primeiro plano (no teste, eram jogadores velhos parados no mesmo lugar).
+
+**2. Imagem-base da Bola de Fogo (Kling Image 4.0, imagem para imagem, 2K, 16:9)**
+- Referências: capturas do modelo do jogo (corpo `docs/capturas/v46/heroi_Kaira.jpg` e rosto `close_Kaira_rosto.jpg`, recortadas); o Caio não anexou folha conceitual.
+- v1 (tarefa `AUKvXazW…`): 2 créditos. A Kaira saiu fiel e centrada, mas a bola de fogo ficou na esquerda e sai do corte em pé. Arquivos fora do Git, em `/home/claude/cinematicas/bola_de_fogo/`.
+
+- O Caio aprovou a imagem v1 (2027-01-01 18h30: "gostei do v1, siga com ele").
+
+**3. Vídeo da Bola de Fogo (Kling 4.5 Preview, imagem para vídeo, 480p, 4 s, 16:9, primeiro quadro = imagem v1)**
+- Tarefa `AUv_yDZF…`: 16 créditos. Original 848x480, 24 qps, 3,3 MB, com faixa de som gerada pelo Kling.
+- Para o jogo: sem som, H.264 main, faststart. Deitado 848x480 = 1,4 MB (SSIM 0,986 contra o original); em pé 270x480 (recorte central) = 0,5 MB. Na versão em pé, a bola de fogo só entra no quadro a partir de ~1,5 s.
+- **Fora do jogo e do Git até o Caio aprovar** (`/home/claude/cinematicas/bola_de_fogo/`). O rascunho pode virar 1080p até 15/01/2027, mas o Caio pediu para não converter.
+
+- v1 reprovado pelo Caio: pediu vários planos em direções diferentes (aproximação com encantamento, círculos arcanos, disparos com impacto) e 6 s.
+- v2 (tarefa `Aal8Fz0Y…`, 6 s, 480p): 24 créditos. Planos: de frente (olhos acendem, encantamento) → de baixo (círculos arcanos dourados) → perfil/costas (arremesso, faíscas) → de frente (a bola vem na câmera, fogo e clarão branco no fim). Jogo: deitado 2,5 MB (SSIM 0,985), em pé 0,9 MB; no plano do arremesso, a versão em pé mostra mais o braço e o fogo que a Kaira. Fica mais longo que os 3–4 s do plano original, a pedido do Caio.
+
+- v2 reprovado: o Caio quer ângulos diferentes, mais movimento nas mãos (controlar a bola com maestria), mais dinamismo e um filtro bem JRPG. Pediu uma imagem-base nova e que eu recomende a duração.
+- Imagem-base v2 (tarefa `AT3FaLpd…`, 2 créditos): anime cel, contraste e brilho fortes, dois fogos orbitando em fitas de chama, círculo arcano atrás. No corte em pé, as bolas ficam fora do quadro (só a fita de fogo passa embaixo).
+
+- Imagem-base v2 aprovada pelo Caio, com a duração recomendada de 8 s ("faça em 8 segundos como você falou").
+- v3 (tarefa `ASpeV9o8…`, 8 s, 480p): 32 créditos. Planos: giro conduzindo as fitas de fogo → close das mãos passando a bola e desenhando no ar → órbita, três esferas que se fundem → vista de cima com três círculos arcanos → por cima do ombro, arremesso, e de frente, a bola na câmera e tela de fogo. Jogo: x264 CRF 22 (o CRF 19 dava 4,5 MB sem diferença visível): deitado 3,2 MB (SSIM 0,975, quadro a quadro sem diferença visível), em pé 1,1 MB.
+- Total da Bola de Fogo até aqui: 76 créditos (imagens 4, vídeos 16 + 24 + 32).
+
+- **v3 aprovado pelo Caio** (2027-01-01 19h04: "esse vídeo tá aprovado"). Ele pediu também uma versão voando e, depois, que todas as novas sejam nativas em 9:16 (inclusive uma da Bola de Fogo).
+
+**4. Integração no jogo (vídeo aprovado)**
+- `public/assets/cinematicas/cinematicas.json` lista só os aprovados (`"Kaira:Fireball"` → `bola_de_fogo.mp4`, 8,04 s). O arquivo é o `bola_de_fogo_deitado.mp4` aprovado, sem mudança (mesmo conteúdo, conferido com `cmp`).
+- Servidor (`cinematica()` em server.js): decide e manda `cine` em `magia_fx`; só a primeira vez por combate (fora de combate, a primeira da cena; a cena recomeça no início e no fim de cada combate); `soEmCombate` para Curar Ferimentos; `t0` soma a duração do vídeo, para a espera não contar como atraso; o mestre liga/desliga (`cine_liga`, botão "Cinemáticas" na aba Mesa); novas telas recebem o estado no `init`.
+- Servidor de arquivos: `.mp4` com `video/mp4` e pedidos por partes (Range → 206), que o Safari do iPhone exige; `.wasm` com `application/wasm`.
+- `public/js/cinematica.js`: pré-carrega só os vídeos dos heróis na mesa (e de quem entrar depois); toca mudo com `playsinline` (toca sozinho no iPhone e no Android), botão "Pular", clarão branco no fim; se não carregar em 0,7 s ou o navegador recusar, a magia segue sem ele; desliga com `localStorage vtt.cine = '0'` e com redução de movimento; durante o vídeo a cena 3D não é desenhada (jogador e mestre).
+- Diretor (`receber`): com `cine`, toca o vídeo e só depois começa gesto, projétil, som, impacto e a câmera da magia; quem entra no meio não vê o vídeo.
+- **Testado** (Chrome for Testing com H.264, mestre + Kaira + Guy, Poço): o vídeo pré-carregou nas três telas, tocou inteiro (8,04 s) nas três, e a magia começou no mesmo instante em que o vídeo acabou; a 2ª Bola de Fogo na mesma cena veio sem vídeo; sem erro no console. As telas começaram o vídeo 0,8 s e 1,3 s uma depois da outra: é a fila de mensagens de três navegadores no swiftshader dividindo a mesma CPU; não dá para medir aqui o atraso real entre celulares.
+
+**Versão nativa 9:16 (pedido do Caio, 19h09: "todas as novas devem ser assim")**
+- Imagem-base 9:16 da Bola de Fogo (tarefa `AWxBgQQB…`, 2 créditos, saldo 2748 → 2746): mesmo estilo da v2, Kaira de corpo quase inteiro, duas bolas orbitando perto da cabeça, fitas de fogo subindo em espiral. **Aguardando a aprovação do Caio.**
+- Plano no jogo: tela em pé toca o 9:16; tela deitada (mestre no PC, celular deitado) continua com o 16:9 aprovado.
+- O Caio aprovou a imagem 9:16 ("Sim, jogue duro", 19h41). Vídeo 9:16 (tarefa `Acg2WcHL…`, 8 s, 32 créditos): mesma direção do v3; jogo 480x848, 3,9 MB (SSIM 0,972). **Aguardando a aprovação do Caio.**
+- **Voando:** imagem-base 9:16 com asas (tarefa `AZMu7fsj…`, 2 créditos; referência `docs/capturas/v46/heroi_Kaira_Asas.jpg`), aprovada pelo Caio ("Perfeito. Tá ótimo, agora faça dela voando", 19h47), que pediu acrobacias no voo. Vídeo (tarefa `AVCMD1Rp…`, 8 s, 32 créditos): parafuso subindo, looping de costas, mergulho, círculos arcanos, arremesso para baixo e quadro de impacto branco e preto no fim; jogo 480x848, 4,0 MB. **Aguardando a aprovação do Caio.** Saldo 2680.
+- **20h33, o Caio:** só colocar no jogo quando todos os vídeos de cada personagem estiverem feitos. A Bola de Fogo 16:9 saiu do `cinematicas.json` (o arquivo aprovado fica guardado em `public/assets/cinematicas/`, sem tocar); os dois 9:16 continuam fora, esperando a vez da Kaira. Próximo: Revelação Celestial.
+- Código pronto para as versões (`arquivos` no cinematicas.json: deitado, em_pe, voando_deitado, voando_em_pe): a tela escolhe pela orientação e pelo voo de quem conjura; só entram no manifesto os aprovados.
+
+**Revelação Celestial (Kaira, as asas nascendo)**
+- Imagem-base 9:16 v1 (tarefa `Aerj5SCj…`, 2 créditos, saldo 2680 → 2678): Kaira flutuando de olhos fechados, braços abertos, coluna de luz dourada, penas de luz girando, asas translúcidas começando a aparecer, auréola de estrelas, selo celestial branco-dourado aos pés, céu índigo. Caio pediu que a revelação comece sem asas (as asas e a auréola nascem no vídeo).
+- Imagem-base 9:16 v2 (tarefa `AdjwWcf3…`, 2 créditos, saldo 2678 → 2676): a mesma cena, sem asas e sem auréola. Aprovada pelo Caio às 20:43.
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `ATu-aLNf…`, 32 créditos, saldo 2676 → 2644): cinco planos (luz crescendo, close nos olhos dourados, asas rompendo vistas de trás, auréola se formando com o corpo brilhando, de frente com sorriso confiante chamando para a luta, clarão no fim). Comprimido: `revelacao_celestial_9x16.mp4`, 2,7 MB. O gesto final saiu como um chamado com a mão curvada, não só com o indicador. Quadros em `docs/capturas/cine/revelacao_v1_quadros.jpg`. Caio às 20:59: "Está ótimo, vamos seguir pra o próximo" (pedida a confirmação explícita de aprovação).
+
+**Curar Ferimentos (Guy, calmo)**
+- Referência: `ref_guy.jpg` (corpo e rosto do modelo v2, capturas da galeria, sem o texto da interface); estilo: a imagem 9:16 aprovada da Bola de Fogo.
+- Imagem-base 9:16 v1 (tarefa `Adn9hgIV…`, 2 créditos, saldo 2644 → 2642): Guy de olhos fechados, mão no peito, a outra aberta com uma luz dourada e verde-clara começando a juntar, penas de luz subindo, fundo azul-esverdeado com bokeh. Aprovada pelo Caio às 21:03, com o roteiro de 8 s.
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `ATXzNSqI…`, 32 créditos, saldo 2642 → 2610): reza com a mão no peito, close na palma com a luz pulsando, close no rosto abrindo os olhos com sorriso calmo, palma estendida e luz se expandindo até o clarão. Comprimido: `curar_ferimentos_9x16.mp4`, 1,9 MB. Quadros em `docs/capturas/cine/curar_ferimentos_v1_quadros.jpg`. **Aprovado pelo Caio às 21:17**; fora do jogo até o Guy ficar completo.
+
+**Troca (Caio, 21:17):** a Coluna de Chamas sai da lista; no lugar entra o **Raio Guia** do Guy (Guiding Bolt): ele segura o símbolo divino, ergue a mão, uma lança dourada de magia surge no ar e ele estende a mão mandando atacar.
+
+**Raio Guia (Guy)**
+- Imagem-base 9:16 v1 (tarefa `AaofJ4c7…`, 2 créditos, saldo 2610 → 2608): Guy segurando o símbolo sagrado (cruz dourada na corrente) brilhando diante do peito, olhar decidido, raios dourados vindo de cima, espaço livre acima da cabeça para a lança. Aprovada pelo Caio às 21:22, com o roteiro de 8 s.
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `AT1oOTYT…`, 32 créditos, saldo 2608 → 2576): close no símbolo, mão erguida com a luz subindo, lança dourada se formando no ar com raios, close no rosto decidido, mão estendida mandando atacar e a lança voando para a câmera, clarão branco no fim. No close do rosto o cabelo puxa para verde-água, um pouco mais claro que o modelo. Comprimido: `raio_guia_9x16.mp4`, 2,2 MB. Quadros em `docs/capturas/cine/raio_guia_v1_quadros.jpg`. Caio às 21:29: "Perfeito" (contado como aprovação); fora do jogo.
+
+**Caio, 21:29:** o Revivificar fica para depois (ou sai; a confirmar); agora o Ghult'ok.
+
+**Fúria (Ghult'ok)**
+- Referência: `ref_ghultok.jpg` (corpo e rosto do modelo v2, sem o texto da interface). Cor da aura como a do jogo (vermelho-alaranjado, `#ff3a1a`).
+- Imagem-base 9:16 v1 (tarefa `Afi7si54…`, 2 créditos, saldo 2576 → 2574): Ghult'ok curvado, dentes cerrados, punhos fechados em brasa, aura vermelha começando a subir dos ombros, fundo carmim escuro com brasas. Caio pediu (21:32): pele mais acinzentada, proporções maiores, uma presa só, do lado direito do rosto, e câmera mais afastada.
+- Imagem-base 9:16 v2 (tarefa `AXbjuBNm…`, 2 créditos, saldo 2574 → 2572): pele cinza, uma presa só no lado direito do rosto dele, olhos em brasa, aura mais alta. O enquadramento quase não afastou em relação à v1.
+- Caio (21:36) mandou um esboço a lápis do rosto: a presa é pequena. Referência guardada em `ref_esboco_rosto.jpg` (fora do Git).
+- Imagem-base 9:16 v3 (tarefa `AajM8T-V…`, 2 créditos, saldo 2572 → 2570): igual à v2, com uma presa pequena só, no canto da boca do lado direito da imagem, como no esboço. Aprovada pelo Caio às 21:38, com o roteiro de 8 s (câmera recuando no vídeo).
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `AUBU7A85…`, 32 créditos, saldo 2570 → 2538): close no punho, close nos olhos acendendo em vermelho com a presa pequena, grito com a câmera recuando, coluna de fogo em plano aberto com ele inteiro no meio, meia-volta por trás com a pintura brilhando como lava, punhos batendo com estouro de luz, clarão no fim. Comprimido: `furia_9x16.mp4`, 2,4 MB. Quadros em `docs/capturas/cine/furia_v1_quadros.jpg`. **Aguardando a aprovação do Caio; fora do jogo.**
+
+**Golpe crítico em fúria (Ghult'ok), com o machadão** (Caio, 22:02: "animação de ataque com o machado grande")
+- Imagem-base 9:16 v1 (tarefa `AT6euo5N…`, 2 créditos, saldo 2538 → 2536): Ghult'ok em fúria, de baixo, erguendo acima da cabeça um machado de duas mãos enorme (lâmina de ferro rachada com o fio em brasa, cabo de madeira com couro, amuletos de osso), chamas saindo da lâmina. O modelo 3D do jogo não tem machado. Caio (22:22): os braços estão bugados.
+- Imagem-base 9:16 v2 (tarefa `AXNKe6ed…`, 2 créditos, saldo 2536 → 2534): nova pose, machado armado sobre o ombro, as duas mãos no cabo, os dois braços à vista (um cruza o peito). Caio (22:25): colocar o machado à frente dele.
+- Imagem-base 9:16 v3 (tarefa `AcIrztpt…`, 2 créditos, saldo 2534 → 2532): de frente, machado à frente do corpo, cabo na diagonal, as duas mãos à vista no cabo, lâmina em brasa no alto. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/critico_furia/`. Arquivos em `/home/claude/cinematicas/furia/`. Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
+
+### Vídeos no jogo (Caio, 23:00: "vamos atualizar o jogo com o que já temos"; o ataque de machado do Ghult'ok saiu)
+- Entraram só os vídeos que o Caio aprovou: Bola de Fogo (16:9, `bola_de_fogo.mp4`), Revelação Celestial, Curar Ferimentos e Raio Guia (9:16, `*_em_pe.mp4`). Conferido com `cmp`: são os mesmos arquivos enviados a ele.
+- Caio (23:31): a Bola de Fogo 9:16 em pé também está aprovada; entrou como `bola_de_fogo_em_pe.mp4` (mesmo arquivo enviado, conferido com `cmp`). **Testado:** celular em pé tocou a versão em pé, o mestre (deitado) a 16:9, e a magia seguiu; sem erro.
+- Caio (23:35): a Fúria do Ghult'ok e a Bola de Fogo voando também estão aprovadas. Entraram `furia_em_pe.mp4` e `bola_de_fogo_voando_em_pe.mp4` (os mesmos arquivos, conferidos com `cmp`). A Fúria ganhou a câmera `furia`: meia-volta em volta do Ghult'ok por 2,2 s enquanto a aura acende.
+- **Testado** (`ferramentas/prova/cine_voo_furia.py`, Kaira + Ghult'ok em pé e mestre deitado): a Fúria tocou o vídeo nas três telas, a câmera girou e voltou, o Ghult'ok não saiu do lugar. A Kaira com a Revelação, voando (asas abertas nas telas dela e do Ghult'ok), lançou a Bola de Fogo: as três telas tocaram a versão voando e a magia seguiu. Sem erro. Detalhe: a versão voando depende de a tela já mostrar as asas; uma tela que ainda não carregou as asas toca a versão normal.
+- Nenhum vídeo fica de fora agora.
+- Pacote `vtt3d-v50.zip` (252 MB, `git archive` + `VIDEOS_NO_JOGO.txt`): extraído em pasta limpa, `npm install`, servidor no ar; mestre e jogador abriram e a Fúria tocou o vídeo nos dois, sem erro. Ficam em `/home/claude/cinematicas/`.
+- Revelação Celestial: fluxo próprio. `setRevelacao` (servidor), ao ligar, manda `cine_fx` a todas as telas (a primeira vez por combate ou cena); a regra não espera o vídeo. Depois do vídeo, a câmera dos jogadores sobe com a Kaira por 2,4 s e volta (`poseRevelacao` em jogador.js).
+- Câmeras novas (catálogo `camera`): Curar Ferimentos `cura` (das mãos para o aliado; em si mesmo, meia-volta de trás para a frente), Raio Guia `raio` (por cima do ombro, vendo o raio chegar).
+- **Testado** (`ferramentas/prova/cinematicas.py`, Chrome for Testing, mestre deitado + Kaira e Guy em pé, Poço da Lua à noite), 100% dos itens:
+  - os quatro vídeos pré-carregaram nas três telas (readyState 4) e tocaram inteiros (8,07 a 8,13 s);
+  - telas em pé tocaram a versão em pé; a Bola de Fogo, que só tem a deitada, tocou a deitada com faixas;
+  - a magia começou (fase `preparar`) 1 a 4 ms depois do fim do vídeo;
+  - Curar Ferimentos fora de combate: sem vídeo; em combate: vídeo na 1ª, sem vídeo na 2ª;
+  - a câmera da magia entrou e voltou em todas; a Kaira não saiu do lugar; nenhum erro no console.
+  - Pacote `vtt3d-v48.zip` (242 MB, feito com `git archive` do ramo + `VIDEOS_NO_JOGO.txt`): extraído numa pasta limpa, `npm install`, servidor no ar; tela do mestre e do jogador abriram, o Raio Guia do Guy tocou o vídeo nas duas e a magia seguiu depois, sem erro. O `iniciar.bat` não dá para rodar aqui (Linux): o servidor foi iniciado com `node server.js`, que é o que ele chama. Os dados locais daqui são de teste e não foram no pacote (fichas/, data/mesa.json, data/imagens/, data/navio.json: copiar da pasta antiga).
+  - Não medido aqui: o tempo real das câmeras (no swiftshader cada quadro leva muito) e o atraso entre celulares de verdade (aqui as telas começaram o vídeo até 1,2 s uma depois da outra, dividindo a mesma CPU).
+
 ## Pendências
+
+- **QA 3:** a Rajada de Vento fica clara demais perto da Kaira; conferir de lado a 12 m a leitura dos gestos de família do Guy.
+- **Fase 2:** as magias B e C seguem moldes por categoria (projétil, feixe, área, cone, linha, zona, cura, escudo, melhoria, condição, invocar, teleporte, discreta). Magias parecidas da mesma categoria diferem pela cor, pelo gesto e pela mão; ajuste à mão quando alguma pedir assinatura própria.
 
 - **QA 2 (Effekseer):** de frente e de perto, o jato das Mãos Flamejantes, do Sopro e do Relâmpago deixa a Kaira amarela ou branca; o Padrão Hipnótico clareia a tela de branco no começo (testar `nevoa_rosa` com escala fixa ~0,4); a Arma Espiritual não aparece para quem entra no meio; a Chama do Altar do Guy usa o mesmo visual da Bola de Fogo.
 - **Carga inicial:** o diretor baixa os arquivos de todas as magias do catálogo (+4,4 MB). Na fase 2, baixar só os das magias de quem está na mesa.

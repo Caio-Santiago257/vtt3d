@@ -13,7 +13,7 @@
 //
 // Campos de cada item da lista:
 //   f      arquivo, sem extensão, dentro de /assets/magias/efk/vtt/     fLeve  troca na qualidade média ou com muitos efeitos no ar
-//   t      atraso (s)      esc  escala      escR  escala por unidade de raio      vel  velocidade      cor  [r,g,b,a] multiplica
+//   t      atraso (s)      esc  escala      escR  escala por unidade de raio (escMax: teto)      vel  velocidade      cor  [r,g,b,a] multiplica
 //   em     'alvo' (padrão) | 'mao' | 'origem' (chão de quem conjura)        y  altura somada
 //   eixo   'baixo' | 'cima' | 'dir' | 'alvo': vira o eixo do efeito (campo frente: 'x', 'y' ou 'z') para lá
 //   comp   comprimento natural do efeito no eixo da frente: estica até o alvo (eixo 'alvo') ou até compU unidades
@@ -26,6 +26,7 @@ const BASE = '/assets/magias/efk/vtt/';
 export const urlEfk = (f) => BASE + f + '.efk';
 export function urlsEfk(e) {
   const s = new Set();
+  if (e && e.porHeroi) for (const h of Object.values(e.porHeroi)) for (const u of urlsEfk({ ...e, ...h, porHeroi: null })) s.add(u);   // visual por herói (Chama do Altar do Guy)
   if (e && e.porTipo) for (const el of new Set(Object.values(e.porTipo))) for (const u of urlsEfk({ ...comElemento(e, el), porTipo: null })) s.add(u);
   for (const k of ['carga', 'projetil', 'impacto', 'permanece']) for (const i of (e && e[k] && e[k].lista) || []) { s.add(urlEfk(i.f)); if (i.fLeve) s.add(urlEfk(i.fLeve)); }
   return [...s];
@@ -66,7 +67,7 @@ function conduzir(ctx, op, { ponto, segue = false }) {
     return v(b.x + D.x * f + (q.off ? q.off.x : 0), b.y + (i.y || 0), b.z + D.z * f + (q.off ? q.off.z : 0));
   };
   const por = (q, h) => {
-    const i = q.i, p = lugar(q), esc = i.escR ? i.escR * (op.raio || 1) : i.esc || 1;
+    const i = q.i, p = lugar(q), esc = i.escR ? Math.min(i.escR * (op.raio || 1), i.escMax || Infinity) : i.esc || 1;   // escMax: áreas enormes (Explosão Solar) não cobrem a tela
     if (!i.eixo) { h.setScale(esc, esc * (i.achata || 1), esc); h.setLocation(p.x, p.y, p.z); return; }
     let d = i.eixo === 'baixo' ? v(0, -1, 0) : i.eixo === 'cima' ? v(0, 1, 0) : i.eixo === 'alvo' && op.de ? sub(v(ponto().x, ponto().y + (i.alvoY ?? 1.2), ponto().z), p) : dirV();
     const dist = i.eixo === 'alvo' ? tam(d) : i.compU;
@@ -98,7 +99,9 @@ export function registrarEfk(EFEITOS) {
   const com = (nome, fn) => {
     EFEITOS[nome] = (ctx, op) => {
       const extra = (op.junto || []).filter((n) => EFEITOS[n]).map((n) => EFEITOS[n](ctx, op));
-      if (!ctx.efk) return EFEITOS[op.reserva] ? EFEITOS[op.reserva](ctx, op) : extra[0] || { update: () => (op.chegou && op.chegou(op.ate), false), parar() {} };
+      // sem Effekseer, ou com algum arquivo ainda não baixado (a carga é por herói na mesa): a reserva three.js
+      const prontos = ctx.efk && (op.lista || []).every((i) => ctx.efk.pronto(urlEfk(i.f)) && (!i.fLeve || ctx.efk.pronto(urlEfk(i.fLeve))));
+      if (!prontos) return EFEITOS[op.reserva] ? EFEITOS[op.reserva](ctx, op) : extra[0] || { update: () => (op.chegou && op.chegou(op.ate), false), parar() {} };
       const m = fn(ctx, op); if (!extra.length) return m;
       let vm = true; const vx = extra.map(() => true);
       return { ...m, update(dt) { if (vm) vm = m.update(dt); extra.forEach((x, i) => { if (vx[i] && !(vx[i] = x.update(dt))) x.parar(); }); return vm || vx.some(Boolean); },

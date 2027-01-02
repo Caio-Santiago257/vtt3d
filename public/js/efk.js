@@ -60,8 +60,8 @@ export class Efk {
     if (this.ef.has(url)) return this.ef.get(url).pronto;
     const reg = { efeito: null };
     reg.pronto = new Promise((ok) => {
-      const ef = this.x.loadEffect(url, 1, () => { reg.efeito = ef; ok(true); }, (m, p) => { console.warn('[magias] efeito', url, m, p); ok(false); });
-      if (!ef) ok(false);
+      const ef = this.x.loadEffect(url, 1, () => { reg.efeito = ef; ok(true); }, (m, p) => { console.warn('[magias] efeito', url, m, p); this.ef.delete(url); ok(false); });   // falhou: pode tentar de novo
+      if (!ef) { this.ef.delete(url); ok(false); }
     });
     this.ef.set(url, reg);
     return reg.pronto;

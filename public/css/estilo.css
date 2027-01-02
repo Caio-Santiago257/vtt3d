@@ -919,3 +919,12 @@ body.pad-voo .btns-luna { right: calc(max(14px, env(safe-area-inset-right)) + 96
 /* v46: a barra dos conveses fica sobre o mapa (à direita da barra lateral), sem cobrir os cartões das áreas */
 body.mestre .conveses { left: 312px; transform: none; flex-wrap: wrap; max-width: calc(100vw - 312px - 360px); }
 .conveses button { white-space: nowrap; }
+
+/* ---------------------------------------------------------------- cinemáticas de assinatura (cinematica.js) */
+.cine-tela { position: fixed; inset: 0; z-index: 9000; background: #000; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity .35s ease; }
+.cine-tela.some { opacity: 0; }
+.cine-tela video { width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; }
+.cine-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
+.cine-flash.on { opacity: 1; }
+.cine-pular { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); padding: 10px 16px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; font: 600 14px/1 system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; }
+body.cine-on #hud, body.cine-on .hud { visibility: hidden; }

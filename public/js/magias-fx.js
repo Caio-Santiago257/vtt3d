@@ -30,8 +30,8 @@ const reduzMovimento = () => { try { return matchMedia('(prefers-reduced-motion:
 const ESCALA_HEROI = { Guy: 0.55 };
 
 export class Magias {
-  constructor({ renderer, cenaJogo, cam, session, night = null, eu = () => null, galeria = false }) {
-    Object.assign(this, { renderer, cenaJogo, cam, session, night, eu, galeria });
+  constructor({ renderer, cenaJogo, cam, session, night = null, eu = () => null, galeria = false, herois = () => [] }) {
+    Object.assign(this, { renderer, cenaJogo, cam, session, night, eu, galeria, herois });
     this.cena = new THREE.Scene();      // só efeitos: desenhada depois da cena e da noite
     this.cat = {}; this.gestos = {}; this.efk = null;
     this.vivos = [];                    // conjurações em andamento
@@ -58,7 +58,12 @@ export class Magias {
     // diferente em cada tela: por isso ele nasce na tela de carregamento, com todos os arquivos.
     let desligado = false; try { desligado = localStorage.getItem('vtt.efk') === '0'; } catch { /* sem armazenamento */ }
     this.efkPode = !desligado && qualidade() !== 'leve';
-    { const u = new Set(); for (const e of Object.values(this.cat)) for (const x of [...(e.efk || []), ...urlsEfk(e)]) u.add(x); this.efkUrls = [...u]; }
+    // fase 2: só os arquivos das magias de quem está na mesa (herois()); quem chega depois baixa os dele ao entrar
+    // (prepararPersonagem) e uma magia de fora da lista baixa os dela na hora (reserva three.js nessa primeira vez).
+    this.efkCarregados = new Set(); this.efkHerois = new Set();
+    let herois = null; if (!this.galeria) { try { herois = [...new Set(this.herois().filter(Boolean))]; } catch { herois = []; } }
+    this.efkUrls = this.urlsDe(herois);
+    if (herois) for (const h of herois) this.efkHerois.add(h);
     if (this.efkPode) {
       try { await Efk.preparar(); progresso(0.4); await this.ligarEfk((k) => progresso(0.4 + 0.6 * k)); }
       catch (err) { console.warn('[magias] seguindo sem Effekseer:', err.message); this.efkPode = false; }
@@ -66,6 +71,23 @@ export class Magias {
     progresso(1);
   }
 
+  /** arquivos do Effekseer das magias de uma lista de heróis (null = todas) */
+  urlsDe(herois) {
+    const u = new Set(), base = (h) => String(h).replace(/_Asas$/, '');
+    for (const e of Object.values(this.cat)) {
+      if (herois && !(e.de || []).some((d) => herois.map(base).includes(d))) continue;
+      for (const x of [...(e.efk || []), ...urlsEfk(e)]) u.add(x);
+    }
+    return [...u];
+  }
+  /** baixa o que falta (depois da carga: herói que chegou, magia de fora da lista) */
+  baixarEfk(urls) {
+    if (!this.efk) return Promise.resolve();
+    const falta = urls.filter((u) => !this.efkCarregados.has(u)); if (!falta.length) return Promise.resolve();
+    for (const u of falta) this.efkCarregados.add(u);
+    const x = this.efk;   // o que falhar sai da lista: a próxima magia tenta de novo
+    return Promise.all(falta.map((u) => comPrazo(x.carregar(u), 8000, u).catch(() => false).then(() => { if (!x.pronto(u)) this.efkCarregados.delete(u); })));
+  }
   /** contexto do Effekseer sob demanda (uma promessa por vez); this.efk só fica pronto depois dos arquivos */
   ligarEfk(progresso) {
     if (!this.efkPode) return null;
@@ -74,8 +96,9 @@ export class Magias {
     this._efkP = (async () => {
       const x = await Efk.criar(this.renderer);
       if (!x) { this.efkPode = false; return null; }
+      for (const u of this.efkUrls) this.efkCarregados.add(u);
       let n = 0; await Promise.all(this.efkUrls.map((u) => comPrazo(x.carregar(u), 8000, u).catch(() => false).finally(() => progresso && progresso(++n / this.efkUrls.length))));
-      this.efkFalhou = this.efkUrls.filter((u) => !x.pronto(u)); if (this.efkFalhou.length) console.warn('[magias] Effekseer sem', this.efkFalhou);
+      this.efkFalhou = this.efkUrls.filter((u) => !x.pronto(u)); for (const u of this.efkFalhou) this.efkCarregados.delete(u); if (this.efkFalhou.length) console.warn('[magias] Effekseer sem', this.efkFalhou);
       this.efk = x; this.diag.efkLigar = Math.round(performance.now() - t0);
       return x;
     })().catch((err) => { console.warn('[magias] Effekseer:', err.message); this.efkPode = false; return null; }).finally(() => { this._efkP = null; });
@@ -83,6 +106,8 @@ export class Magias {
   }
   /** carrega os gestos do herói no personagem (uma vez por modelo) */
   prepararPersonagem(heroi, char) {
+    const h = String(heroi || '').replace(/_Asas$/, '');
+    if (h && this.efkHerois && !this.efkHerois.has(h)) { this.efkHerois.add(h); this.baixarEfk(this.urlsDe([h])); }
     const g = this.gestos[heroi]; if (!g || !char || !char.carregarGestos || char._gestos) return;
     if (!Object.keys(g.clipes || {}).length) return;   // herói ainda sem gestos gravados: nada para baixar
     char._gestos = char.carregarGestos(g.arquivo);
@@ -127,11 +152,22 @@ export class Magias {
   // ---------------------------------------------------------------- uma conjuração
   receber(m, atrasado = false) {
     this.diag.recebidas++; this.diag.ultima = m;
-    if (this.encerrados.has(m.id)) return;
+    if (this.encerrados.has(m.id) || this.vivos.some((c) => c.m.id === m.id)) return;   // a mesma magia não toca duas vezes
+    // cinemática de assinatura: o vídeo toca primeiro (só em quem vê a conjuração agora, não em quem entrou no meio);
+    // gesto, projétil, som e impacto começam depois dele. O t0 do servidor já conta a espera do vídeo.
+    if (m.cine && !atrasado && this.cinematica) {
+      if (this.cineEsperando && this.cineEsperando.has(m.id)) return;
+      (this.cineEsperando = this.cineEsperando || new Set()).add(m.id);
+      const aC = this.ator(m.por.key), fC = aC && aC.form, voandoC = !!(fC && (fC.state === 'asas' || fC.state === 'subindo' || fC.on));
+      this.cinematica.tocar(m.cine, { voando: voandoC }).then(() => { this.cineEsperando.delete(m.id); this.receber({ ...m, cine: null }, false); });
+      return;
+    }
+    if (this.efk && this.cat[m.en]) this.baixarEfk([...(this.cat[m.en].efk || []), ...urlsEfk(this.cat[m.en])]);
     let e = this.cat[m.en] || this.cat.__reserva || {};
     if (e.porTipo && e.porTipo[m.tipo]) e = comElemento(e, e.porTipo[m.tipo]);   // sopro do dragão: fogo, frio, ácido…
     const ator = this.ator(m.por.key);
     const heroi = (ator && ator.hero) || m.por.hero;
+    if (e.porHeroi && e.porHeroi[heroi]) e = { ...e, ...e.porHeroi[heroi] };   // QA 2: a Chama do Altar do Guy é fogo sagrado
     const voando = !!(ator && ator.voando);
     const g = this.escolherGesto(e, heroi, voando, ator);
     const c = { m, e, ator, heroi, g, t: 0, fase: 'preparar', fx: [], soltou: false, ok: true, r: rng(m.seed), charInicio: ator && ator.char };
@@ -219,6 +255,8 @@ export class Magias {
     if (e.projetil && EFEITOS[e.projetil.efeito] && !d.proprio) {
       const ate = d.p.clone(); if (!d.area) ate.y += 1.4;
       else ate.y = (d.area.y || 0) + 0.6;
+      // câmera da magia: o mesmo voo do efk_projetil (duração, curva e arco), calculado aqui
+      const dist = de.distanceTo(ate); c.voo = { de: de.clone(), ate: ate.clone(), t0: c.t, dur: e.projetil.dur || 0.28 + dist * 0.012, arco: (e.projetil.arco ?? 1.1) * Math.min(1, dist / 10) };
       c.fx.push(this.efeito(c, e.projetil.efeito, { ...e.projetil, de, ate, chegou: (p) => impacto(p) }));
       this.marcar(c, 'viajar');
     } else if (e.fio && EFEITOS[e.fio.efeito] && !d.proprio) {
@@ -229,6 +267,7 @@ export class Magias {
   }
   impacto(c, d, ponto) {
     this.marcar(c, 'impacto');
+    c.imp = { p: (ponto && ponto.x !== undefined ? new THREE.Vector3(ponto.x, ponto.y, ponto.z) : d.p.clone()), raio: d.raio || 2, t0: c.t };
     const e = c.e, i = c.leve && e.leve && e.leve.impacto ? { ...e.impacto, efeito: e.leve.impacto } : e.impacto;
     if (e.som && e.som.impacto) Som.tocar(e.som.impacto, d.p);
     if (i && EFEITOS[i.efeito]) {
@@ -277,6 +316,7 @@ export class Magias {
 
   // ---------------------------------------------------------------- por quadro
   update(dt) {
+    dt *= this.lento || 1;   // só para teste (ferramentas/prova): câmera lenta da magia inteira
     const agora = performance.now();
     this.escala = agora < this.pausaAte ? 0.06 : 1;   // pausa de impacto: só os efeitos param, o jogo não
     const dts = dt * this.escala;
@@ -307,6 +347,73 @@ export class Magias {
     else this.luzP.intensity = 0;
     if (this.night) this.night.luzMagia(L ? L.p : null, L ? L.raio * 1.6 : 1, L ? this.luzP.color : null, L ? Math.min(1.0, L.forca / 110) : 0);
     const eu = this.eu(); if (eu && eu.holder) Som.setOuvinte(eu.holder.getWorldPosition(_v));
+  }
+  /** câmera da magia (cinemáticas de assinatura): pose desejada para a magia com 'camera' no catálogo, ou null.
+   *  Só diz para onde olhar; quem aplica (jogador.js) suaviza, não atravessa parede nem chão e não mexe no personagem. */
+  poseCamera() {
+    const c = this.vivos.find((x) => x.e && x.e.camera && !x.fim && !x.camFim);
+    if (!c) return null;
+    const o = c.m.origem ? new THREE.Vector3(c.m.origem.x, c.m.origem.y || 0, c.m.origem.z) : this.pes(c.ator) || new THREE.Vector3();
+    const d = this.destino(c), alvo = d.p || o, f = new THREE.Vector3(alvo.x - o.x, 0, alvo.z - o.z);
+    if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
+    const dir = new THREE.Vector3(-f.z, 0, f.x), up = new THREE.Vector3(0, 1, 0);
+    const pos = new THREE.Vector3(), olha = new THREE.Vector3();
+    const SEGURA = 1.1;   // segura na explosão ~1 s
+    if (c.e.camera === 'furia') {                  // Fúria: meia-volta em volta do Ghult'ok enquanto a aura acende
+      const a = this.pes(c.ator) || o, k = Math.min(1, c.t / 2.2), ang = k * Math.PI;
+      const fr = f.clone().multiplyScalar(Math.cos(ang)).addScaledVector(dir, Math.sin(ang));
+      olha.copy(a).addScaledVector(up, 1.7);
+      pos.copy(a).addScaledVector(fr, 4.2).addScaledVector(up, 1.9);
+      if (c.t > 2.4) c.camFim = true;
+      return { pos, olha, fase: 'furia', id: c.m.id };
+    }
+    if (c.imp && c.e.camera === 'cura') {           // Curar Ferimentos: das mãos para o aliado; em si mesmo, meia-volta
+      const a = this.pes(c.ator) || o, P = c.imp.p.clone(), em = a.distanceTo(P) < 0.6, k = Math.min(1, (c.t - c.imp.t0) / 1.6);
+      if (em) {
+        const ang = k * Math.PI, fr = f.clone().multiplyScalar(-Math.cos(ang)).addScaledVector(dir, Math.sin(ang));
+        olha.copy(a).addScaledVector(up, 1.1);
+        pos.copy(a).addScaledVector(fr, 2.6).addScaledVector(up, 1.6);
+      } else {
+        const g = P.clone().sub(a).setY(0); if (g.lengthSq() < 1e-4) g.copy(f); g.normalize();
+        const lado = new THREE.Vector3(-g.z, 0, g.x);
+        olha.copy(P).addScaledVector(up, 1.1);
+        pos.copy(P).addScaledVector(g, -(2.4 - k * 0.5)).addScaledVector(up, 1.5).addScaledVector(lado, 1.1);
+      }
+      if (c.t - c.imp.t0 > 1.8) c.camFim = true;
+      return { pos, olha, fase: em ? 'cura_si' : 'cura', id: c.m.id };
+    }
+    if (c.imp && c.e.camera === 'raio') {           // Raio Guia: por cima do ombro, vendo o raio chegar no alvo
+      const a = this.pes(c.ator) || o, P = c.imp.p.clone();
+      olha.copy(a).lerp(P, 0.75).addScaledVector(up, 1.1);
+      const cand = [[-2.6, 1.8, 0.9], [-2.6, 1.8, -0.9], [-1.6, 3.2, 0], [-3.4, 2.6, 0]]
+        .map(([b, h, l]) => a.clone().addScaledVector(f, b).addScaledVector(up, h).addScaledVector(dir, l));
+      pos.copy(cand[0]);
+      if (c.t - c.imp.t0 > SEGURA) c.camFim = true;
+      return { pos, olha, cand, fase: 'raio', id: c.m.id };
+    }
+    if (c.imp) {                                    // abre para mostrar a explosão inteira
+      const R = Math.max(2, c.imp.raio), P = c.imp.p.clone(); P.y = d.area ? d.area.y || P.y : P.y - 1;
+      olha.copy(P).addScaledVector(up, Math.min(R * 0.4, 2));
+      // candidatas, da preferida à última: quem aplica fica com a primeira de onde se vê o centro (árvore, casco…)
+      const cand = [[-(R * 1.5 + 4), R * 0.8 + 2.5, R * 0.35], [-(R * 1.2 + 3), R * 0.8 + 2.5, R * 1.1], [-(R * 1.2 + 3), R * 0.8 + 2.5, -R * 1.1],
+        [-(R * 0.9 + 2), R * 1.6 + 5, 0], [-(R + 2), R * 0.5 + 1.5, R * 0.6], [-(R * 0.6 + 1), R * 2.2 + 7, 0]]
+        .map(([a, b, l]) => P.clone().addScaledVector(f, a).addScaledVector(up, b).addScaledVector(dir, l));
+      pos.copy(cand[0]);
+      if (c.t - c.imp.t0 > SEGURA) c.camFim = true;
+      return { pos, olha, cand, fase: 'impacto', id: c.m.id };
+    }
+    if (c.voo) {                                    // segue o projétil por trás
+      const v = c.voo, k = Math.min(1, (c.t - v.t0) / v.dur), e = k * k * (2 - k), sn = Math.sin(k * Math.PI);
+      const p = v.de.clone().lerp(v.ate, e); p.y += sn * v.arco;
+      const fv = v.ate.clone().sub(v.de).setY(0).normalize();
+      pos.copy(p).addScaledVector(fv, -2.6).addScaledVector(up, 0.9).addScaledVector(dir, 0.35);
+      olha.copy(p).addScaledVector(fv, 1.5);
+      return { pos, olha, fase: 'viajar', id: c.m.id };
+    }
+    const mao = this.socket(c.ator, c.e.saida) || o.clone().add(new THREE.Vector3(0, 1.3, 0));   // começa na mão
+    pos.copy(mao).addScaledVector(f, -1.5).addScaledVector(up, 0.35).addScaledVector(dir, 0.9);
+    olha.copy(mao).addScaledVector(f, 0.6);
+    return { pos, olha, fase: 'preparar', id: c.m.id };
   }
   /** deslocamento da câmera pelo tremor (trauma²), em tempo real; zera sozinho */
   tremorCamera(dt) {

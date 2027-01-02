@@ -39,8 +39,7 @@ for (const [en, e] of Object.entries(cat)) {
   for (const k of ['carga', 'projetil', 'fio', 'impacto', 'permanece']) if (e[k] && !efeitos.has(e[k].efeito)) falha(`efeito "${e[k].efeito}" (${k}) não existe`);
   if (e.leve && e.leve.impacto && !efeitos.has(e.leve.impacto)) falha(`efeito leve "${e.leve.impacto}" não existe`);
   for (const k of ['carga', 'lanca', 'impacto']) if (e.som && e.som[k] && !sons.has(e.som[k])) falha(`som "${e.som[k]}" não existe`);
-  for (const k of ['carga', 'projetil', 'impacto', 'permanece']) {
-    const x = e[k]; if (!x || !String(x.efeito).startsWith('efk_')) continue;
+  for (const [k, x] of [...['carga', 'projetil', 'impacto', 'permanece'].map((k) => [k, e[k]]), ...Object.entries(e.porHeroi || {}).flatMap(([h, v]) => Object.entries(v).map(([k, x]) => [h + '.' + k, x]))]) { if (!x || !String(x.efeito).startsWith('efk_')) continue;
     if (x.reserva && !efeitos.has(x.reserva)) falha(`reserva "${x.reserva}" (${k}) não existe`);
     if (!(x.lista || []).length) falha(`${k}: lista do Effekseer vazia`);
     for (const i of x.lista || []) for (const f of [i.f, i.fLeve].filter(Boolean)) if (!fs.existsSync(efkArq(f))) falha(`arquivo do Effekseer ${f}.efk não existe`);

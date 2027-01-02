@@ -510,3 +510,144 @@ def guy_revivificar(t):
     G.hair(P, t, base=2 * maos - 3 * ergue, amp=1.5, freq=1, lag=0.15); G.hood(P, t, base=2 * maos - 2 * ergue, amp=1.0)
     G.robe(P, f=4 * ajoelha, b=2 * ajoelha)
     return P
+
+
+# ================================================================ FAMÍLIAS (fase 2, níveis B e C)
+# Uma família é um gesto compartilhado pelas magias do mesmo jeito (projetar, invocar do céu, tocar…). Cada família tem
+# duas variações: 'a' curta (truques, 1º e 2º círculo) e 'b' longa, mais ampla (3º círculo ou mais). As magias de
+# uma família se diferenciam pelo efeito, pela cor, pela mão, pelo som e pelo ritmo (catálogo).
+# Pose em graus, espaço do esqueleto com side(): braço (X frente/cima negativo, Y abre para o lado, Z negativo para
+# dentro), antebraço (X dobra), mão (X dobra, Z gira). 'D' = mão principal (direita), 'E' = a outra.
+# Cada pose: {'D': (X, Y, Z, antebraço, mão), 'E': (...), 'tr': (X, Z) tronco, 'cab': (X, Z), 'qu': descida do quadril,
+#             'dedos': {'D': 'abre'|'aponta'|'punho', 'E': ...}}
+def _P(D=(0, 0, 0, 0, 0), E=(0, 0, 0, 0, 0), tr=(0, 0), cab=(0, 0), qu=0.0, dedos=None):
+    return {'D': D, 'E': E, 'tr': tr, 'cab': cab, 'qu': qu, 'dedos': dedos or {}}
+
+FAMILIAS = {
+    # nome: (antecipação, soltura) para a variação a; a variação b amplia e usa as duas mãos quando faz sentido
+    'projetar':       (_P(D=(-30, 10, 30, -70, 20), tr=(0, 10), cab=(4, -6)),
+                       _P(D=(-82, 4, -6, -6, -18), E=(-20, 20, 10, -30, 0), tr=(4, -10), cab=(-2, 0), dedos={'D': 'aponta'})),
+    'invocar_do_ceu': (_P(D=(-165, 10, 0, -20, -10), E=(-30, 30, 0, -30, 0), tr=(-8, 0), cab=(-16, 0), dedos={'D': 'abre'}),
+                       _P(D=(-70, 6, -4, -10, 30), E=(-20, 24, 0, -30, 0), tr=(8, 0), cab=(6, 0), qu=0.03, dedos={'D': 'aponta'})),
+    'tocar':          (_P(D=(-40, 6, -10, -80, 10), tr=(2, -6), cab=(6, 0)),
+                       _P(D=(-62, 0, -10, -10, 30), E=(-10, 16, 0, -20, 0), tr=(14, -4), cab=(10, 0), qu=0.05, dedos={'D': 'abre'})),
+    'abencoar':       (_P(D=(-45, 0, -42, -90, 10), E=(-45, 0, -42, -90, 10), tr=(3, 0), cab=(12, 0), dedos={'D': 'abre', 'E': 'abre'}),
+                       _P(D=(-70, 55, 0, -8, 20), E=(-70, 55, 0, -8, 20), tr=(-5, 0), cab=(-14, 0), dedos={'D': 'abre', 'E': 'abre'})),
+    'comandar':       (_P(D=(-20, 20, 30, -100, 10), tr=(-2, 8), cab=(-4, 0)),
+                       _P(D=(-88, 2, 0, 0, -8), E=(-10, 10, 0, -20, 0), tr=(3, -6), cab=(2, -4), dedos={'D': 'aponta'})),
+    'emanar':         (_P(D=(-40, -10, -40, -100, 0), E=(-40, -10, -40, -100, 0), tr=(8, 0), cab=(10, 0), qu=0.02, dedos={'D': 'punho', 'E': 'punho'}),
+                       _P(D=(-30, 70, 0, -6, 10), E=(-30, 70, 0, -6, 10), tr=(-8, 0), cab=(-10, 0), dedos={'D': 'abre', 'E': 'abre'})),
+    'erguer_do_chao': (_P(D=(-30, 10, 0, -10, 40), E=(-20, 20, 0, -20, 10), tr=(24, 0), cab=(14, 0), qu=0.12, dedos={'D': 'abre'}),
+                       _P(D=(-140, 10, 0, -14, -30), E=(-60, 30, 0, -30, 0), tr=(-6, 0), cab=(-10, 0), dedos={'D': 'abre'})),
+    'selar':          (_P(D=(-70, 10, -30, -60, 0), E=(-70, 10, -30, -60, 0), tr=(2, 0), cab=(4, 0), dedos={'D': 'aponta', 'E': 'aponta'}),
+                       _P(D=(-80, 0, -14, -30, -10), E=(-80, 0, -14, -30, -10), tr=(4, 0), cab=(0, 0), dedos={'D': 'abre', 'E': 'abre'})),
+    'canalizar':      (_P(D=(-50, 0, -20, -60, 10), E=(-50, 0, -30, -70, 10), tr=(-2, 0), cab=(2, 0)),
+                       _P(D=(-84, 0, -10, -4, -20), E=(-80, 0, -30, -20, -10), tr=(4, 0), cab=(0, 0), dedos={'D': 'abre', 'E': 'abre'})),
+    'ilusao':         (_P(D=(-60, 10, -50, -50, 20), E=(-30, 20, 0, -40, 0), tr=(0, -12), cab=(0, -8), dedos={'D': 'abre'}),
+                       _P(D=(-70, 30, 40, -20, -20), E=(-40, 20, -20, -40, 0), tr=(0, 12), cab=(0, 8), dedos={'D': 'abre'})),
+    'discreta':       (_P(D=(-60, 0, -40, -120, 10), cab=(6, 0), dedos={'D': 'aponta'}),
+                       _P(D=(-40, 10, -10, -60, 0), cab=(-2, 0), dedos={'D': 'abre'})),
+}
+# variação b: duas mãos, maior amplitude e mais corpo (usa a mesma intenção)
+FAM_B = {'projetar': 'duas', 'invocar_do_ceu': 'duas', 'tocar': 'joelho', 'abencoar': 'alto', 'comandar': 'duas', 'emanar': 'alto',
+         'erguer_do_chao': 'duas', 'selar': 'gira', 'canalizar': 'longo', 'ilusao': 'gira', 'discreta': 'duas'}
+QUADROS = {'a': 26, 'b': 44}       # 0,87 s e 1,47 s; a discreta é mais curta
+QUADROS_DISCRETA = {'a': 20, 'b': 30}
+SOLTURA = {'a': 0.5, 'b': 0.55}
+
+
+def _fam_poses(fam, var):
+    a, s = FAMILIAS[fam]
+    if var == 'a': return a, s, 1.0
+    a, s = json.loads(json.dumps(a)), json.loads(json.dumps(s)); k = FAM_B[fam]
+    if k == 'duas' or k == 'gira':   # a outra mão espelha a principal
+        s['E'] = list(s['D']); a['E'] = list(a['D']); s['dedos']['E'] = s['dedos'].get('D', 'abre')
+    if k == 'joelho': s['qu'] = 0.14; s['tr'] = (22, s['tr'][1])
+    if k == 'alto': s['cab'] = (s['cab'][0] - 8, s['cab'][1]); s['tr'] = (s['tr'][0] - 4, s['tr'][1])
+    return a, s, 1.25
+
+
+def _mix(a, s, ka, ks, lado):
+    return [a[lado][i] * ka + s[lado][i] * ks for i in range(5)]
+
+
+def _dedos_fam(P, s, modo, k, guy=False):
+    if not modo or k <= 0: return
+    if modo == 'punho':
+        if guy: _guy_punho(P, s, k)
+        else:
+            for n in ('HandFingers1', 'HandFingers2', 'HandIndex1', 'HandIndex2'): P.side(s, n, (X, -46 * k))
+    elif modo == 'aponta':
+        P.side(s, 'HandIndex1', (X, 14 * k)); P.side(s, 'HandIndex2', (X, 16 * k))
+        P.side(s, 'HandFingers1', (X, -30 * k)); P.side(s, 'HandFingers2', (X, -40 * k))
+    else:
+        if guy: _guy_dedos(P, s, k)
+        else:
+            for n, v in (('HandFingers1', 16), ('HandFingers2', 20), ('HandIndex1', 10), ('HandIndex2', 14)): P.side(s, n, (X, v * k))
+
+
+def _fam_tempos(t, frac):
+    ant = janela(t, 0.0, frac - 0.1) * (1 - janela(t, frac - 0.1, frac + 0.04))
+    sol = janela(t, frac - 0.1, frac + 0.04) * (1 - janela(t, 0.76, 1.0))
+    atr = janela(t, frac, frac + 0.18) * (1 - janela(t, 0.84, 1.0))
+    return ant, sol, atr
+
+
+def familia_kaira(fam, var):
+    """Kaira: fluida, de dança; o tronco gira, os pulsos rolam, manga, cabelo e saia chegam atrasados."""
+    a, s, amp = _fam_poses(fam, var); frac = SOLTURA[var]
+    gira = FAM_B[fam] == 'gira' and var == 'b'
+    def fn(t):
+        ant, sol, atr = _fam_tempos(t, frac)
+        onda = math.sin(TAU * t * (1.5 if var == 'a' else 2.0)) * (ant + sol) * 0.5   # o balanço da dança
+        P = _kaira_base(t, atr, sleeve=(8 * ant - 10 * atr, 8 * ant - 10 * atr))
+        for lado, sd in (('D', -1), ('E', 1)):
+            x, y, z, fo, ha = _mix(a, s, ant, sol, lado)
+            z += (14 * math.sin(TAU * t * 2) * (ant + sol)) if gira else 0
+            # na Kaira, Y positivo abaixa o braço (base_arms desce 38° da A-pose): para abrir, Y negativo
+            P.side(sd, 'Arm', (Y, -(y * amp if var == 'b' else y) * 1.2), (X, x * 1.1), (Z, z))
+            P.side(sd, 'ForeArm', (X, fo)); P.side(sd, 'Hand', (X, ha), (Z, 18 * onda * (1 if lado == 'D' else -1)))
+            _dedos_fam(P, sd, s['dedos'].get(lado), sol); _dedos_fam(P, sd, a['dedos'].get(lado), ant)
+        tx = a['tr'][0] * ant + s['tr'][0] * sol; tz = a['tr'][1] * ant + s['tr'][1] * sol + 6 * onda
+        P.add('Hips', (Z, tz * 0.5)); P.add('Spine1', (X, tx * 0.6), (Z, tz * 0.6)); P.add('Spine2', (X, tx * 0.4), (Z, tz * 0.4))
+        P.add('Head', (X, a['cab'][0] * ant + s['cab'][0] * sol), (Z, a['cab'][1] * ant + s['cab'][1] * sol))
+        q = a['qu'] * ant + s['qu'] * sol
+        P.move('Hips', (0, 0, -q))
+        if q > 0.001:
+            for sd in (1, -1): P.side(sd, 'UpLeg', (X, -260 * q)); P.side(sd, 'Leg', (X, 420 * q)); P.side(sd, 'Foot', (X, -160 * q))
+        _kaira_tecido(P, t, atr, back=-6 * ant + 8 * sol * (1 if var == 'b' else 0.5))
+        return P
+    quadros = (QUADROS_DISCRETA if fam == 'discreta' else QUADROS)[var]
+    return ('kaira_fam_%s_%s' % (fam, var), fn, quadros, frac, 'tronco')
+
+
+def familia_guy(fam, var):
+    """Guy: firme, simétrico e curto; mão no peito, símbolo erguido, olhar para cima. Pequeno, grande na convicção."""
+    a, s, amp = _fam_poses(fam, var); frac = SOLTURA[var]
+    gira = FAM_B[fam] == 'gira' and var == 'b'
+    def fn(t):
+        G, P = _guy(None)
+        ant, sol, atr = _fam_tempos(t, frac)
+        L = _mix(a, s, ant, sol, 'E'); R = _mix(a, s, ant, sol, 'D')
+        if gira: R[2] += 10 * math.sin(TAU * t * 2) * (ant + sol); L[2] += 10 * math.sin(TAU * t * 2) * (ant + sol)
+        G.arms(P, low=0, swing=(-3 + L[0], -3 + R[0]), elbow=(-16 + L[3], -16 + R[3]), out=(2 + L[1], 2 + R[1]), hand=(-4 + L[4], -4 + R[4]))
+        P.side(1, 'Arm', (Z, L[2])); P.side(-1, 'Arm', (Z, R[2]))
+        for lado, sd in (('D', -1), ('E', 1)):
+            _dedos_fam(P, sd, s['dedos'].get(lado), sol, guy=True); _dedos_fam(P, sd, a['dedos'].get(lado), ant, guy=True)
+        tx = a['tr'][0] * ant + s['tr'][0] * sol; tz = (a['tr'][1] * ant + s['tr'][1] * sol) * 0.6   # menos giro que a Kaira
+        P.add('Spine1', (X, tx * 0.6), (Z, tz * 0.6)); P.add('Spine2', (X, tx * 0.4), (Z, tz * 0.4))
+        P.add('Head', (X, a['cab'][0] * ant + s['cab'][0] * sol - 4 * sol), (Z, (a['cab'][1] * ant + s['cab'][1] * sol) * 0.6))   # olha um pouco para cima
+        q = a['qu'] * ant + s['qu'] * sol
+        P.move('Hips', (0, 0, -q * 0.7))
+        if q > 0.001:
+            for sd in (1, -1): P.side(sd, 'UpLeg', (X, -200 * q)); P.side(sd, 'Leg', (X, 330 * q)); P.side(sd, 'Foot', (X, -130 * q))
+        G.hair(P, t, base=2 * sol, amp=1.5, freq=1, lag=0.15); G.hood(P, t, base=1.5 * sol, amp=1.0)
+        G.robe(P, f=3 * sol + 2 * atr, b=2 * atr, wave=2 * atr)
+        return P
+    quadros = (QUADROS_DISCRETA if fam == 'discreta' else QUADROS)[var]
+    return ('guy_fam_%s_%s' % (fam, var), fn, quadros, frac, 'tronco')
+
+
+def familias(heroi):
+    f = familia_kaira if heroi == 'Kaira' else familia_guy
+    return [f(fam, var) for fam in FAMILIAS for var in ('a', 'b')]

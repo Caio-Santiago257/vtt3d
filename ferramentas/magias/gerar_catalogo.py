@@ -2,7 +2,9 @@
 As de assinatura (nível A) têm entrada escrita à mão em ASSINATURAS; as outras recebem nível (B família / C discreta) e
 família de gesto pela forma, pela escola e pelo efeito. Entradas que ainda usam a reserva levam "fase": 2.
 Rodar de novo sempre que um grimório mudar:  python3 ferramentas/magias/gerar_catalogo.py"""
-import json, os, re
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import visual_fase2 as V2
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 EFK = '/assets/magias/efk/'
 
@@ -64,6 +66,8 @@ def familia(d):
     if 'TR' in ef: return 'comandar'
     return 'canalizar' if 'Evoca' in esc else 'abencoar'
 
+V2_familia = lambda d: familia(d)
+
 def reserva(d, quem):
     cor = d.get('cor') or '#b58cff'
     return {'gesto': {}, 'saida': 'mao_d', 'carga': {'efeito': 'reserva_carga', 'cor': cor}, 'impacto': {'efeito': 'reserva_pulso', 'cor': cor, 'escalaPeloRaio': True},
@@ -114,7 +118,20 @@ def main():
                 nivel = 'A' if en in A_PENDENTES.get(quem, []) else 'C' if DISCRETAS.search(en) else 'B'
                 if e.get('nivel') != 'A': e['nivel'] = nivel
                 e.setdefault('familia', {})[quem] = familia(d)
-                e.update({k: v for k, v in reserva(d, quem).items() if k not in e}); e['fase'] = 2 if e['nivel'] != 'A' else 1.5
+                if e['nivel'] != 'A':   # fase 2: família de gesto, visual da biblioteca Effekseer, mão e som
+                    fam = 'discreta' if e['nivel'] == 'C' else e['familia'][quem]
+                    e['familia'][quem] = fam
+                    v = V2.entrada(en, d, quem, e['nivel'], fam)
+                    e['familia'][quem] = v.pop('familia_' + quem)
+                    g_ = e.setdefault('gesto', {}); g_[quem] = v.pop('gesto_' + quem)
+                    asas = v.pop('asas')
+                    if asas: g_['Kaira_Asas'] = asas
+                    if 'elemento' not in e:   # magia dos dois: o visual é o do primeiro; o gesto é de cada um
+                        for k in ('carga', 'projetil', 'impacto', 'permanece', 'fio'): e.pop(k, None)
+                        e.update(v)
+                    e.pop('fase', None)
+                    cat[en] = e; continue
+                e.update({k: v for k, v in reserva(d, quem).items() if k not in e}); e['fase'] = 1.5
                 if en in GESTOS_15 and quem in GESTOS_15[en][0]:
                     g15, sai, som = GESTOS_15[en]
                     for h_, c_ in g15.items():
@@ -125,8 +142,29 @@ def main():
             cat[en] = e
     cat['Rage'] = {'nome': 'Fúria', 'circulo': 0, 'de': ['Ghultok'], 'nivel': 'A', **ASSINATURAS['Rage']}
     if not gestos_prontos(cat['Rage']): cat['Rage']['fase'] = 1.4
+    for en, e in cat.items():   # fase 2: nas assinaturas dos outros (domínio do Guy), o gesto da família dele
+        for quem in e.get('de', []):
+            if quem in ('Kaira', 'Guy') and not (e.get('gesto') or {}).get(quem):
+                d = (K if quem == 'Kaira' else G).get(en); fam = V2_familia(d) if d else 'projetar'
+                e.setdefault('gesto', {})[quem] = ('kaira' if quem == 'Kaira' else 'guy') + '_fam_%s_%s' % (fam, 'a' if e.get('circulo', 0) <= 2 else 'b')
     for en in VISUAL_EFK:   # visual do Effekseer pronto: o Guy usa nelas o gesto da família (domínio)
         if en in cat and cat[en].get('fase') != 1.4: cat[en].pop('fase', None)
+    # fase 2: duas magias do mesmo herói não podem ser iguais (gesto, efeito, cor e ritmo): gira a cor da segunda
+    def sig(e, h):
+        g_ = (e.get('gesto') or {}).get(h, '')
+        return '|'.join([g_, '+'.join(':'.join([x.get('efeito', '')] + [i['f'] for i in x.get('lista', [])]) for x in (e.get(k) or {} for k in ('carga', 'projetil', 'impacto', 'permanece'))), str(e.get('luz'))])
+    for h in ('Kaira', 'Guy'):
+        vistos = set()
+        for en, e in sorted(cat.items(), key=lambda kv: (kv[1].get('nivel') != 'A', kv[0])):
+            if h not in e.get('de', []): continue
+            n = 0
+            while sig(e, h) in vistos and n < 30 and e.get('nivel') != 'A':
+                e['luz'] = V2.gira(e['luz'], 13); n += 1
+                for k in ('carga', 'projetil', 'impacto', 'permanece'):
+                    for i in (e.get(k) or {}).get('lista', []):
+                        if 'luz' in i: i['luz']['cor'] = e['luz']
+                        if 'cor' in i and isinstance(i['cor'], list): i['cor'] = V2.rgba(e['luz'], i['cor'][3])
+            vistos.add(sig(e, h))
     cat['__reserva'] = {'nome': 'reserva', 'nivel': 'C', **reserva({}, '')}
     out = os.path.join(ROOT, 'public/assets/magias/catalogo.json')
     json.dump(cat, open(out, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
