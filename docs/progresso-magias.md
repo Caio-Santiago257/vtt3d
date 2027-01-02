@@ -463,7 +463,8 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 **Troca (Caio, 21:17):** a Coluna de Chamas sai da lista; no lugar entra o **Raio Guia** do Guy (Guiding Bolt): ele segura o símbolo divino, ergue a mão, uma lança dourada de magia surge no ar e ele estende a mão mandando atacar.
 
 **Raio Guia (Guy)**
-- Imagem-base 9:16 v1 (tarefa `AaofJ4c7…`, 2 créditos, saldo 2610 → 2608): Guy segurando o símbolo sagrado (cruz dourada na corrente) brilhando diante do peito, olhar decidido, raios dourados vindo de cima, espaço livre acima da cabeça para a lança. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
+- Imagem-base 9:16 v1 (tarefa `AaofJ4c7…`, 2 créditos, saldo 2610 → 2608): Guy segurando o símbolo sagrado (cruz dourada na corrente) brilhando diante do peito, olhar decidido, raios dourados vindo de cima, espaço livre acima da cabeça para a lança. Aprovada pelo Caio às 21:22, com o roteiro de 8 s.
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `AT1oOTYT…`, 32 créditos, saldo 2608 → 2576): close no símbolo, mão erguida com a luz subindo, lança dourada se formando no ar com raios, close no rosto decidido, mão estendida mandando atacar e a lança voando para a câmera, clarão branco no fim. No close do rosto o cabelo puxa para verde-água, um pouco mais claro que o modelo. Comprimido: `raio_guia_9x16.mp4`, 2,2 MB. Quadros em `docs/capturas/cine/raio_guia_v1_quadros.jpg`. **Aguardando a aprovação do Caio; fora do jogo.** Arquivos em `/home/claude/cinematicas/raio_guia/`. Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
 
 ## Pendências
 
