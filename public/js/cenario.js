@@ -8,6 +8,7 @@ import { toonSoft, addRimSpec } from './gfx.js';
 import { plantGroup } from './terreno.js';
 import { loadKit, instanceKit, kitWind } from './kit.js';
 import { criarNavio } from './navio.js';
+import { carregarDetalhe } from './cenario-detalhe.js';
 
 const G = 2;
 const texLoader = new THREE.TextureLoader();
@@ -315,6 +316,9 @@ export async function buildCenario(map, { topDown = false } = {}) {
     ...['lama', 'musgo', 'caverna', 'piso', 'rocha'].map(loadRole), ...extra,
     load('agua_n.png', { srgb: false }), ...(NAV ? [load('espuma.png', { srgb: false })] : []), ...(CEU ? [] : [load(FD.img || 'fundo.jpg')])]);
   T.fundo = CEU ? null : T[(FD.img || 'fundo.jpg').replace(/\.(jpg|png|webp)$/, '')];
+  // fase 3: texturas novas, relevo, variação de grande escala e sombra de contato (fase3.json do mapa)
+  const DET = await carregarDetalhe(D, base, texLoader);
+  if (DET) { for (const [k, t] of Object.entries(DET.T)) if (!T[k]) T[k] = t; for (const r of ['lama', 'musgo', 'caverna', 'piso', 'rocha']) { const t = DET.papel(r); if (t) T['@' + r] = t; } }
   const ESC = TX.escalas || [7, 6, 6, 8], LIMO = TX.limo || [0.13, 0.22, 0.08], SOMBRA = TX.sombra ?? 0.35, MOLHADO = TX.molhado !== false;
 
   // ---- terreno: grade de alturas, mistura de 5 texturas; encostas íngremes viram rocha (projeção nos 3 eixos)
@@ -363,6 +367,7 @@ col = mix(col, rock, smoothstep(0.40, 0.62, 1.0 - nn.y));
 col *= mix(mix(0.7, 1.0, smoothstep(-0.45, 0.2, vWPos.y)), 1.0, 1.0 - uMolhado);        // chão molhado perto da água (covil)
 diffuseColor.rgb *= col;`);
   };
+  if (DET) DET.terreno(tmat);
   const terrainMesh = new THREE.Mesh(geo, tmat);
   terrainMesh.name = 'cenario_terreno';
   group.add(terrainMesh);
@@ -452,7 +457,7 @@ diffuseColor.rgb *= col;`);
   const gltf = glbName ? await gltfLoader.loadAsync(base + glbName, Carregando.onProgress(base + glbName)) : null;
   const conv = (src) => {
     if (mats.has(src)) return mats.get(src);
-    const ex = src.userData || {};
+    const ex = DET ? DET.extras(src.name, src.userData || {}) : (src.userData || {});
     let m;
     if (ex.glow) {
       m = new THREE.MeshBasicMaterial({ color: ex.tex ? new THREE.Color(1, 1, 1) : src.color.clone(), map: ex.tex ? T[ex.tex] : null });
@@ -478,7 +483,9 @@ diffuseColor.rgb *= col;`);
       addRimSpec(m, { rim: ex.rim || 0, spec: ex.spec || 0, specSize: ex.spec ? 0.86 : 0.9 });
       if (ex.dupla) m.side = THREE.DoubleSide;
       if (ex.onda) ondula(m, ex.onda, ex.onda_eixo || 'v');
+      if (DET) DET.aplicar(m, ex, T);
     }
+    if (!m.name) m.name = src.name || '';   // o nome do material do GLB (ajuda a achar a peça nas ferramentas)
     mats.set(src, m); return m;
   };
   const glowMats = [], flowTex = [], spinners = [], telhados = [], bobbers = [], pendulos = [];

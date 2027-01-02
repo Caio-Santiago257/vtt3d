@@ -524,3 +524,18 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 5. Fora do Git (copiar à mão só se for regravar modelos): os `.blend` e `fontes/recebidos/*.glb`. O jogo não depende deles.
    - Para regravar os heróis: copiar os GLB do Meshy para `fontes/recebidos/kaira_v2_recebido.glb`, `guy_v2_recebido.glb` e `ghultok_v2_recebido.glb`. Depois rodar `python3 fontes/blender/<heroi>_v2_rig.py`, que inclui o acabamento de textura (cerca de 20 s cada).
    - A Kaira com asas: `python3 fontes/blender/kaira_asas_3_cor.py ENTRADA.glb SAIDA.glb`, com a entrada sendo o GLB da v46 (`git show 6523a4e:public/assets/characters/kaira/char_kaira_asas.glb > /tmp/asas_v46.glb`).
+
+## Fase 3: texturas, profundidade e física (Poço da Lua e Navio)
+
+### Passo 1: medidas e capturas da v50 (`ferramentas/prova/fase3_medir.py`)
+- A v50 foi medida de uma cópia limpa do commit `edd46f0` (outra porta), para a mudança nova não entrar na conta. Poses fixas em 1ª pessoa: `poco_praca`, `poco_lajes`, `navio_conves`, `navio_tabuas`, `navio_meia` (esta entrou depois: na `navio_conves` o cabrestante tapa a vista), de manhã e à noite, e o Navio em combate. Capturas e números em `docs/capturas/fase3/v50/`.
+- O tempo de desenho aqui é de navegador sem placa de vídeo (swiftshader) e varia muito de uma medida para outra: serve para ver se algo dobrou, não para dizer FPS de celular. Chamadas de desenho e download são exatos.
+
+### Passo 2: piloto (praça do Poço e convés principal do Navio), só texturas e profundidade
+- **Material Maker: não deu para usar.** Ele precisa de placa de vídeo e tela, e o download do programa foi bloqueado neste servidor. Os mesmos passos de um grafo dele foram feitos em código (`fontes/mapas/fase3_texturas.py`): ruídos e Voronoi → altura → normal e oclusão tiradas da altura → cor com desgaste, sujeira, musgo, rachaduras, líquen, pregos, arranhões e sal.
+- **Oclusão e sombra de contato:** não foi preciso o Blender. `fontes/mapas/fase3_oclusao.py` lê os triângulos do próprio GLB, desenha de cima a pegada do que fica logo acima do chão e desfoca: escurece o pé dos objetos, os cantos e a base das paredes (`tex/oclusao.png`, um texel a cada 12,5 cm; o canal G guarda a altura do piso, para não escurecer tampo de mesa).
+- **Motor:** `public/js/cenario-detalhe.js`, ligado por `fase3.json` de cada mapa (o `dados.json` só ganhou `"fase3": "fase3.json"`, e os geradores também escrevem isso). Troca texturas e normais de materiais do GLB pelo nome (sem reexportar o modelo), aplica variação de tom, matiz e manchas em grande escala pela posição no mundo, mistura uma segunda escala da textura só no brilho (sem apagar o detalhe) e põe relevo de detalhe no terreno (terra e lajes). Os originais ficaram intactos: as texturas novas têm nome `_v2`.
+- Qualidade leve: fica só a troca de textura e a oclusão (sem normais, sem macro).
+- Texturas novas do piloto: Poço `lajes_v2`, `pedra_v2` (+ normais), `terra_v2`, `chao_n`, `macro`, `oclusao`; Navio `conves_v2` (+ normal), `macro`, `oclusao`. Normais em JPG (qualidade 92), não PNG: 4 a 6 vezes menores.
+- **Medidas do piloto** (`docs/capturas/fase3/piloto/medidas.json`): chamadas de desenho iguais (Poço 245 a 248; Navio 384 a 386); download +1,3 MB no Poço (+3%) e +0,5 MB no Navio (+1%); tempo de desenho na mesma faixa da v50.
+- Capturas lado a lado em `docs/capturas/fase3/piloto/`. **Aguardando a aprovação do estilo pelo Caio.**

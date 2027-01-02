@@ -1,0 +1,101 @@
+{
+ "poco_praca_manha": {
+  "download_MB": 38.2,
+  "render_ms_mediana": 2.3,
+  "render_ms_p95": 6.4,
+  "desenhos_quadro": 245,
+  "triangulos_quadro": 217331,
+  "quadros": 8,
+  "erros": []
+ },
+ "poco_praca_noite": {
+  "download_MB": 38.3,
+  "render_ms_mediana": 1.9,
+  "render_ms_p95": 2.1,
+  "desenhos_quadro": 244,
+  "triangulos_quadro": 217329,
+  "quadros": 8,
+  "erros": []
+ },
+ "poco_lajes_manha": {
+  "download_MB": 38.2,
+  "render_ms_mediana": 2.7,
+  "render_ms_p95": 4.9,
+  "desenhos_quadro": 237,
+  "triangulos_quadro": 229686,
+  "quadros": 7,
+  "erros": []
+ },
+ "poco_lajes_noite": {
+  "download_MB": 38.3,
+  "render_ms_mediana": 2.1,
+  "render_ms_p95": 3.7,
+  "desenhos_quadro": 235,
+  "triangulos_quadro": 217236,
+  "quadros": 7,
+  "erros": []
+ },
+ "navio_conves_manha": {
+  "download_MB": 51.5,
+  "render_ms_mediana": 3.6,
+  "render_ms_p95": 10.1,
+  "desenhos_quadro": 395,
+  "triangulos_quadro": 337783,
+  "quadros": 18,
+  "erros": []
+ },
+ "navio_conves_noite": {
+  "download_MB": 51.8,
+  "render_ms_mediana": 4.2,
+  "render_ms_p95": 16.6,
+  "desenhos_quadro": 388,
+  "triangulos_quadro": 337768,
+  "quadros": 17,
+  "erros": []
+ },
+ "navio_conves_manha_combate": {
+  "download_MB": 51.5,
+  "render_ms_mediana": 4,
+  "render_ms_p95": 7.8,
+  "desenhos_quadro": 408,
+  "triangulos_quadro": 364383,
+  "quadros": 15,
+  "erros": []
+ },
+ "navio_tabuas_manha": {
+  "download_MB": 51.5,
+  "render_ms_mediana": 4,
+  "render_ms_p95": 7.8,
+  "desenhos_quadro": 328,
+  "triangulos_quadro": 335949,
+  "quadros": 17,
+  "erros": []
+ },
+ "navio_tabuas_noite": {
+  "download_MB": 51.8,
+  "render_ms_mediana": 3.4,
+  "render_ms_p95": 7.2,
+  "desenhos_quadro": 329,
+  "triangulos_quadro": 335949,
+  "quadros": 16,
+  "erros": []
+ },
+ "navio_meia_manha": {
+  "download_MB": 51.5,
+  "render_ms_mediana": 3.8,
+  "render_ms_p95": 8.1,
+  "desenhos_quadro": 385,
+  "triangulos_quadro": 350004,
+  "quadros": 17,
+  "erros": []
+ },
+ "navio_meia_noite": {
+  "download_MB": 51.8,
+  "render_ms_mediana": 3.7,
+  "render_ms_p95": 8.2,
+  "desenhos_quadro": 384,
+  "triangulos_quadro": 337556,
+  "quadros": 17,
+  "erros": []
+ }
+}

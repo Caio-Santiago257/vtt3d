@@ -341,6 +341,7 @@ def main():
         vida='vida.json',
         colisao=segs, obstaculos=obst, vegetacao=[], bioma='poco', spawn=spawn,
     )
+    dados['fase3'] = 'fase3.json'   # fase 3: texturas novas, relevo e sombra de contato (public/js/cenario-detalhe.js)
     with open(os.path.join(OUT, 'dados.json'), 'w') as f: json.dump(dados, f, separators=(',', ':'))
     json.dump(vida(arvores), open(os.path.join(OUT, 'vida.json'), 'w'))
     # o Blender recebe o relevo numa grade mais grossa (só para assentar as peças)

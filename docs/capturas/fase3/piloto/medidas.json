@@ -1,0 +1,65 @@
+{
+ "poco_praca_manha": {
+  "download_MB": 39.6,
+  "render_ms_mediana": 2.8,
+  "render_ms_p95": 5,
+  "desenhos_quadro": 246,
+  "triangulos_quadro": 229779,
+  "quadros": 6,
+  "erros": []
+ },
+ "poco_praca_noite": {
+  "download_MB": 39.6,
+  "render_ms_mediana": 2.2,
+  "render_ms_p95": 6,
+  "desenhos_quadro": 248,
+  "triangulos_quadro": 242229,
+  "quadros": 6,
+  "erros": []
+ },
+ "navio_conves_manha": {
+  "download_MB": 52.0,
+  "render_ms_mediana": 6.0,
+  "render_ms_p95": 9.1,
+  "desenhos_quadro": 393,
+  "triangulos_quadro": 350224,
+  "quadros": 16,
+  "erros": []
+ },
+ "navio_conves_noite": {
+  "download_MB": 52.3,
+  "render_ms_mediana": 4.4,
+  "render_ms_p95": 9.1,
+  "desenhos_quadro": 388,
+  "triangulos_quadro": 337768,
+  "quadros": 16,
+  "erros": []
+ },
+ "navio_conves_manha_combate": {
+  "download_MB": 52.0,
+  "render_ms_mediana": 4.1,
+  "render_ms_p95": 8.7,
+  "desenhos_quadro": 406,
+  "triangulos_quadro": 351932,
+  "quadros": 15,
+  "erros": []
+ },
+ "navio_meia_manha": {
+  "download_MB": 52.0,
+  "render_ms_mediana": 5,
+  "render_ms_p95": 8.2,
+  "desenhos_quadro": 386,
+  "triangulos_quadro": 350006,
+  "quadros": 15,
+  "erros": []
+ },
+ "navio_meia_noite": {
+  "download_MB": 52.3,
+  "render_ms_mediana": 4.6,
+  "render_ms_p95": 8.8,
+  "desenhos_quadro": 386,
+  "triangulos_quadro": 350006,
+  "quadros": 15,
+  "erros": []
+ }
+}

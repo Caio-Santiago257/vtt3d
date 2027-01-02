@@ -1,0 +1,33 @@
+{
+ "nota": "Fase 3 (piloto): convés principal do Navio. Texturas geradas por fontes/mapas/fase3_texturas.py e oclusão por fontes/mapas/fase3_oclusao.py. Lido por public/js/cenario-detalhe.js.",
+ "materiais": {
+  "nav_conves": {
+   "tex": "conves_v2",
+   "normal": "conves_v2_n",
+   "forca_n": 1.6,
+   "chao": 1
+  }
+ },
+ "macro": {
+  "tex": "macro.jpg",
+  "escala": 30,
+  "forca": 0.28,
+  "matiz": 0.05,
+  "manchas": 0.22,
+  "cor_mancha": [
+   0.3,
+   0.27,
+   0.24
+  ]
+ },
+ "oclusao": {
+  "tex": "oclusao.png",
+  "x0": 40,
+  "z0": 66,
+  "x1": 114,
+  "z1": 94,
+  "y0": 0,
+  "y1": 10,
+  "forca": 0.5
+ }
+}

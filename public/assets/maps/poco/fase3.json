@@ -1,0 +1,55 @@
+{
+ "nota": "Fase 3 (piloto): praça do Poço. Texturas geradas por fontes/mapas/fase3_texturas.py e oclusão por fontes/mapas/fase3_oclusao.py. Lido por public/js/cenario-detalhe.js.",
+ "materiais": {
+  "poco_lajes": {
+   "tex": "lajes_v2",
+   "normal": "lajes_v2_n",
+   "forca_n": 1.6,
+   "chao": 1
+  },
+  "poco_pedra": {
+   "tex": "pedra_v2",
+   "normal": "pedra_v2_n",
+   "forca_n": 1.5,
+   "chao": 1
+  },
+  "poco_pedra_escura": {
+   "tex": "pedra_v2",
+   "normal": "pedra_v2_n",
+   "forca_n": 1.5,
+   "chao": 1
+  }
+ },
+ "terreno": {
+  "papeis": {
+   "lama": "terra_v2.jpg",
+   "piso": "lajes_v2.jpg"
+  },
+  "normal": "chao_n.jpg",
+  "normal_piso": "lajes_v2_n.jpg",
+  "esc_n": 3.2,
+  "forca_n": 1.4
+ },
+ "macro": {
+  "tex": "macro.jpg",
+  "escala": 36,
+  "forca": 0.32,
+  "matiz": 0.06,
+  "manchas": 0.26,
+  "cor_mancha": [
+   0.26,
+   0.34,
+   0.3
+  ]
+ },
+ "oclusao": {
+  "tex": "oclusao.png",
+  "x0": 14,
+  "z0": 14,
+  "x1": 66,
+  "z1": 66,
+  "y0": -1,
+  "y1": 3,
+  "forca": 0.55
+ }
+}

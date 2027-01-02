@@ -119,6 +119,7 @@ def main():
                    balanco=dict(rolagem=2.1, arfagem=0.75, subida=0.14), velocidade=1.4,
                    ondas=[[0.32, 26.0, 0.35, 1.0], [0.2, 15.0, -0.5, 1.15], [0.12, 8.5, 1.2, 1.3], [0.07, 4.6, 2.2, 1.6]]),
     )
+    dados['fase3'] = 'fase3.json'   # fase 3: texturas novas, relevo e sombra de contato (public/js/cenario-detalhe.js)
     with open(os.path.join(OUT, 'dados.json'), 'w') as f: json.dump(dados, f, separators=(',', ':'))
     vida = dict(gaivotas=dict(n=7, c=[P.XC + 2, P.ZA], r=[20, 46], y=[26.0, 46.0]),
                 fumaca=[[round(P.XC + 26.5, 2), round(P.FC + 2.35, 2), round(P.ZA + 3.0, 2), 'chamine']])
