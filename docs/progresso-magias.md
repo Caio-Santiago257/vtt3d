@@ -457,7 +457,8 @@ Regra acima de tudo: nenhum vídeo entra no jogo, no GitHub ou num .zip sem o Ca
 
 **Curar Ferimentos (Guy, calmo)**
 - Referência: `ref_guy.jpg` (corpo e rosto do modelo v2, capturas da galeria, sem o texto da interface); estilo: a imagem 9:16 aprovada da Bola de Fogo.
-- Imagem-base 9:16 v1 (tarefa `Adn9hgIV…`, 2 créditos, saldo 2644 → 2642): Guy de olhos fechados, mão no peito, a outra aberta com uma luz dourada e verde-clara começando a juntar, penas de luz subindo, fundo azul-esverdeado com bokeh. **Aguardando a aprovação do Caio.** Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
+- Imagem-base 9:16 v1 (tarefa `Adn9hgIV…`, 2 créditos, saldo 2644 → 2642): Guy de olhos fechados, mão no peito, a outra aberta com uma luz dourada e verde-clara começando a juntar, penas de luz subindo, fundo azul-esverdeado com bokeh. Aprovada pelo Caio às 21:03, com o roteiro de 8 s.
+- Vídeo 9:16 v1 (Kling 4.5, 480p, 8 s, tarefa `ATXzNSqI…`, 32 créditos, saldo 2642 → 2610): reza com a mão no peito, close na palma com a luz pulsando, close no rosto abrindo os olhos com sorriso calmo, palma estendida e luz se expandindo até o clarão. Comprimido: `curar_ferimentos_9x16.mp4`, 1,9 MB. Quadros em `docs/capturas/cine/curar_ferimentos_v1_quadros.jpg`. **Aguardando a aprovação do Caio; fora do jogo.** Arquivos em `/home/claude/cinematicas/curar_ferimentos/`. Arquivos em `/home/claude/cinematicas/revelacao/`.
 
 ## Pendências
 
